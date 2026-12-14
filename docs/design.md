@@ -142,6 +142,19 @@ La tabla de arriba describe el primer mock (`mocks/v1-grilla.html`). Hay dos alt
 | Editar recetas | Formulario en un panel grande: pasos como tarjetas, dependencias y utensilios como chips, y el tiempo total en vivo. | Texto con un formato de cuaderno, que se interpreta en vivo y avisa lo que no entiende. |
 | Compras | Un ícono de carrito en el día de cada ida, y la lista en el inspector. | Tarjeta en Hoy el día que toca, y una pantalla con todas las idas. |
 
+El owner pidió mezclarlas, y la mezcla es `mocks/c-mezcla.html`:
+
+| Pieza | Viene de | Cómo queda |
+| --- | --- | --- |
+| Navegación | B | Barra lateral con Hoy, Semana, Recetas y Compras. Abre en Hoy. |
+| Hoy y modo cocina | B | Igual que en B. El modo cocina también arranca desde el día en el tablero. |
+| Semana | A | El tablero con recetario e inspector. Cada propuesta tiene Aceptar, Otra y descartar. |
+| Planificar | A | "Completar la semana" en Hoy o en el tablero deja propuestas en el tablero. El paso guiado de B se descartó, porque repetía lo que el tablero ya hace a la vista. |
+| Recetas | B y A | Tarjetas y página de lectura de B. Se editan con el formulario de A, o como texto con el editor de B, que sirve para cargar una receta nueva rápido. |
+| Compras | B | La pantalla de idas, y el carrito en el tablero. |
+
+El tablero de la semana necesita pantalla de compu. En el teléfono quedan Hoy, Recetas y Compras.
+
 ## Fases 5 y 6
 
 | Pieza | Qué es |

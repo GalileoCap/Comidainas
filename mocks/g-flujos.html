@@ -100,8 +100,8 @@
   .mcard.no { border-color: #f1c2c8; background: var(--bad-bg); }
   .mcard.no .i { color: var(--bad); }
   .mcard b { font-variant-numeric: tabular-nums; font-weight: 600; }
-  .dias { flex: 1; min-height: 520px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto 1fr 1fr 1fr; column-gap: 10px; }
-  .diac { display: grid; grid-row: span 4; grid-template-rows: subgrid; border: 1px solid var(--line); border-radius: 14px; background: #fff; min-width: 0; overflow: hidden; }
+  .dias { flex: 1; min-height: 520px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto 1fr 1fr 1fr auto; column-gap: 10px; }
+  .diac { display: grid; grid-row: span 5; grid-template-rows: subgrid; border: 1px solid var(--line); border-radius: 14px; background: #fff; min-width: 0; overflow: hidden; }
   .diac.hoy { border-color: var(--acc); }
   .diac.pasado { opacity: .5; }
   .dh { display: flex; align-items: center; gap: 6px; padding: 12px 14px; cursor: pointer; }
@@ -136,7 +136,7 @@
   .waste { margin-left: auto; padding-left: 6px; display: inline-flex; gap: 2px; align-items: center; color: var(--mut); font-size: 12px; }
   .waste .i { width: 12px; height: 12px; }
   .celdas { display: flex; align-items: center; gap: 10px; margin: -8px 0 14px; font-size: 13px; }
-  .rotulos { display: grid; grid-row: span 4; grid-template-rows: subgrid; }
+  .rotulos { display: grid; grid-row: span 5; grid-template-rows: subgrid; }
   .rotulos span { display: flex; align-items: flex-start; gap: 6px; padding: 12px 0 0; font-size: 13px; font-weight: 600; color: var(--mut); }
   .rotulos .i { color: var(--faint); }
   .dias:not(.c-lista) { grid-template-columns: 92px repeat(7, minmax(0, 1fr)); }
@@ -147,14 +147,24 @@
   .c-pastillas .pl:hover { background: color-mix(in srgb, var(--c) 22%, white); }
   .c-pastillas .pl .dot { display: none; }
   .c-pastillas .ent.prop { background: #fff; outline: 1.5px dashed color-mix(in srgb, var(--c) 60%, white); outline-offset: -1.5px; }
-  .c-bloques .zm { display: flex; flex-direction: column; gap: 4px; padding: 8px; }
-  .c-bloques .zm .lbl { padding: 0 4px; margin-bottom: 0; }
-  .c-bloques .pl { flex: 1; margin: 0; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--c) 22%, white); border-left: 4px solid var(--c); font-weight: 500; align-items: flex-start; }
-  .c-bloques .pl:hover { background: color-mix(in srgb, var(--c) 30%, white); }
-  .c-bloques .pl .dot { display: none; }
-  .c-bloques .ent.prop { background: repeating-linear-gradient(135deg, #fff, #fff 6px, color-mix(in srgb, var(--c) 10%, white) 6px, color-mix(in srgb, var(--c) 10%, white) 12px); border-left-style: dashed; }
-  .c-bloques .falta-i { padding: 0 4px; }
-  .c-bloques .zm > .mut, .c-bloques .zm > .faint, .c-bloques .zm > .plus { padding: 0 4px; }
+  .c-datos .zm { border-top-color: transparent; padding-top: 8px; }
+  .c-datos .pl { flex-wrap: wrap; margin: 0 0 6px; padding: 7px 10px 8px; border-radius: 10px; background: color-mix(in srgb, var(--c) 13%, white); line-height: 1.3; }
+  .c-datos .pl:hover { background: color-mix(in srgb, var(--c) 22%, white); }
+  .c-datos .pl .dot { display: none; }
+  .c-datos .pl .nm { font-weight: 500; flex: 1 1 auto; }
+  .c-datos .pl .meta { flex-basis: 100%; font-size: 12px; color: color-mix(in srgb, var(--c) 45%, var(--mut)); margin-top: 2px; }
+  .c-datos .ent.prop { background: #fff; outline: 1.5px dashed color-mix(in srgb, var(--c) 60%, white); outline-offset: -1.5px; }
+  .c-datos .ent.prop .meta { color: var(--mut); }
+  .sug { display: flex; width: 100%; align-items: center; gap: 4px; margin: 4px 0 0; padding: 5px 10px; border: 1px dashed color-mix(in srgb, var(--c) 55%, white); border-radius: 10px; background: #fff; color: var(--ink); font-size: 13px; text-align: left; cursor: pointer; }
+  .sug span { margin-left: auto; color: var(--mut); }
+  .sug:hover { background: color-mix(in srgb, var(--c) 10%, white); }
+  .zh { background: #fafafa; cursor: default; border-top: 1px solid var(--line) !important; }
+  .zh:hover { background: #fafafa; }
+  .hl { display: flex; align-items: center; font-size: 13px; padding: 2px 0; color: var(--mut); }
+  .hl .x { margin-left: auto; padding-left: 6px; display: inline-flex; align-items: center; gap: 2px; font-variant-numeric: tabular-nums; }
+  .hl.bad .x { color: var(--bad); }
+  .hl .i { width: 13px; height: 13px; }
+  .dias.c-datos { flex: none; min-height: 0; grid-template-rows: repeat(5, auto); }
   h3.sec { font-size: 15px; margin: 32px 0 10px; display: flex; gap: 6px; align-items: center; }
   .idas { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
   .ida { border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
@@ -337,8 +347,8 @@ let cocina = null;
 let pop = null;
 let cajon = false;
 // Sólo en el mock: cómo se ven las celdas de la Semana, para compararlas.
-const CELDAS = [["lista", "Lista"], ["costado", "Rótulos al costado"], ["pastillas", "Pastillas"], ["bloques", "Bloques de color"]];
-let celdas = "lista";
+const CELDAS = [["datos", "Pastillas con datos"], ["pastillas", "Pastillas"], ["lista", "Lista"]];
+let celdas = "datos";
 let recSel = "r1";
 let leyendo = false;
 let editor = null;
@@ -567,10 +577,15 @@ function vSemana() {
   const principal = props ? `<button class="btn" data-act="noall">Descartar</button><button class="btn pri" data-act="okall">Aceptar ${props}</button>`
     : puedeCompletar() ? `<button class="btn pri" data-act="completar">Completar</button>` : "";
   const idas = M.idasAComprar().porIda;
+  const datos = celdas === "datos";
+  const meta = (txt) => datos && txt ? `<small class="meta">${txt}</small>` : "";
+  const hasta = (c) => corto(M.addDays(M.vence(c), -1));
+  const deCuando = (c, d) => c.fecha === d ? "recién hecha" : M.diffDays(d, c.fecha) === 1 ? "de ayer" : `del ${corto(c.fecha)}`;
   const entrada = (c) => {
     const lost = M.perdidos(c);
+    const rinde = M.esSnack(c) ? `${M.producidos(c)} porciones, snack` : `${M.producidos(c)} platos, hasta el ${hasta(c)}`;
     return `<div class="ent pl ${c.propuesta ? "prop" : ""}" style="--c:${color(c.receta)}" draggable="true" data-drag="coc:${c.id}" data-act="popcoc" data-id="${c.id}" title="${c.propuesta ? esc(c.razones.join(", ")) : ""}">
-      ${dish(c.receta)}${c.mult > 1 ? `<span class="x">×${c.mult}</span>` : ""}${lost ? `<span class="waste" title="Se tiran ${lost}">${I("tacho")}${lost}</span>` : ""}
+      ${dish(c.receta)}${c.mult > 1 ? `<span class="x">×${c.mult}</span>` : ""}${lost ? `<span class="waste" title="Se tiran ${lost}">${I("tacho")}${lost}</span>` : ""}${meta(rinde)}
       ${c.propuesta ? `<span class="tools"><button class="ok" data-act="ok" data-id="${c.id}">Aceptar</button><button data-act="otra" data-id="${c.id}">Otra</button><button data-act="del" data-id="${c.id}">Quitar</button></span>` : ""}</div>`;
   };
   const zonaComida = (d, m, t) => {
@@ -582,8 +597,14 @@ function vSemana() {
     else if (cm.tipo === "nada") body = `<span class="faint">Sin planificar</span>`;
     else {
       falta = cm.personas - M.cubiertos(cm);
-      body = cm.asign.map(([cid, p]) => `<div class="pl" style="--c:${color(M.coccion(cid).receta)}" draggable="true" data-drag="pl:${k}|${cid}" title="Arrastrá para moverlo a otra comida">${dish(M.coccion(cid).receta)}${p > 1 ? `<span class="x">×${p}</span>` : ""}</div>`).join("");
+      body = cm.asign.map(([cid, p]) => {
+        const c = M.coccion(cid);
+        const ultimo = M.addDays(M.vence(c), -1) === d;
+        return `<div class="pl" style="--c:${color(c.receta)}" draggable="true" data-drag="pl:${k}|${cid}" title="Arrastrá para moverlo a otra comida">${dish(c.receta)}${p > 1 ? `<span class="x">×${p}</span>` : ""}${meta(deCuando(c, d) + (ultimo && c.fecha !== d ? ", último día" : ""))}</div>`;
+      }).join("");
       if (falta > 0) body += `<span class="falta-i" title="Faltan ${falta}">${I("alerta")} ${falta} ${I("plato")}</span>`;
+      const sugs = falta > 0 && datos ? tandasParaComida(d, cm).filter((c) => M.libres(c) > 0 && !cm.asign.some(([x]) => x === c.id)).slice(0, 3) : [];
+      body += sugs.map((c) => `<button class="sug" style="--c:${color(c.receta)}" data-act="elegir" data-d="${d}" data-m="${m}" data-id="${c.id}" title="Usar ${M.libres(c)} libres">+ ${esc(M.receta(c.receta).nombre)} <span>${M.libres(c)}</span></button>`).join("");
     }
     const quien = cm.tipo === "casa" ? `<span class="q">${cm.personas} ${I("persona")}</span>` : "";
     return `<div class="zm ${falta > 0 ? "falta" : ""}" data-drop="meal:${k}" data-act="popcomida" data-d="${d}" data-m="${m}"><div class="lbl"><span>${t}</span>${quien}</div>${body}</div>`;
@@ -595,9 +616,18 @@ function vSemana() {
     const dato = t ? `<span class="q">${M.hm(t)} ${I("reloj")}</span>` : no ? "<span>no cocino</span>" : "";
     return `<div class="zm ${no ? "nocook" : ""}" data-drop="cook:${d}" data-act="popadd" data-d="${d}"><div class="lbl"><span>Cocinar</span>${dato}</div>${cs.map(entrada).join("") || `<span class="plus">+ Agregar</span>`}</div>`;
   };
+  const zonaHeladera = (d) => {
+    const filas = M.S.cocciones.filter((c) => c.fecha <= d && M.vence(c) > d).map((c) => {
+      const queda = M.esSnack(c) ? null : M.producidos(c) - M.asignados(c.id, d);
+      if (queda === 0) return "";
+      const vence = M.addDays(M.vence(c), -1) === d;
+      return `<div class="hl ${vence ? "bad" : ""}" style="--c:${color(c.receta)}" title="${vence ? "Vence hoy" : `Hasta el ${hasta(c)}`}">${dish(c.receta)}<span class="x">${queda === null ? "" : vence ? `${I("tacho")}${queda}` : queda}</span></div>`;
+    }).join("");
+    return `<div class="zm zh"><div class="lbl"><span>Queda</span></div>${filas || `<span class="faint">Nada</span>`}</div>`;
+  };
   const dias = ds.map((d) => `<div class="diac ${d === HOY ? "hoy" : ""} ${d < HOY ? "pasado" : ""}">
       <div class="dh" data-act="popdia" data-d="${d}"><b>${LARGO[M.weekday(d)]} ${Number(d.slice(8))}</b>${idas[d] ? `<span class="q" title="Ida a comprar">${I("carro")}</span>` : ""}</div>
-      ${zonaCocinar(d)}${M.MEALS.map(([m, tt]) => zonaComida(d, m, tt)).join("")}</div>`).join("");
+      ${zonaCocinar(d)}${M.MEALS.map(([m, tt]) => zonaComida(d, m, tt)).join("")}${datos ? zonaHeladera(d) : ""}</div>`).join("");
   const metas = `<span class="metas" title="Metas de la semana">${M.metasDeLaSemana().map((mt) => `<span class="mcard ${mt.ok ? "ok" : "no"}">${mt.ok ? I("check") : I("alerta")}${esc(mt.cual)}<b>${mt.n}/${mt.min}</b></span>`).join("")}</span>`;
   const idasSemana = Object.entries(idas).filter(([d]) => ds.includes(d));
   const compras = `<h3 class="sec">${I("carro")} Compras</h3><div class="idas">${idasSemana.map(([d, items]) => `<div class="ida"><b>${LARGO[M.weekday(d)]} ${Number(d.slice(8))}</b> <span class="mut">${Object.keys(items).length} cosas</span><ul>${Object.values(items).map((it) => `<li>${M.fmt(it.cant)} ${M.S.ingredientes[it.ing].unidad} ${esc(nombreIng(it.ing))}</li>`).join("")}</ul></div>`).join("") || `<p class="mut">Nada que comprar.</p>`}</div>`;
@@ -605,7 +635,7 @@ function vSemana() {
       <button class="nav" data-act="sem" data-v="-7">‹</button><button class="nav" data-act="sem" data-v="7">›</button>${metas}<span class="grow"></span>
       ${estado}${principal}<button class="btn ${cajon ? "on" : ""}" data-act="cajon">${I("olla")} Recetas</button></div>
     <div class="celdas"><span class="mut">Celdas, sólo en el mock:</span><span class="chips">${CELDAS.map(([k, t]) => `<button class="${celdas === k ? "on" : ""}" data-act="celdas" data-v="${k}">${t}</button>`).join("")}</span></div>
-    <div class="dias c-${celdas}">${celdas === "lista" ? "" : `<div class="rotulos"><span></span><span>${I("olla")}Cocinar</span><span>${I("comer")}Almuerzo</span><span>${I("comer")}Cena</span></div>`}${dias}</div>${compras}</div>`;
+    <div class="dias c-${celdas}">${celdas === "lista" ? "" : `<div class="rotulos"><span></span><span>${I("olla")}Cocinar</span><span>${I("comer")}Almuerzo</span><span>${I("comer")}Cena</span>${datos ? `<span>${I("heladera")}Queda</span>` : ""}</div>`}${dias}</div>${compras}</div>`;
 }
 
 function vCajon() {

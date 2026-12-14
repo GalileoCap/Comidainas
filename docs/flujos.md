@@ -126,3 +126,17 @@ El owner pidió probar otras formas de ver las celdas de Cocinar, Almuerzo y Cen
 | Bloques de color | Rótulos al costado, y los platos llenan la celda como eventos de un calendario, con un borde del color de la receta. Una propuesta va rayada. |
 
 En el teléfono la columna de rótulos desaparece y cada celda vuelve a tener su rótulo arriba.
+
+### Segunda vuelta de las celdas
+
+El owner descartó Rótulos al costado y Bloques de color, que estiran celdas vacías y malgastan el espacio. Pastillas es la mejor hasta ahora. Aclaró que aprovechar el espacio vertical y ser menos compacto no es agrandar todo. La sesión lo toma así: el espacio se gana con información que sirve para planificar, y las filas miden lo que su contenido.
+
+La variante nueva, Pastillas con datos, queda por defecto en el selector, al lado de Pastillas y Lista:
+
+| Celda | Qué agrega |
+| --- | --- |
+| Cocinar | Debajo del nombre, cuántos platos rinde y hasta qué día se come, o las porciones si es un snack. |
+| Almuerzo y Cena | De cuándo es el plato ("recién hecha", "de ayer", "del lun 14") y si es el último día de la tanda. Una comida a la que le faltan platos ofrece, debajo, hasta tres tandas con platos libres, que se eligen con un clic. |
+| Queda, una fila nueva | Lo que hay en la heladera al terminar el día, con los platos que quedan. Lo que vence ese día con platos sin comer lleva el tacho en rojo. |
+
+Las filas ya no se estiran al alto de la ventana: miden lo que muestran, y las compras quedan inmediatamente debajo. Probada en el navegador a 1400 px y en teléfono, con propuestas y con una comida a la que se le sacó el plato.

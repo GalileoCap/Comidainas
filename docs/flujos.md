@@ -41,6 +41,8 @@ Borrador del 2026-12-14. El owner pidió que el diseño parta de las acciones pr
 | 4 | Hoy no cocino | 1. Las cocciones pasan al día siguiente, con deshacer |
 | 5 | Planificar la semana | 2: completar y aceptar |
 | 6 | Cambiar una propuesta | 1 (otra, al pasar el mouse). Mover una cocción: arrastrarla |
+| 6 | Mover platos de una comida a otra | Arrastrar el plato, en la compu. En el teléfono, el menú de la comida |
+| - | Deshacer o rehacer | 1, en la barra lateral, o Cmd o Ctrl+Z |
 | 7 | Cargar una receta | Nueva receta, pegar el texto y guardar |
 
 En el teléfono, la Semana pasa a una lista por día con los mismos menús, que se abren desde abajo. Recetas muestra la lista o la receta, y el modo cocina pone los utensilios y los ingredientes debajo de los pasos.
@@ -66,7 +68,7 @@ El reloj del modo cocina tiene un ×60 para probar las alarmas en el mock.
 
 ## Tercera vuelta de G: pedidos del owner y cómo se resuelven
 
-Pedidos del 2026-12-14, con la decisión de la sesión para cada uno. El modelo ya tiene los ingredientes por paso (`ings` en `mocks/lib/modelo.js`), y un paso adelantado adelanta la compra de sus ingredientes. Falta el resto, en `mocks/g-flujos.html`.
+Pedidos del 2026-12-14, con la decisión de la sesión para cada uno. El modelo tiene los ingredientes por paso (`ings` en `mocks/lib/modelo.js`), y un paso adelantado adelanta la compra de sus ingredientes. Todo lo demás está en `mocks/g-flujos.html`, probado en el navegador en compu y en teléfono.
 
 | Pantalla | Pedido | Decisión |
 | --- | --- | --- |
@@ -84,3 +86,5 @@ Pedidos del 2026-12-14, con la decisión de la sesión para cada uno. El modelo 
 | Editor | Reordenar pasos arrastrando | Agarradera en cada paso. Las dependencias se renumeran, y una que quede apuntando a un paso posterior se quita. |
 | Editor | Ingredientes nuevos o únicos | El selector de ingrediente tiene "Nuevo ingrediente", que lo crea en el catálogo con nombre, unidad y días que dura. Al pegar texto, los que no están se ofrecen para crear. Quedan marcados como incompletos hasta cargar su nutrición (fase 4) y precio (fase 6). |
 | Editor | Cada paso lista qué ingredientes usa | Multiselector de los ingredientes de la receta en cada paso. Se muestra en la receta y en el modo cocina, y mueve la compra si el paso se adelanta. |
+
+Lo que el mock deja fuera: en el teléfono no se arrastra, así que los platos se mueven desde el menú de cada comida. El sonido de las alarmas no se probó, sólo la pantalla.

@@ -155,6 +155,15 @@ El owner pidió mezclarlas, y la mezcla es `mocks/c-mezcla.html`:
 
 El tablero de la semana necesita pantalla de compu. En el teléfono quedan Hoy, Recetas y Compras.
 
+El owner vio C y dijo que "se lee muy obviamente AI", por la estética y por la UX: muchos botones y texto verborrágico. Tres alternativas más cambian las dos cosas a la vez. Cubren Hoy, Semana y el modo cocina, sin recetas:
+
+| | D, cuaderno (`mocks/d-cuaderno.html`) | E, planilla (`mocks/e-planilla.html`) | F, ahora (`mocks/f-ahora.html`) |
+| --- | --- | --- | --- |
+| Aspecto | Libro de recetas impreso: serif, filetes, casi sin color. | Herramienta densa: monoespaciada, grilla fina, un color de acento. | Tipografía suiza: letra grande, blanco y negro, un color para lo que pide acción. |
+| Acciones | Las palabras mismas. Clic en un plato lo cambia, y los verbos aparecen al pasar el mouse. | Teclado: flechas, escribir para poner una receta, una tecla por acción. La línea de abajo muestra las teclas. | Una acción por contexto, en una palabra. El resto queda en "más". |
+| Semana | Un menú que se lee de arriba abajo. | Una grilla con cursor y un panel del día. | Una franja de días debajo de lo que toca ahora. |
+| Propuestas | En gris itálica dentro del texto. Clic acepta, y "otra" y "no" están al lado. | Atenuadas. Enter acepta, `o` cambia, ⌫ descarta. | Se muestran de a una, en grande, con "sí", "otra" y "no". |
+
 ## Fases 5 y 6
 
 | Pieza | Qué es |

@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>comidainas · planilla</title>
+<style>
+  :root {
+    --bg: #f4f4f4; --paper: #fff; --fg: #1b1b1b; --mut: #7d7d7d; --line: #dddddd; --line2: #b9b9b9;
+    --acc: #1d5fd0; --accbg: #e6edfa; --hoy: #f3f6fb; --bad: #c4271b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font: 12.5px/1.45 ui-monospace, "SF Mono", Menlo, monospace; color: var(--fg); background: var(--bg);
+    display: grid; grid-template-columns: 1fr 340px; grid-template-rows: 1fr auto; height: 100vh;
+    font-variant-numeric: tabular-nums; cursor: default; user-select: none;
+  }
+  #main { overflow: auto; background: var(--paper); border-right: 1px solid var(--line2); }
+  #side { overflow: auto; padding: 8px 12px 16px; }
+  #bar { grid-column: 1 / -1; border-top: 1px solid var(--line2); background: #ebebeb; padding: 3px 8px; display: flex; gap: 18px; white-space: nowrap; overflow: hidden; }
+  #bar .ctx { font-weight: 600; }
+  #bar .k b { color: var(--acc); font-weight: 600; }
+  #bar .k { cursor: pointer; }
+  #bar .k:hover { text-decoration: underline; }
+  #bar .msg { margin-left: auto; color: var(--mut); }
+
+  table { border-collapse: collapse; table-layout: fixed; width: 100%; }
+  th, td { border: 1px solid var(--line); padding: 2px 5px; vertical-align: top; text-align: left; position: relative; }
+  thead th { background: #f7f7f7; font-weight: 600; }
+  th .sub { font-weight: 400; color: var(--mut); }
+  col.lab { width: 150px; }
+  td.lab, th.lab { color: var(--mut); font-weight: 400; background: #fafafa; }
+  th.hoy { border-bottom: 2px solid var(--acc); color: var(--acc); }
+  td.hoy { background-color: var(--hoy); }
+  .past { color: var(--mut); }
+  td.cur { outline: 2px solid var(--acc); outline-offset: -2px; z-index: 1; }
+  tr.cook td { height: 62px; }
+  tr.meal td { height: 50px; }
+  tr.sep td { border-left-color: transparent; border-right-color: transparent; padding-top: 10px; color: var(--mut); background: var(--paper); }
+  td.nocook { background-image: repeating-linear-gradient(135deg, transparent 0 5px, #e8e8e8 5px 6px); }
+  td.falta { background-image: linear-gradient(var(--bad), var(--bad)); background-size: 2px 100%; background-repeat: no-repeat; }
+  td.span { background-color: #f6f6f6; }
+  td.span.hoy { background-color: #eaeff8; }
+  .it { display: flex; gap: 6px; justify-content: space-between; padding: 0 2px; border-left: 2px solid transparent; }
+  .it.sel { background: var(--accbg); border-left-color: var(--acc); }
+  .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .n { flex: none; }
+  .r { text-align: right; }
+  .prop { color: #9b9b9b; font-style: italic; }
+  .bad { color: var(--bad); }
+  .mut { color: var(--mut); }
+
+  .ac { position: absolute; left: -1px; top: 100%; z-index: 5; min-width: 300px; background: var(--paper); border: 1px solid var(--fg); }
+  .ac .q { border-bottom: 1px solid var(--line); padding: 2px 6px; }
+  .ac .q::after { content: ""; display: inline-block; width: 7px; height: 13px; background: var(--acc); vertical-align: -2px; margin-left: 1px; }
+  .ac .o { display: flex; gap: 10px; padding: 1px 6px; cursor: pointer; }
+  .ac .o .nm { flex: 1; }
+  .ac .o.on { background: var(--acc); color: #fff; }
+  .ac .o.on .mut { color: #dbe6fb; }
+
+  .ph { font: 600 12px/1.4 system-ui, sans-serif; margin: 12px 0 3px; padding-bottom: 2px; border-bottom: 1px solid var(--line2); display: flex; justify-content: space-between; }
+  .ph.dh { font-size: 15px; margin-top: 18px; border-bottom-color: var(--fg); }
+  .ph .mut { font: 400 12px ui-monospace, "SF Mono", Menlo, monospace; }
+  .kv { display: grid; grid-template-columns: auto 1fr auto; gap: 0 8px; }
+  .kv > :nth-child(3n) { text-align: right; }
+
+  .ck { width: 100%; }
+  .ck td { border-left: 0; border-right: 0; }
+  .ck tr.done td { color: var(--mut); }
+  .ck tr.now td { background: var(--accbg); }
+  .ck tr.now td:first-child { border-left: 2px solid var(--acc); }
+  .ck tr.fin td { color: var(--mut); padding-top: 8px; }
+  .cktop { padding: 6px 8px; border-bottom: 1px solid var(--line2); }
+
+  #help { position: fixed; inset: 0; background: rgba(0, 0, 0, .25); display: flex; align-items: center; justify-content: center; }
+  #help[hidden] { display: none; }
+  #help table { width: 560px; background: var(--paper); border: 1px solid var(--fg); }
+  #help td { border: 0; border-bottom: 1px solid var(--line); padding: 2px 8px; }
+  #help td:first-child { color: var(--acc); width: 150px; }
+  #help tr.g td { font: 600 12px system-ui, sans-serif; color: var(--fg); padding-top: 8px; }
+</style>
+</head>
+<body>
+<main id="main"></main>
+<aside id="side"></aside>
+<footer id="bar"></footer>
+<div id="help" hidden>
+  <table>
+    <tr class="g"><td colspan="2">grilla</td></tr>
+    <tr><td>← → ↑ ↓</td><td>mover</td></tr>
+    <tr><td>inicio · fin</td><td>primer · último día</td></tr>
+    <tr><td>[ · ]</td><td>semana anterior · siguiente</td></tr>
+    <tr><td>.</td><td>hoy</td></tr>
+    <tr><td>x</td><td>prefiero no cocinar ese día</td></tr>
+    <tr><td>p</td><td>proponer la semana</td></tr>
+    <tr><td>c</td><td>modo cocina del día</td></tr>
+    <tr class="g"><td colspan="2">cocino</td></tr>
+    <tr><td>letras · / · enter</td><td>buscar receta y ponerla</td></tr>
+    <tr><td>+ · -</td><td>×1 · ×2 …</td></tr>
+    <tr><td>⌫</td><td>quitar cocción</td></tr>
+    <tr class="g"><td colspan="2">propuestas (gris)</td></tr>
+    <tr><td>enter · o · ⌫</td><td>aceptar · otra · descartar</td></tr>
+    <tr><td>⇧enter · ⇧⌫</td><td>aceptar todas · descartar todas</td></tr>
+    <tr class="g"><td colspan="2">almuerzo · cena</td></tr>
+    <tr><td>+ · -</td><td>personas</td></tr>
+    <tr><td>letras · / · enter</td><td>elegir plato de la heladera (queda a mano: *)</td></tr>
+    <tr><td>⌫</td><td>vaciar (a mano)</td></tr>
+    <tr><td>r</td><td>volver al reparto automático</td></tr>
+    <tr><td>a · n</td><td>afuera · sin plan</td></tr>
+    <tr class="g"><td colspan="2">heladera</td></tr>
+    <tr><td>enter</td><td>ir a la cocción</td></tr>
+    <tr class="g"><td colspan="2">modo cocina</td></tr>
+    <tr><td>enter · ↓</td><td>paso hecho</td></tr>
+    <tr><td>⌫ · ↑</td><td>paso anterior</td></tr>
+    <tr><td>esc</td><td>salir</td></tr>
+  </table>
+</div>
+<script type="module">
+import * as M from "./lib/modelo.js";
+
+const HOY = "2026-12-14";
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const COMIDA_CORTO = { almuerzo: "alm", cena: "cena" };
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+const norm = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const mn = (n) => `${n}′`;
+const largo = (d) => `${M.label(d)} ${MESES[Number(d.slice(5, 7)) - 1]}`;
+const letra = (k) => k.length === 1 && /[\p{L}\p{N} ]/u.test(k);
+const abre = (k) => letra(k) && k !== " ";
+const minutos = (r) => M.ordenarCocina(r.pasos.map((p, i) => ({ id: String(i), ...p, deps: M.depsDe(r.pasos, i).map(String) }))).total;
+
+let cur = { c: Math.max(0, Math.min(6, M.diffDays(HOY, M.weekStart))), r: 0, s: 0 };
+let ac = null;
+let ck = null;
+let ayuda = false;
+let msg = "";
+const vistasOtra = {};
+
+const dias = () => M.semana();
+const dia = () => dias()[cur.c];
+const cocDelDia = (d) => M.S.cocciones.filter((c) => c.fecha === d);
+
+function filas() {
+  const ds = dias();
+  const tandas = M.S.cocciones.filter((c) => c.fecha <= ds[6] && M.vence(c) > ds[0]).sort((a, b) => a.fecha.localeCompare(b.fecha));
+  return [{ k: "cocino" }, ...M.MEALS.map(([m]) => ({ k: "comida", m })), ...tandas.map((c) => ({ k: "tanda", id: c.id }))];
+}
+const fila = () => filas()[cur.r];
+const cocSel = () => fila().k === "cocino" ? cocDelDia(dia())[cur.s] ?? null : null;
+
+function clamp() {
+  cur.r = Math.max(0, Math.min(cur.r, filas().length - 1));
+  const n = cocDelDia(dia()).length;
+  cur.s = fila().k === "cocino" ? Math.max(0, Math.min(cur.s, n - 1)) : 0;
+}
+
+function mover(v) {
+  const n = cocDelDia(dia()).length;
+  if (fila().k === "cocino" && cur.s + v >= 0 && cur.s + v < n) { cur.s += v; return; }
+  cur.r += v;
+  if (v < 0 && cur.r === 0) cur.s = n - 1;
+  if (v > 0 && cur.r === 0) cur.s = 0;
+}
+
+// Edición: los mismos recortes que el mock C.
+function comidaEditable(d, m) {
+  const cm = structuredClone(M.comida(d, m));
+  M.S.comidas[`${d}|${m}`] = cm;
+  return cm;
+}
+function recortarComida(cm) {
+  let sobra = M.cubiertos(cm) - cm.personas;
+  for (const row of [...cm.asign].reverse()) { const q = Math.min(row[1], Math.max(0, sobra)); row[1] -= q; sobra -= q; }
+  cm.asign = cm.asign.filter(([, p]) => p > 0);
+}
+function recortar(c) {
+  for (const [k, v] of Object.entries(M.S.comidas).sort().reverse()) {
+    for (const row of v.asign) {
+      if (row[0] !== c.id) continue;
+      const fuera = !M.comible(c, k.slice(0, 10));
+      const sobra = M.asignados(c.id) - M.producidos(c);
+      if (fuera) row[1] = 0; else if (sobra > 0) row[1] -= Math.min(row[1], sobra);
+    }
+    v.asign = v.asign.filter(([, p]) => p > 0);
+  }
+}
+
+function otra(c) {
+  // La siguiente mejor para el mismo día, sin repetir las ya vistas.
+  const vistas = (vistasOtra[c.fecha] ??= [`${c.receta}×${c.mult}`]);
+  M.quitarCoccion(c.id);
+  M.repartir();
+  const cands = M.S.recetas.filter((r) => r.tipo === "comida").flatMap((r) => [1, 2].map((mult) => ({ r, mult, p: M.puntuar(r, c.fecha, mult) })))
+    .filter((x) => x.p && !vistas.includes(`${x.r.id}×${x.mult}`)).sort((a, b) => b.p.score - a.p.score);
+  const x = cands[0];
+  if (!x) { vistasOtra[c.fecha] = []; return null; }
+  vistas.push(`${x.r.id}×${x.mult}`);
+  const nueva = { id: M.newId(), receta: x.r.id, fecha: c.fecha, mult: x.mult, propuesta: true, razones: x.p.razones };
+  M.S.cocciones.push(nueva);
+  return nueva;
+}
+
+function abrirCocina(d) {
+  const plan = M.ordenarCocina(M.pasosDelDia(d));
+  const orden = plan.tareas.filter((t) => t.start !== undefined).sort((a, b) => a.start - b.start || b.pasivo - a.pasivo);
+  ck = { d, i: 0, plan, orden };
+}
+
+// Autocompletar: recetas en cocino, tandas comibles en una comida.
+function opciones() {
+  const q = norm(ac.q.trim());
+  if (ac.kind === "receta") {
+    return M.S.recetas.filter((r) => norm(r.nombre).includes(q))
+      .map((r) => ({ id: r.id, t: r.nombre, a: `${r.platos}${r.tipo === "snack" ? "s" : ""}`, b: mn(minutos(r)) }));
+  }
+  const cm = M.comida(ac.d, ac.m);
+  return M.S.cocciones.filter((c) => !M.esSnack(c) && M.comible(c, ac.d) && norm(M.receta(c.receta).nombre).includes(q))
+    .map((c) => ({ id: c.id, t: M.receta(c.receta).nombre, a: M.libres(c) + (cm.asign.find(([x]) => x === c.id)?.[1] ?? 0), b: M.label(c.fecha) }));
+}
+
+function elegir(o) {
+  if (!o) return;
+  if (ac.kind === "receta") {
+    const c = { id: M.newId(), receta: o.id, fecha: ac.d, mult: 1 };
+    M.S.cocciones.push(c);
+    cur.r = 0;
+    cur.s = cocDelDia(ac.d).indexOf(c);
+  } else {
+    const cm = comidaEditable(ac.d, ac.m);
+    cm.asign = [];
+    cm.manual = true;
+    const n = Math.min(cm.personas, M.libres(M.coccion(o.id)));
+    if (n > 0) cm.asign.push([o.id, n]);
+  }
+  ac = null;
+}
+
+function teclaAc(k) {
+  const os = opciones();
+  if (k === "Escape") ac = null;
+  else if (k === "Backspace") { if (ac.q) ac.q = ac.q.slice(0, -1); else ac = null; }
+  else if (k === "ArrowDown") ac.i = Math.min(os.length - 1, ac.i + 1);
+  else if (k === "ArrowUp") ac.i = Math.max(0, ac.i - 1);
+  else if (k === "Enter") elegir(os[ac.i]);
+  else if (letra(k)) { ac.q += k; ac.i = 0; }
+}
+
+function teclaCk(k) {
+  if (k === "Escape" || k === "c") ck = null;
+  else if (k === "Enter" || k === "ArrowDown") ck.i = Math.min(ck.orden.length, ck.i + 1);
+  else if (k === "Backspace" || k === "ArrowUp") ck.i = Math.max(0, ck.i - 1);
+}
+
+function teclaCocino(k, d) {
+  const c = cocSel();
+  if (k === "o") {
+    if (!c?.propuesta) return;
+    const nueva = otra(c);
+    cur.s = nueva ? cocDelDia(d).indexOf(nueva) : 0;
+    if (!nueva) msg = "sin otra";
+  } else if (k === "Enter" && c?.propuesta) c.propuesta = false;
+  else if (k === "Backspace" && c) M.quitarCoccion(c.id);
+  else if ((k === "+" || k === "-") && c) { c.mult = Math.max(1, c.mult + (k === "+" ? 1 : -1)); recortar(c); }
+  else if (k === "/" || (k === "Enter" && !c) || abre(k)) ac = { kind: "receta", d, q: abre(k) ? k : "", i: 0 };
+}
+
+function teclaComida(k, d, m) {
+  const tipo = M.comida(d, m).tipo;
+  if (k === "a" || k === "n") {
+    const cm = comidaEditable(d, m);
+    const nuevo = k === "a" ? "afuera" : "nada";
+    if (cm.tipo === nuevo) { cm.tipo = "casa"; cm.personas ||= M.S.personas[m]; delete cm.manual; }
+    else { cm.tipo = nuevo; cm.asign = []; }
+    return;
+  }
+  if (tipo !== "casa") return;
+  if (k === "+" || k === "-") { const cm = comidaEditable(d, m); cm.personas = Math.max(1, cm.personas + (k === "+" ? 1 : -1)); recortarComida(cm); }
+  else if (k === "Backspace") { const cm = comidaEditable(d, m); cm.asign = []; cm.manual = true; }
+  else if (k === "r") { const cm = comidaEditable(d, m); cm.asign = []; delete cm.manual; }
+  else if (k === "/" || k === "Enter" || abre(k)) ac = { kind: "plato", d, m, q: abre(k) ? k : "", i: 0 };
+}
+
+function teclaTanda(k, id) {
+  if (k !== "Enter") return;
+  const c = M.coccion(id);
+  const i = dias().indexOf(c.fecha);
+  if (i < 0) return;
+  cur = { c: i, r: 0, s: cocDelDia(c.fecha).indexOf(c) };
+}
+
+function tecla(k, shift) {
+  msg = "";
+  if (ayuda) { if (k === "?" || k === "Escape") ayuda = false; return; }
+  if (k === "?") { ayuda = true; return; }
+  if (ac) return teclaAc(k);
+  if (ck) return teclaCk(k);
+  const d = dia();
+  const props = M.S.cocciones.filter((c) => c.propuesta);
+  if (shift && k === "Enter") { for (const c of props) c.propuesta = false; msg = `${props.length} aceptadas`; return; }
+  if (shift && k === "Backspace") { for (const c of props) M.quitarCoccion(c.id); msg = `${props.length} descartadas`; return; }
+  if (k === "ArrowLeft") cur.c = Math.max(0, cur.c - 1);
+  else if (k === "ArrowRight") cur.c = Math.min(6, cur.c + 1);
+  else if (k === "ArrowUp") mover(-1);
+  else if (k === "ArrowDown") mover(1);
+  else if (k === "Home") cur.c = 0;
+  else if (k === "End") cur.c = 6;
+  else if (k === "[" || k === "]") M.setSemana(M.addDays(M.weekStart, k === "[" ? -7 : 7));
+  else if (k === ".") { M.setSemana(HOY); cur.c = 0; }
+  else if (k === "x") M.S.sinCocinar = M.S.sinCocinar.includes(d) ? M.S.sinCocinar.filter((x) => x !== d) : [...M.S.sinCocinar, d];
+  else if (k === "p") { const n = M.S.cocciones.length; M.proponer(); msg = `${M.S.cocciones.length - n} propuestas`; }
+  else if (k === "c") abrirCocina(d);
+  else if (fila().k === "cocino") teclaCocino(k, d);
+  else if (fila().k === "comida") teclaComida(k, d, fila().m);
+  else teclaTanda(k, fila().id);
+}
+
+// Vistas.
+function vAc() {
+  const os = opciones();
+  return `<div class="ac"><div class="q">${esc(ac.q)}</div>${os.map((o, i) => `<div class="o ${i === ac.i ? "on" : ""}" data-o="${i}">
+    <span class="nm">${esc(o.t)}</span><span class="n">${o.a}</span><span class="n mut">${o.b}</span></div>`).join("") || `<div class="o mut">—</div>`}</div>`;
+}
+
+function vCocino(d) {
+  const isCur = cur.r === 0 && dia() === d;
+  const cs = cocDelDia(d);
+  const items = cs.map((c, j) => {
+    const r = M.receta(c.receta);
+    return `<div class="it ${c.propuesta ? "prop" : ""} ${isCur && cur.s === j ? "sel" : ""}" data-s="${j}">
+      <span class="nm">${c.propuesta ? "? " : ""}${esc(r.nombre)}</span><span class="n">${c.mult > 1 ? `×${c.mult} ` : ""}${M.producidos(c)}${r.tipo === "snack" ? "s" : ""}</span></div>`;
+  }).join("");
+  const vacio = M.S.sinCocinar.includes(d) ? `<span class="mut">no cocino</span>` : "";
+  return items || vacio;
+}
+
+function vComida(d, m) {
+  const cm = M.comida(d, m);
+  if (cm.tipo === "afuera") return { cls: "", html: `<span class="mut">afuera${cm.nota ? " · " + esc(cm.nota) : ""}</span>` };
+  if (cm.tipo === "nada") return { cls: "", html: `<span class="mut">—</span>` };
+  const n = M.cubiertos(cm);
+  const top = `<div class="it"><span></span><span class="n ${n < cm.personas ? "bad" : "mut"}">${n}/${cm.personas}${cm.manual ? "*" : ""}</span></div>`;
+  const platos = cm.asign.map(([cid, p]) => {
+    const c = M.coccion(cid);
+    return `<div class="it ${c.propuesta ? "prop" : ""} ${M.comible(c, d) ? "" : "bad"}"><span class="nm">${esc(M.receta(c.receta).nombre)}</span><span class="n">${p}</span></div>`;
+  }).join("");
+  return { cls: n < cm.personas ? "falta" : "", html: top + platos };
+}
+
+function vTanda(c, d) {
+  const r = M.receta(c.receta);
+  const ultimo = M.addDays(M.vence(c), -1);
+  if (d < c.fecha || d > ultimo) return { cls: "", html: "" };
+  const snack = r.tipo === "snack";
+  const queda = M.producidos(c) - M.asignados(c.id, d);
+  const tira = !snack && d === ultimo && queda > 0;
+  return { cls: "span", html: `<div class="r ${tira ? "bad" : ""} ${c.propuesta ? "prop" : ""}">${snack ? "·" : queda}${tira ? " ✗" : ""}</div>` };
+}
+
+function vGrid() {
+  const ds = dias();
+  const idas = M.idasAComprar().porIda;
+  const fs = filas();
+  const cls = (d, i, r) => [d === HOY ? "hoy" : "", d < HOY ? "past" : "", i === cur.c && r === cur.r ? "cur" : ""].join(" ");
+  const rango = `${Number(ds[0].slice(8))}–${Number(ds[6].slice(8))} ${MESES[Number(ds[6].slice(5, 7)) - 1]}`;
+  const head = `<tr><th class="lab">${rango}</th>${ds.map((d, i) => {
+    const t = M.ordenarCocina(M.pasosDelDia(d)).total;
+    const ida = idas[d];
+    return `<th class="${cls(d, i, -1)}" data-c="${i}">${M.label(d)}<div class="sub">${t ? mn(t) : "·"}${ida ? ` · comp ${Object.keys(ida).length}` : ""}</div></th>`;
+  }).join("")}</tr>`;
+  const celda = (d, i, ri, body) => `<td class="${cls(d, i, ri)} ${body.cls}" data-c="${i}" data-r="${ri}">${body.html}${ac && i === cur.c && ri === cur.r ? vAc() : ""}</td>`;
+  const body = fs.map((f, ri) => {
+    if (f.k === "cocino") {
+      return `<tr class="cook"><td class="lab">cocino</td>${ds.map((d, i) => celda(d, i, ri, { cls: M.S.sinCocinar.includes(d) ? "nocook" : "", html: vCocino(d) })).join("")}</tr>`;
+    }
+    if (f.k === "comida") return `<tr class="meal"><td class="lab">${f.m}</td>${ds.map((d, i) => celda(d, i, ri, vComida(d, f.m))).join("")}</tr>`;
+    const c = M.coccion(f.id);
+    const r = M.receta(c.receta);
+    const tira = M.perdidos(c);
+    const sep = ri === 1 + M.MEALS.length ? `<tr class="sep"><td colspan="8">heladera · platos al cierre del día</td></tr>` : "";
+    return `${sep}<tr><td class="lab ${c.propuesta ? "prop" : ""}"><div class="it"><span class="nm">${esc(r.nombre)}</span>${tira ? `<span class="n bad">−${tira}</span>` : ""}</div></td>${ds.map((d, i) => celda(d, i, ri, vTanda(c, d))).join("")}</tr>`;
+  }).join("");
+  return `<table><colgroup><col class="lab">${"<col>".repeat(7)}</colgroup><thead>${head}</thead><tbody>${body}</tbody></table>`;
+}
+
+function vCocina() {
+  const { d, i, plan, orden } = ck;
+  const utens = [...new Set(plan.tareas.flatMap((t) => t.utens))].sort();
+  const suma = plan.tareas.reduce((a, t) => a + t.min, 0);
+  const ahora = i < orden.length ? orden[i].start : plan.total;
+  const estado = (x, j) => {
+    if (j === i) return "ahora";
+    if (j > i) return "";
+    if (x.pasivo && x.end > ahora) return `corre ${mn(x.end - ahora)}`;
+    return "ok";
+  };
+  const filasCk = orden.map((x, j) => `<tr class="${j < i ? "done" : j === i ? "now" : ""}" data-i="${j}">
+    <td class="r">${j + 1}</td><td class="r">${mn(x.start)}</td><td>${x.pasivo ? "P" : "A"}</td><td>${esc(x.texto)}</td>
+    <td class="mut">${esc(x.receta)}${x.para !== d ? ` → ${M.label(x.para)}` : ""}</td><td class="r">${mn(x.min)}</td>
+    <td class="${x.pasivo && j < i && x.end > ahora ? "" : "mut"}">${estado(x, j)}</td></tr>`).join("");
+  const fin = i >= orden.length && orden.length ? `<tr class="fin"><td></td><td class="r">${mn(plan.total)}</td><td></td><td colspan="4">fin · lavar ${utens.map(esc).join(", ")}</td></tr>` : "";
+  return `<div class="cktop"><b>${largo(d)}</b> · ${mn(plan.total)} · ${orden.length} pasos · ${orden.filter((x) => x.pasivo).length} P · suma ${mn(suma)} · min ${ahora}
+    <div class="mut">${utens.map(esc).join(", ") || "sin pasos"}</div>
+    ${plan.bloqueado.length ? `<div class="bad">faltan utensilios: ${plan.bloqueado.map((t) => esc(t.texto)).join(", ")}</div>` : ""}</div>
+    <table class="ck"><colgroup><col style="width:4ch"><col style="width:6ch"><col style="width:3ch"><col><col style="width:26%"><col style="width:6ch"><col style="width:11ch"></colgroup>
+    <tbody>${filasCk}${fin}</tbody></table>`;
+}
+
+function vPanel() {
+  const d = ck ? ck.d : dia();
+  const { porIda, sinDia } = M.idasAComprar();
+  const hs = M.huecos();
+  const falta = hs.reduce((a, [, , cm]) => a + cm.personas - M.cubiertos(cm), 0);
+  const ds = dias();
+  const tira = M.S.cocciones.filter((c) => c.fecha <= ds[6] && M.vence(c) > ds[0]).reduce((a, c) => a + M.perdidos(c), 0);
+  const props = M.S.cocciones.filter((c) => c.propuesta).length;
+  const kv = (k, v, bad) => `<span>${k}</span><span></span><span class="${bad ? "bad" : ""}">${v}</span>`;
+  const semana = `<div class="ph"><span>Semana</span><span class="mut">${M.label(ds[0])}–${M.label(ds[6])}</span></div><div class="kv">
+    ${kv("platos sin asignar", falta, falta > 0)}${kv("se tiran", tira, tira > 0)}${kv("propuestas", props)}
+    ${M.metasDeLaSemana().map((mt) => kv(esc(mt.cual), `${mt.n}/${mt.min ?? 0}`, !mt.ok)).join("")}
+    ${sinDia.length ? kv("sin día de compra", sinDia.length, true) : ""}</div>`;
+
+  const come = M.MEALS.map(([m]) => {
+    const cm = M.comida(d, m);
+    if (cm.tipo !== "casa") return `<span>${COMIDA_CORTO[m]}</span><span class="mut">${cm.tipo === "afuera" ? "afuera" : "—"}${cm.nota ? " · " + esc(cm.nota) : ""}</span><span></span>`;
+    const n = M.cubiertos(cm);
+    const que = cm.asign.map(([cid, p]) => `${esc(M.receta(M.coccion(cid).receta).nombre)} ${p}`).join(", ") || "—";
+    return `<span>${COMIDA_CORTO[m]}</span><span>${que}</span><span class="${n < cm.personas ? "bad" : "mut"}">${n}/${cm.personas}</span>`;
+  }).join("");
+
+  const { tareas, total } = M.ordenarCocina(M.pasosDelDia(d));
+  const utens = [...new Set(tareas.flatMap((t) => t.utens))].sort();
+  const cocciones = cocDelDia(d).map((c) => {
+    const r = M.receta(c.receta);
+    return `<span class="${c.propuesta ? "prop" : ""}">${c.propuesta ? "?" : ""}</span><span class="${c.propuesta ? "prop" : ""}">${esc(r.nombre)}${c.mult > 1 ? ` ×${c.mult}` : ""}</span><span>${M.producidos(c)}${r.tipo === "snack" ? "s" : ""}</span>`;
+  }).join("");
+  const adelanto = [...new Set(tareas.filter((t) => t.para !== d).map((t) => `${t.receta} → ${M.label(t.para)}`))];
+  const sel = cocSel();
+  const porque = sel?.propuesta ? `<div class="prop">${esc((sel.razones ?? []).join(" · "))}</div>` : "";
+
+  const ida = porIda[d];
+  const prox = Object.keys(porIda).find((x) => x > d);
+  const compra = ida ? Object.values(ida).map((it) => {
+    const info = M.S.ingredientes[it.ing];
+    return `<span></span><span>${esc(info.nombre)}</span><span>${M.fmt(it.cant)} ${info.unidad}</span>`;
+  }).join("") : `<span></span><span class="mut">${prox ? `próx. ${M.label(prox)}` : "—"}</span><span></span>`;
+
+  const heladera = M.S.cocciones.filter((c) => c.fecha <= d && M.vence(c) > d).map((c) => {
+    const r = M.receta(c.receta);
+    const snack = r.tipo === "snack";
+    const queda = M.producidos(c) - M.asignados(c.id, d);
+    const ultimo = M.addDays(M.vence(c), -1);
+    return `<span class="r ${!snack && ultimo === d && queda > 0 ? "bad" : ""}">${snack ? "·" : queda}</span><span class="${c.propuesta ? "prop" : ""}">${esc(r.nombre)}</span><span class="mut">${ultimo === d ? "hoy" : M.label(ultimo)}</span>`;
+  }).join("") || `<span></span><span class="mut">—</span><span></span>`;
+
+  return `${semana}
+    <div class="ph dh"><span>${largo(d)}${d === HOY ? " · hoy" : ""}</span><span class="mut">${M.S.sinCocinar.includes(d) ? "no cocino" : ""}</span></div>
+    <div class="ph"><span>Come</span></div><div class="kv">${come}</div>
+    <div class="ph"><span>Cocina</span><span class="mut">${total ? `${mn(total)} · ${tareas.length} pasos` : "—"}</span></div>
+    <div class="kv">${cocciones}</div>${porque}
+    ${adelanto.map((x) => `<div class="mut">adelanto ${esc(x)}</div>`).join("")}
+    ${utens.length ? `<div class="mut">${utens.map(esc).join(", ")}</div>` : ""}
+    <div class="ph"><span>Compra</span><span class="mut">${ida ? Object.keys(ida).length : ""}</span></div><div class="kv">${compra}</div>
+    <div class="ph"><span>Heladera al cierre</span><span class="mut">hasta</span></div><div class="kv">${heladera}</div>`;
+}
+
+function vBar() {
+  const d = ck ? ck.d : dia();
+  const f = fila();
+  let ctx = M.label(d);
+  let keys;
+  if (ayuda) keys = [["esc", "cerrar", "Escape"]];
+  else if (ac) keys = [["↑↓", "elegir", "ArrowDown"], ["enter", "poner", "Enter"], ["esc", "cancelar", "Escape"]];
+  else if (ck) {
+    ctx += " · cocina";
+    keys = [["enter", "hecho", "Enter"], ["⌫", "atrás", "Backspace"], ["esc", "salir", "Escape"]];
+  } else if (f.k === "cocino") {
+    const c = cocSel();
+    ctx += " · cocino";
+    if (c) ctx += ` · ${M.receta(c.receta).nombre} ×${c.mult} ${M.producidos(c)}`;
+    if (c?.propuesta) keys = [["enter", "aceptar", "Enter"], ["o", "otra", "o"], ["⌫", "descartar", "Backspace"], ["⇧enter", "aceptar todas", "Enter", 1], ["⇧⌫", "descartar todas", "Backspace", 1]];
+    else if (c) keys = [["+/-", `×${c.mult}`, "+"], ["⌫", "quitar", "Backspace"], ["a-z", "agregar", "/"]];
+    else keys = [["a-z", "receta", "/"]];
+    keys.push(["x", M.S.sinCocinar.includes(d) ? "puedo cocinar" : "no cocinar", "x"], ["c", "cocinar", "c"], ["p", "proponer", "p"]);
+  } else if (f.k === "comida") {
+    const cm = M.comida(d, f.m);
+    ctx += ` · ${f.m}`;
+    if (cm.tipo === "casa") {
+      ctx += ` · ${M.cubiertos(cm)}/${cm.personas}${cm.manual ? " a mano" : ""}`;
+      keys = [["+/-", "personas", "+"], ["a-z", "plato", "/"], ["⌫", "vaciar", "Backspace"]];
+      if (cm.manual) keys.push(["r", "auto", "r"]);
+      keys.push(["a", "afuera", "a"], ["n", "sin plan", "n"]);
+    } else keys = [[cm.tipo === "afuera" ? "a" : "n", "en casa", cm.tipo === "afuera" ? "a" : "n"]];
+    keys.push(["p", "proponer", "p"]);
+  } else {
+    const c = M.coccion(f.id);
+    ctx += ` · heladera · ${M.receta(c.receta).nombre}`;
+    keys = [["enter", "ir a cocción", "Enter"]];
+  }
+  if (!ayuda) keys.push(["?", "ayuda", "?"]);
+  const hint = ([l, t, k, sh]) => `<span class="k" data-k="${esc(k)}" ${sh ? 'data-sh="1"' : ""}><b>${l}</b> ${t}</span>`;
+  return `<span class="ctx">${esc(ctx)}</span><span>${keys.map(hint).join(" · ")}</span><span class="msg">${esc(msg)}</span>`;
+}
+
+function render() {
+  clamp();
+  $("#main").innerHTML = ck ? vCocina() : vGrid();
+  $("#side").innerHTML = vPanel();
+  $("#bar").innerHTML = vBar();
+  $("#help").hidden = !ayuda;
+  $("td.cur")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+function hacer(k, shift) {
+  tecla(k, shift);
+  M.repartir();
+  render();
+}
+
+// Teclado y mouse.
+const TECLAS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", "Backspace", "Escape", "Home", "End"]);
+document.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key === "=" ? "+" : e.key;
+  if (!TECLAS.has(k) && k.length !== 1) return;
+  e.preventDefault();
+  hacer(k, e.shiftKey && k.length > 1);
+});
+
+document.addEventListener("click", (e) => {
+  const t = e.target;
+  if (t.closest("#help")) { ayuda = false; render(); return; }
+  const hint = t.closest("[data-k]");
+  if (hint) return hacer(hint.dataset.k, hint.dataset.sh === "1");
+  const o = t.closest("[data-o]");
+  if (o && ac) { elegir(opciones()[Number(o.dataset.o)]); M.repartir(); render(); return; }
+  const paso = t.closest("tr[data-i]");
+  if (paso && ck) { ck.i = Number(paso.dataset.i); render(); return; }
+  const cell = t.closest("[data-c]");
+  if (!cell) return;
+  ac = null;
+  cur.c = Number(cell.dataset.c);
+  if (cell.dataset.r !== undefined) cur.r = Number(cell.dataset.r);
+  cur.s = Number(t.closest("[data-s]")?.dataset.s ?? 0);
+  msg = "";
+  render();
+});
+
+document.addEventListener("dblclick", (e) => {
+  if (!e.target.closest("td[data-r]") || ac || ck) return;
+  const c = cocSel();
+  if (fila().k === "cocino" && !c?.propuesta) { ac = { kind: "receta", d: dia(), q: "", i: 0 }; render(); return; }
+  hacer("Enter", false);
+});
+
+M.repartir();
+render();
+</script>
+</body>
+</html>

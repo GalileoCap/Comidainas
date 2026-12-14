@@ -13,6 +13,7 @@ La UI y los documentos van en español rioplatense. Los identificadores del cód
 - `docs/README.md`: índice de los documentos.
 - `docs/design.md`: el diseño funcional, carril MVP y carril final, con las preguntas abiertas.
 - `docs/intent/`: goals, objectives, constraints y actions, uno por archivo. `docs/intent/INDEX.md` lo genera `session-intent index`, y `session-intent check` es el gate.
+- `docs/research/`: investigaciones que sostienen decisiones: `frontend-lane2.md` (cómo se arma el frontend) y `nutricion.md` (qué nutrición se trackea).
 - `mocks/index.html`: mock clickeable del MVP, sin build. Se sirve con la configuración `mocks` de `.claude/launch.json`.
 
 ## Intent

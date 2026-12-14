@@ -1,4 +1,6 @@
 # Documentos
 
-- [design.md](design.md): diseño funcional, MVP y final.
+- [design.md](design.md): diseño funcional, por fases.
 - [intent/INDEX.md](intent/INDEX.md): el registro de intent, generado.
+- [research/frontend-lane2.md](research/frontend-lane2.md): análisis del frontend de lane2 y la configuración recomendada para Comidainas.
+- [research/nutricion.md](research/nutricion.md): qué nutrición trackear, con qué evidencia y con qué datos.

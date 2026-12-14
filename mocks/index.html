@@ -337,7 +337,7 @@ function vSemana() {
 function vMetasPanel() {
   return `<div class="panel"><h3>Metas de la semana</h3>${metasDeLaSemana().map((mt) =>
     `<div class="${mt.ok ? "ok" : "warn"}" style="font-size:13px">${mt.ok ? "✓" : "✗"} ${esc(mt.cual)}: ${mt.n}${mt.min !== undefined ? ` de al menos ${mt.min}` : ""}${mt.max !== undefined ? ` (máx ${mt.max})` : ""}</div>`).join("")}
-    <p class="muted">Nutrición: pendiente de la investigación.</p></div>`;
+    <p class="muted">Nutrición: fase 3, ver docs/design.md.</p></div>`;
 }
 
 function vHeladera(ds) {
@@ -418,7 +418,7 @@ function vMetas() {
       <td class="muted">${esc(mt.fuente)}</td><td><button class="btn" data-act="delmeta" data-i="${i}">×</button></td></tr>`).join("")}</table>
     <label>Agregar categoría <select id="newmeta">${cats.map((c) => `<option>${esc(c)}</option>`).join("")}</select></label>
     <button class="btn" data-act="addmeta">+ meta</button>
-    <p class="muted">Las metas nutricionales (verduras, legumbres, proteína) se suman con su fuente cuando termine la investigación.</p></div>`;
+    <p class="muted">Las metas nutricionales (verduras, legumbres, proteína) entran en la fase 3, cada una con su fuente.</p></div>`;
 }
 
 function elegir(titulo, opciones, onPick) {

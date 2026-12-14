@@ -13,7 +13,7 @@ Borrador del 2026-12-14, segunda vuelta. Los goals son `G1` (menos tiempo y deci
 | Tanda | Los platos que dejó una cocción, con su vencimiento. | 6 platos de tarta, comibles lunes a miércoles. |
 | Comida | Un almuerzo o una cena de un día: en casa con N personas, afuera (`A8`, comidas afuera) o sin planificar. | Lunes cena, en casa, 2 personas. |
 | Asignación | Cuántos platos de qué tanda se comen en una comida. | Lunes cena: 2 de tarta. |
-| Meta semanal | Un mínimo o un máximo por semana sobre una categoría, una receta o una métrica nutricional, con su fuente. | Tartas ≥ 1 (owner). Legumbres ≥ 2 (guía, pendiente). |
+| Meta semanal | Un mínimo o un máximo por semana sobre una categoría, una receta o una métrica nutricional, con su fuente. | Tartas ≥ 1 (owner). Legumbres ≥ 3 comidas (guía). |
 | Ida a comprar | Un día en que el owner va a comprar, calculado (`A6`, mínimo de idas). | Domingo 13 y miércoles 16. |
 
 ```mermaid
@@ -68,13 +68,29 @@ Llena los huecos de la semana (comidas en casa sin platos) con cocciones propues
 
 Cada propuesta muestra sus razones ("cubre 3 huecos, cumple Tartas ≥ 1, te gusta mucho"). El owner acepta, cambia o descarta cada una. El goloso no es óptimo, pero con un recetario personal (decenas de recetas, 7 días) es instantáneo y explicable.
 
+### Nutrición (`A10`, nutrición por grupos)
+
+Se basa en [`research/nutricion.md`](research/nutricion.md), donde están las fuentes. Sobre las hipótesis del owner:
+
+| Hipótesis | Qué dice la evidencia | Qué hace la app |
+| --- | --- | --- |
+| Verduras de todos los colores | Comer verdura: fuerte. Color como regla: débil. Variedad de plantas: moderada. "30 plantas por semana": débil. | Cuenta porciones de verdura y fruta, las reparte en verde oscura, roja o naranja y otras, y muestra cuántas plantas distintas hubo, sin meta. |
+| Crudo no es lo mismo que cocido | Cambian los nutrientes (se pierde vitamina C y folato, se absorben mejor licopeno y carotenos), pero no hay diferencia probada en la salud de la dieta entera. | Sin meta. El estado del ingrediente elige la fila de la tabla y convierte el peso. |
+| Cierta cantidad de proteína | Mínimo 0,83 g/kg por día (EFSA). La meta por comida tiene evidencia débil. En Argentina lo que suele faltar es verdura y legumbre, no proteína. | Proteína en g/kg sólo si hay un peso cargado. |
+
+Las metas nutricionales son metas semanales con fuente "guía": verdura y fruta ≥ 5 porciones por día, legumbres ≥ 3 comidas, pescado ≥ 2, carne roja ≤ 3, fibra ≥ 25 g por día, entre otras. El recomendador las suma a su puntaje como a las de variedad.
+
+Cada plato es una porción de la receta (la receta dividida por los platos que rinde). Los totales de la semana son de una persona: la suma de los platos que come el owner. Por defecto come en todas las comidas en casa.
+
+Cada ingrediente del catálogo lleva grupo, subgrupo (sólo verduras), estado, gramos por unidad, ultraprocesado y un id de USDA FoodData Central que completa proteína, fibra, kcal y sodio por 100 g. La app incluye un subconjunto de unos 300 a 500 alimentos de FDC (dominio público), con nombres en español. Los productos envasados se cargan desde la etiqueta.
+
 ## Fases
 
 | Fase | Qué entra | Para |
 | --- | --- | --- |
 | 1, MVP | Semana, recetas con categoría, comidas afuera, repartir platos, idas a comprar mínimas, prep, exportar e importar, offline. | `O1`, `O2`, `O3`, `O4`, `O7` |
 | 2 | Cuánto me gusta cada receta, metas semanales de variedad, recomendador. | `O6` |
-| 3 | Datos nutricionales por ingrediente y metas nutricionales, según `docs/research/nutricion.md` (en curso). | `O5` |
+| 3 | Grupo, estado y fuente FDC por ingrediente, metas nutricionales y su puntaje en el recomendador. | `O5` |
 | 4 | Stock, sync, unidades, freezer. | `O2`, `A3` |
 | 5 | Precios, locales, descuentos y el scraper (`A7`, la única pieza con servidor). | `O8` |
 
@@ -115,3 +131,5 @@ El modelo de datos de la fase 1 ya tiene los campos de la 2 (categoría, cuánto
 2. Orden de las fases 3, 4 y 5.
 3. ¿Hay días en que no puedo cocinar, o un tiempo máximo por día? Daría al recomendador una restricción útil y a la receta un campo de tiempo.
 4. Cuánto me gusta: ¿tres niveles (poco, normal, mucho) alcanzan?
+5. El calendario sólo tiene almuerzo y cena, y la fruta, los lácteos y los frutos secos se comen sobre todo en el desayuno y la merienda. ¿Sumo desayuno y merienda como comidas simples (sin cocción, sólo ingredientes), o esas metas quedan fuera?
+6. ¿La nutrición se mide sólo para el owner, o también para quien comparte comidas?

@@ -101,3 +101,15 @@ Pedidos del 2026-12-14 sobre la Semana de la tercera vuelta, con la decisión de
 | Semana | Cocinar se ve muy distinto de Almuerzo y Cena | Cocinar es una zona más, con el mismo rótulo chico ("Cocinar" y los minutos a la derecha), las cocciones como filas con punto de color como los platos, y el mismo fondo blanco. Una propuesta se distingue por el texto en azul, y un día sin cocinar dice "no cocino" en el rótulo. |
 
 Hecha en `mocks/g-flujos.html` y probada en el navegador en compu y en teléfono: con propuestas, un día con dos platos en la cena y una cocción arrastrada a otro día, las cuatro zonas miden lo mismo en los siete días. El plato es `circle-dot` de Lucide, que no tiene un plato visto desde arriba. Las metas quedan como pastillas chicas al lado de las flechas de la semana. Las listas de compras van en dos columnas.
+
+## Quinta vuelta de G: menos compacto
+
+El owner aclaró el pedido del 2026-12-14: el problema no era el espacio sobrante en los días sino el espacio muerto debajo de la Semana, y todo se veía demasiado apretado, en toda la app. La cuarta vuelta lo había leído al revés.
+
+| Pantalla | Pedido | Decisión |
+| --- | --- | --- |
+| Todas | Menos compacto | Letra base de 15 px e íconos de 16 px. Más relleno en la barra lateral, las cards, los botones, los menús, las listas y el editor, y filas más altas. |
+| Semana | Espacio muerto debajo de los días | La grilla ocupa el alto de la ventana: el encabezado del día mide lo justo y Cocinar, Almuerzo y Cena se reparten el resto en partes iguales, alineadas en los siete días. Las compras quedan debajo, al scrollear. |
+| Semana | Los nombres se cortaban en las columnas más angostas | Un plato que no entra pasa a dos líneas, sin puntos suspensivos. |
+
+Probada en el navegador a 1400 px y en teléfono: Hoy, Semana con propuestas, Recetas y el modo cocina.

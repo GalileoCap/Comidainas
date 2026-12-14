@@ -264,7 +264,7 @@ function vTop() {
   const prop = M.S.cocciones.some((c) => c.propuesta);
   return `    <div class="wk"><button class="ghost" data-act="prev">‹</button><span>${Number(ds[0].slice(8))} – ${largo(ds[6]).split(" ").slice(1).join(" ")}</span><button class="ghost" data-act="next">›</button></div>
     <div class="status">
-      <button class="st ${r.faltan ? "w" : ""}" data-act="semana">${r.faltan ? `faltan ${r.faltan} platos` : "todas las comidas cubiertas"}</button>
+      <button class="st ${r.faltan ? "w" : ""}" data-act="semana">${r.faltan ? r.faltan === 1 ? "falta 1 plato" : `faltan ${r.faltan} platos` : "todas las comidas cubiertas"}</button>
       <button class="st ${r.tirados ? "w" : ""}" data-act="semana">${r.tirados ? `se tiran ${r.tirados}` : "no se tira nada"}</button>
       <button class="st ${r.metasOk < r.metas.length ? "w" : ""}" data-act="semana">metas ${r.metasOk}/${r.metas.length}</button>
       <button class="st" data-act="semana">🛒 ${r.idas.length} ida${r.idas.length === 1 ? "" : "s"}</button>

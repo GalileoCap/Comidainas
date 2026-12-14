@@ -9,7 +9,7 @@
   * { box-sizing: border-box; }
   body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: #fff; display: grid; grid-template-columns: 190px 1fr; height: 100vh; }
   button, input, select { font: inherit; color: inherit; }
-  .i { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vertical-align: -2px; flex: none; }
+  .i { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -2px; flex: none; }
   .side { background: var(--side); border-right: 1px solid var(--line); padding: 18px 10px; }
   .side .app { font-weight: 700; padding: 0 10px 14px; color: var(--acc); }
   .side a { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
@@ -35,7 +35,6 @@
   h2 .i { color: var(--acc); width: 16px; height: 16px; }
   .q { display: inline-flex; align-items: center; gap: 4px; color: var(--mut); font-variant-numeric: tabular-nums; }
   .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 7px; vertical-align: 1px; flex: none; }
-  .chip { display: flex; align-items: center; padding: 2px 8px; border-radius: 6px; background: color-mix(in srgb, var(--c) 14%, white); border-left: 3px solid var(--c); white-space: nowrap; overflow: hidden; }
   .nm { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 11px; cursor: pointer; }
   .btn:hover { border-color: #c7c7cc; }
@@ -92,53 +91,52 @@
   .opts { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; cursor: default; }
   .cd.falta .opts { border-color: #f1c2c8; }
 
-  .wk { padding: 24px 28px 60px; }
-  .wkhead { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .wk { padding: 20px 24px 48px; }
+  .wkhead { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
   .estado { display: inline-flex; align-items: center; gap: 6px; }
-  .metas { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
-  .mcard { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; }
+  .metas { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .mcard { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 99px; padding: 1px 10px; font-size: 13px; }
   .mcard.ok .i { color: var(--ok); }
   .mcard.no { border-color: #f1c2c8; background: var(--bad-bg); }
   .mcard.no .i { color: var(--bad); }
   .mcard b { font-variant-numeric: tabular-nums; font-weight: 600; }
-  .dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: start; }
-  .diac { border: 1px solid var(--line); border-radius: 12px; background: #fff; min-width: 0; }
+  .dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); column-gap: 8px; }
+  .diac { display: grid; grid-row: span 4; grid-template-rows: subgrid; border: 1px solid var(--line); border-radius: 12px; background: #fff; min-width: 0; overflow: hidden; }
   .diac.hoy { border-color: var(--acc); }
   .diac.pasado { opacity: .5; }
-  .diac > :last-child { border-radius: 0 0 11px 11px; }
-  .dh { padding: 8px 10px 6px; cursor: pointer; border-radius: 11px 11px 0 0; }
+  .dh { display: flex; align-items: center; gap: 6px; padding: 6px 10px; cursor: pointer; }
   .dh:hover { background: #fafafa; }
-  .dh b { display: block; }
+  .dh b { flex: 1; }
   .diac.hoy .dh b { color: var(--acc); }
-  .dh small { display: flex; gap: 8px; color: var(--mut); min-height: 19px; align-items: center; }
-  .zc { background: var(--cook-bg); padding: 8px; min-height: 48px; cursor: pointer; border-top: 1px solid var(--cook-line); border-bottom: 1px solid var(--cook-line); }
-  .zc:hover { background: #f1eee6; }
-  .zc.nocook { background: repeating-linear-gradient(135deg, var(--cook-bg), var(--cook-bg) 6px, #eeebe3 6px, #eeebe3 12px); }
-  .zc .plus { color: var(--cook-ink); visibility: hidden; display: inline-flex; gap: 4px; align-items: center; padding: 2px 4px; }
-  .zc:hover .plus { visibility: visible; }
-  .zm { padding: 6px 8px 8px; cursor: pointer; min-height: 58px; }
-  .zm + .zm { border-top: 1px solid var(--line); }
+  .dh .q .i { width: 13px; height: 13px; }
+  .zm { padding: 5px 10px 7px; cursor: pointer; border-top: 1px solid var(--line); min-width: 0; }
   .zm:hover { background: #fafafa; }
   .zm.falta { background: var(--bad-bg); }
-  .zm .lbl { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--mut); margin-bottom: 3px; }
-  .zm .lbl .i { width: 12px; height: 12px; }
-  .pl { display: flex; align-items: center; padding: 2px 5px; margin: 0 -5px; border-radius: 6px; cursor: grab; white-space: nowrap; }
+  .zm.nocook { background: repeating-linear-gradient(135deg, #fff, #fff 6px, #f7f7f9 6px, #f7f7f9 12px); }
+  .lbl { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; color: var(--mut); margin-bottom: 2px; white-space: nowrap; }
+  .dh b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lbl .i { width: 12px; height: 12px; }
+  .zm .plus { color: var(--faint); visibility: hidden; font-size: 12px; }
+  .zm:hover .plus { visibility: visible; }
+  .pl { display: flex; align-items: center; padding: 1px 5px; margin: 0 -5px; border-radius: 6px; cursor: grab; white-space: nowrap; min-width: 0; }
   .pl:hover { background: #ececf0; }
   .pl .x { margin-left: auto; padding-left: 4px; color: var(--mut); font-size: 12px; }
   .drop { outline: 2px solid var(--acc); outline-offset: -2px; }
-  .ent { position: relative; margin-bottom: 4px; }
-  .ent .chip { cursor: grab; }
-  .ent.prop .chip { background: #fff; border: 1px dashed var(--c); border-left: 3px solid var(--c); color: var(--acc); }
-  .ent .tools { position: absolute; right: -2px; top: -28px; display: none; background: #fff; border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, .1); padding: 2px; z-index: 2; white-space: nowrap; }
+  .ent { position: relative; }
+  .ent.prop .nm { color: var(--acc); }
+  .ent.prop .dot { background: none; box-shadow: inset 0 0 0 1.5px var(--c); }
+  .ent .tools { position: absolute; right: -4px; top: -27px; display: none; background: #fff; border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, .1); padding: 2px; z-index: 2; white-space: nowrap; }
   .ent:hover .tools { display: flex; }
   .tools button { border: 0; background: none; padding: 2px 7px; border-radius: 4px; cursor: pointer; font-size: 12px; }
   .tools button:hover { background: var(--side); }
   .tools .ok { color: var(--acc); font-weight: 600; }
   .waste { margin-left: auto; padding-left: 6px; display: inline-flex; gap: 2px; align-items: center; color: var(--mut); font-size: 12px; }
-  h3.sec { font-size: 14px; margin: 26px 0 8px; display: flex; gap: 6px; align-items: center; }
-  .idas { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
-  .ida { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
-  .ida ul { margin: 6px 0 0; padding-left: 16px; color: var(--mut); }
+  .waste .i { width: 12px; height: 12px; }
+  h3.sec { font-size: 14px; margin: 20px 0 6px; display: flex; gap: 6px; align-items: center; }
+  .idas { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+  .ida { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+  .ida ul { margin: 4px 0 0; padding: 0; list-style: none; color: var(--mut); columns: 2; column-gap: 14px; font-size: 13px; }
+  .ida li { break-inside: avoid; }
 
   .cajon { position: fixed; right: 0; top: 0; bottom: 0; width: 280px; background: #fff; border-left: 1px solid var(--line); padding: 16px; overflow: auto; box-shadow: -8px 0 24px rgba(0, 0, 0, .05); z-index: 5; }
   .cajon .top { display: flex; align-items: center; margin-bottom: 10px; }
@@ -250,10 +248,11 @@
     .cookh { display: contents; }
     .cacts { order: 9; align-self: flex-end; margin-top: 10px; }
     .wk { padding: 20px 16px 40px; }
-    .dias { grid-template-columns: 1fr; }
+    .dias { display: flex; flex-direction: column; gap: 8px; }
+    .diac { display: block; }
     .diac.pasado { display: none; }
     .ent .tools { display: flex; position: static; box-shadow: none; border: 0; padding: 2px 0 0; }
-    .zc .plus { visibility: visible; }
+    .zm .plus { visibility: visible; }
     [data-act=cajon] { display: none; }
     .pop { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; border-radius: 14px 14px 0 0; padding: 16px 16px 28px; }
     .recs { grid-template-columns: 1fr; height: auto; }
@@ -280,33 +279,18 @@
 <script type="module">
 // Mock G: diseñado desde las acciones principales de docs/flujos.md.
 import * as M from "./lib/modelo.js";
+import { LUCIDE } from "./lib/iconos.js";
 
 const HOY = "2026-12-14";
 const PAL = ["#d4553a", "#2d8a6e", "#d99a1e", "#4a6fd1", "#a0597a", "#5d9b74", "#b04a86", "#3a86a8", "#7b5fb0"];
+// Los nombres del mock y el ícono de Lucide que les toca.
 const ICONOS = {
-  persona: '<circle cx="8" cy="5" r="2.8"/><path d="M2.6 14c.8-3 3-4.4 5.4-4.4s4.6 1.4 5.4 4.4"/>',
-  plato: '<circle cx="8" cy="8" r="6.2"/><circle cx="8" cy="8" r="3.2"/>',
-  reloj: '<circle cx="8" cy="8" r="6.2"/><path d="M8 4.6V8l2.4 1.5"/>',
-  carro: '<path d="M1.5 2.2h2l1.6 8h7.3l1.5-5.6H4.2"/><circle cx="6.2" cy="13.2" r="1"/><circle cx="11.8" cy="13.2" r="1"/>',
-  alerta: '<path d="M8 2 14.8 13.8H1.2z"/><path d="M8 6.4v3.2M8 11.7v.1"/>',
-  tacho: '<path d="M2.5 4.2h11M6.2 4.2V2.6h3.6v1.6M3.8 4.2l.8 9.6h6.8l.8-9.6"/>',
-  dias: '<rect x="2" y="3" width="12" height="11" rx="1.6"/><path d="M2 6.6h12M5 1.6v2.8M11 1.6v2.8"/>',
-  olla: '<path d="M2.2 7h11.6v4.4A2.6 2.6 0 0 1 11.2 14H4.8a2.6 2.6 0 0 1-2.6-2.6z"/><path d="M1 7h14M6 4.6c0-1 1-1 1-2.2M9.6 4.6c0-1 1-1 1-2.2"/>',
-  comer: '<path d="M4 1.8v4.6a1.6 1.6 0 0 0 3.2 0V1.8M5.6 1.8V14M11.4 14V1.8c-1.8.6-2.6 2.6-2.6 5.2h2.6"/>',
-  heladera: '<rect x="3.2" y="1.5" width="9.6" height="13" rx="1.6"/><path d="M3.2 6.4h9.6M5.6 3.6v1.2M5.6 8.6v2"/>',
-  meta: '<circle cx="8" cy="8" r="6.2"/><circle cx="8" cy="8" r="3"/><circle cx="8" cy="8" r=".6"/>',
-  check: '<path d="M3.5 8.4 6.6 11.4 12.6 4.8"/>',
-  cerrar: '<path d="M4 4l8 8M12 4l-8 8"/>',
-  buscar: '<circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14"/>',
-  gusto: '<path d="M8 13.6S2 10 2 6.1A3.1 3.1 0 0 1 8 4.6a3.1 3.1 0 0 1 6 1.5C14 10 8 13.6 8 13.6z"/>',
-  campana: '<path d="M4 11.6V7.4a4 4 0 0 1 8 0v4.2l1.2 1.2H2.8zM6.6 14.4a1.6 1.6 0 0 0 2.8 0"/>',
-  filtro: '<path d="M2 3.6h12M4.4 8h7.2M6.8 12.4h2.4"/>',
-  abajo: '<path d="M4.5 6.2 8 9.8l3.5-3.6"/>',
-  agarrar: '<circle cx="6" cy="3.8" r=".7"/><circle cx="10" cy="3.8" r=".7"/><circle cx="6" cy="8" r=".7"/><circle cx="10" cy="8" r=".7"/><circle cx="6" cy="12.2" r=".7"/><circle cx="10" cy="12.2" r=".7"/>',
-  deshacer: '<path d="M5.4 2.8 2.4 5.8l3 3"/><path d="M2.6 5.8h7a3.8 3.8 0 0 1 0 7.6H7"/>',
-  rehacer: '<path d="M10.6 2.8l3 3-3 3"/><path d="M13.4 5.8h-7a3.8 3.8 0 0 0 0 7.6H9"/>',
+  persona: "user", plato: "circle-dot", reloj: "clock", carro: "shopping-cart", alerta: "triangle-alert", tacho: "trash-2",
+  dias: "calendar-days", olla: "cooking-pot", comer: "utensils", heladera: "refrigerator", meta: "target", check: "check",
+  cerrar: "x", buscar: "search", gusto: "heart", campana: "bell", filtro: "list-filter", abajo: "chevron-down",
+  agarrar: "grip-vertical", deshacer: "undo-2", rehacer: "redo-2",
 };
-const I = (n) => `<svg class="i" viewBox="0 0 16 16">${ICONOS[n]}</svg>`;
+const I = (n) => `<svg class="i" viewBox="0 0 24 24">${LUCIDE[ICONOS[n]]}</svg>`;
 const color = (rid) => PAL[M.S.recetas.findIndex((r) => r.id === rid) % PAL.length];
 const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
 const $ = (s) => document.querySelector(s);
@@ -557,8 +541,8 @@ function vSemana() {
   const idas = M.idasAComprar().porIda;
   const entrada = (c) => {
     const lost = M.perdidos(c);
-    return `<div class="ent ${c.propuesta ? "prop" : ""}" draggable="true" data-drag="coc:${c.id}" data-act="popcoc" data-id="${c.id}" title="${c.propuesta ? esc(c.razones.join(", ")) : ""}">
-      <span class="chip" style="--c:${color(c.receta)}"><span class="nm">${esc(M.receta(c.receta).nombre)}${c.mult > 1 ? ` ×${c.mult}` : ""}</span>${lost ? `<span class="waste" title="Se tiran ${lost}">${I("tacho")}${lost}</span>` : ""}</span>
+    return `<div class="ent pl ${c.propuesta ? "prop" : ""}" draggable="true" data-drag="coc:${c.id}" data-act="popcoc" data-id="${c.id}" title="${c.propuesta ? esc(c.razones.join(", ")) : ""}">
+      ${dish(c.receta)}${c.mult > 1 ? `<span class="x">×${c.mult}</span>` : ""}${lost ? `<span class="waste" title="Se tiran ${lost}">${I("tacho")}${lost}</span>` : ""}
       ${c.propuesta ? `<span class="tools"><button class="ok" data-act="ok" data-id="${c.id}">Aceptar</button><button data-act="otra" data-id="${c.id}">Otra</button><button data-act="del" data-id="${c.id}">Quitar</button></span>` : ""}</div>`;
   };
   const zonaComida = (d, m, t) => {
@@ -576,22 +560,23 @@ function vSemana() {
     const quien = cm.tipo === "casa" ? `<span class="q">${cm.personas} ${I("persona")}</span>` : "";
     return `<div class="zm ${falta > 0 ? "falta" : ""}" data-drop="meal:${k}" data-act="popcomida" data-d="${d}" data-m="${m}"><div class="lbl"><span>${t}</span>${quien}</div>${body}</div>`;
   };
-  const dias = ds.map((d) => {
+  const zonaCocinar = (d) => {
     const t = M.ordenarCocina(M.pasosDelDia(d)).total;
     const no = M.S.sinCocinar.includes(d);
     const cs = M.S.cocciones.filter((c) => c.fecha === d);
-    return `<div class="diac ${d === HOY ? "hoy" : ""} ${d < HOY ? "pasado" : ""}">
-      <div class="dh" data-act="popdia" data-d="${d}"><b>${LARGO[M.weekday(d)]} ${Number(d.slice(8))}</b><small>${no ? "no cocino" : t ? `<span class="q">${I("reloj")} ${M.hm(t)}</span>` : ""}${idas[d] ? `<span class="q" title="Ida a comprar">${I("carro")}</span>` : ""}</small></div>
-      <div class="zc ${no ? "nocook" : ""}" data-drop="cook:${d}" data-act="popadd" data-d="${d}">${cs.map(entrada).join("") || `<span class="plus">${I("olla")} Cocinar</span>`}</div>
-      ${M.MEALS.map(([m, tt]) => zonaComida(d, m, tt)).join("")}</div>`;
-  }).join("");
-  const metas = `<div class="metas"><span class="q">${I("meta")} Metas</span>${M.metasDeLaSemana().map((mt) => `<span class="mcard ${mt.ok ? "ok" : "no"}">${mt.ok ? I("check") : I("alerta")}${esc(mt.cual)}<b>${mt.n} de ${mt.min}</b></span>`).join("")}</div>`;
+    const dato = t ? `<span class="q">${M.hm(t)} ${I("reloj")}</span>` : no ? "<span>no cocino</span>" : "";
+    return `<div class="zm ${no ? "nocook" : ""}" data-drop="cook:${d}" data-act="popadd" data-d="${d}"><div class="lbl"><span>Cocinar</span>${dato}</div>${cs.map(entrada).join("") || `<span class="plus">+ Agregar</span>`}</div>`;
+  };
+  const dias = ds.map((d) => `<div class="diac ${d === HOY ? "hoy" : ""} ${d < HOY ? "pasado" : ""}">
+      <div class="dh" data-act="popdia" data-d="${d}"><b>${LARGO[M.weekday(d)]} ${Number(d.slice(8))}</b>${idas[d] ? `<span class="q" title="Ida a comprar">${I("carro")}</span>` : ""}</div>
+      ${zonaCocinar(d)}${M.MEALS.map(([m, tt]) => zonaComida(d, m, tt)).join("")}</div>`).join("");
+  const metas = `<span class="metas" title="Metas de la semana">${M.metasDeLaSemana().map((mt) => `<span class="mcard ${mt.ok ? "ok" : "no"}">${mt.ok ? I("check") : I("alerta")}${esc(mt.cual)}<b>${mt.n}/${mt.min}</b></span>`).join("")}</span>`;
   const idasSemana = Object.entries(idas).filter(([d]) => ds.includes(d));
   const compras = `<h3 class="sec">${I("carro")} Compras</h3><div class="idas">${idasSemana.map(([d, items]) => `<div class="ida"><b>${LARGO[M.weekday(d)]} ${Number(d.slice(8))}</b> <span class="mut">${Object.keys(items).length} cosas</span><ul>${Object.values(items).map((it) => `<li>${M.fmt(it.cant)} ${M.S.ingredientes[it.ing].unidad} ${esc(nombreIng(it.ing))}</li>`).join("")}</ul></div>`).join("") || `<p class="mut">Nada que comprar.</p>`}</div>`;
   return `<div class="wk"><div class="wkhead"><h1>Semana</h1><span class="mut">${Number(ds[0].slice(8))} al ${Number(ds[6].slice(8))} de ${MESES[Number(ds[6].slice(5, 7)) - 1]}</span>
-      <button class="nav" data-act="sem" data-v="-7">‹</button><button class="nav" data-act="sem" data-v="7">›</button><span class="grow"></span>
+      <button class="nav" data-act="sem" data-v="-7">‹</button><button class="nav" data-act="sem" data-v="7">›</button>${metas}<span class="grow"></span>
       ${estado}${principal}<button class="btn ${cajon ? "on" : ""}" data-act="cajon">${I("olla")} Recetas</button></div>
-    ${metas}<div class="dias">${dias}</div>${compras}</div>`;
+    <div class="dias">${dias}</div>${compras}</div>`;
 }
 
 function vCajon() {

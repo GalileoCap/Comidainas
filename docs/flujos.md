@@ -27,3 +27,18 @@ Borrador del 2026-12-14. El owner pidió que el diseño parta de las acciones pr
 
 - Si las frecuencias y las metas de pasos son las reales.
 - Si falta una acción que haga seguido.
+
+## El mock que sale de esto
+
+`mocks/g-flujos.html`. Cuántos clics lleva cada acción, contados en el navegador:
+
+| # | Acción | Clics |
+| --- | --- | --- |
+| 1 | Ver el día | 0 |
+| 2 | Cocinar | 1 para empezar ("Empezar"), 1 por paso (o la barra espaciadora) |
+| 3 | Comprar | 0 para ver, 1 por ítem |
+| 4 | Como afuera, somos 3 | 2: la comida y la opción |
+| 4 | Hoy no cocino | 1. Las cocciones pasan al día siguiente, con deshacer |
+| 5 | Planificar la semana | 2: completar y aceptar |
+| 6 | Cambiar una propuesta | 1 (otra, al pasar el mouse). Mover una cocción: arrastrarla |
+| 7 | Cargar una receta | Nueva receta, pegar el texto y guardar |

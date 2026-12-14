@@ -15,7 +15,7 @@ La UI y los documentos van en español rioplatense. Los identificadores del cód
 - `docs/flujos.md`: las acciones principales, su frecuencia y la meta de pasos de cada una. El diseño de la UI parte de acá.
 - `docs/intent/`: goals, objectives, constraints y actions, uno por archivo. `docs/intent/INDEX.md` lo genera `session-intent index`, y `session-intent check` es el gate.
 - `docs/research/`: investigaciones que sostienen decisiones: `frontend-lane2.md` (cómo se arma el frontend) y `nutricion.md` (qué nutrición se trackea).
-- `mocks/`: mocks clickeables sin build, servidos con la configuración `mocks` de `.claude/launch.json`. `index.html` elige entre `d-cuaderno.html`, `e-planilla.html`, `f-ahora.html`, `c-mezcla.html` (la mezcla de A y B), `a-tablero.html`, `b-hoy.html` y el primero, `v1-grilla.html`. Los nuevos comparten datos y cálculos en `lib/modelo.js`.
+- `mocks/`: mocks clickeables sin build, servidos con la configuración `mocks` de `.claude/launch.json`. `index.html` elige entre `g-flujos.html` (el último, desde `docs/flujos.md`), `d-cuaderno.html`, `e-planilla.html`, `f-ahora.html`, `c-mezcla.html` (la mezcla de A y B), `a-tablero.html`, `b-hoy.html` y el primero, `v1-grilla.html`. Los nuevos comparten datos y cálculos en `lib/modelo.js`.
 
 ## Intent
 

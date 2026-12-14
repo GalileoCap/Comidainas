@@ -2,6 +2,8 @@
 
 Investigación del 2026-12-14 sobre `~/devel/iquall/tagents/lane2`, para fijar el frontend de Comidainas bajo `CODE.md`. Sirve a `A2` (SPA estática en TypeScript y Preact) y a `C1` (sin servidor, offline y liviana). lane2 es código de la empresa: acá se describen patrones y se citan claves de configuración, nada se copia entero.
 
+El 2026-12-14 el owner aceptó Tailwind y pidió componentes de shadcn e íconos de un proveedor. `A17` reemplaza a `A2`: React 19 en vez de Preact, con Tailwind 4, shadcn y `lucide-react`, como lane2. Donde abajo dice `preact`, `@preact/preset-vite` o `@testing-library/preact`, va su par de React, y el generador de capas del kit ya conoce `react`.
+
 ## Veredicto
 
 lane2 tiene un frontend grande y muy vigilado, pero `CODE.md` no está aplicado ahí. El núcleo puro con `Effects:`, `fail` tipado y gates de capas existe solo en Python, en `tagents-platform/src/tagents_platform/inboxes/`. La consola (`tagents-platform/frontend/`) tiene su propio reglamento previo (`docs/code-quality-frontend.md`, reglas F1 a F16) con gates hechos a mano. Lo que sirve copiar es la base de herramientas (tsconfig estricto, oxlint más biome, gates que se prueban contra un caso plantado). La forma de código para el frontend la tenemos que armar nosotros, y el modelo más cercano es `~/devel/galileo/misc/generic-app/frontend`, el proyecto de donde salió `CODE.md`.

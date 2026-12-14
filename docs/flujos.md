@@ -140,3 +140,15 @@ La variante nueva, Pastillas con datos, queda por defecto en el selector, al lad
 | Queda, una fila nueva | Lo que hay en la heladera al terminar el día, con los platos que quedan. Lo que vence ese día con platos sin comer lleva el tacho en rojo. |
 
 Las filas ya no se estiran al alto de la ventana: miden lo que muestran, y las compras quedan inmediatamente debajo. Probada en el navegador a 1400 px y en teléfono, con propuestas y con una comida a la que se le sacó el plato.
+
+## Alternativas a la tabla de la Semana
+
+El owner concluyó que el problema no son las celdas sino la idea de la tabla, y pidió ver cómo lo hacen otras apps. La investigación está en `research/planificadores.md`. El owner pidió mockear las tres direcciones que salen de ahí, y la Semana de `mocks/g-flujos.html` tiene un selector, sólo en el mock, para compararlas con la tabla de antes:
+
+| Vista | Cómo se ve | En el teléfono |
+| --- | --- | --- |
+| Cocciones | Arriba, "Esta semana cocinás": una card por cocción con el día, los minutos, lo que rinde, a qué comidas va cada plato, y lo que queda libre o se tira. Una propuesta trae sus razones y Aceptar, Otra y Quitar a la vista. Debajo, los días para agregar una cocción, que también reciben recetas arrastradas. Al final, "Qué comés cada día": una línea por día con el almuerzo y la cena. | Las cards se apilan y cada día pasa a dos renglones. |
+| Línea de tiempo | Una fila por cocción, con una barra del día que se cocina al último que se come. Cada día de la barra marca las comidas que alimenta ("alm", "cena 2"), y el final dice lo que queda libre o se tira. La barra se arrastra a otro día por el encabezado. La última fila junta lo que no sale de una tanda: comidas afuera, sin planificar o con platos faltantes. | Se muestra la Agenda, porque la barra de siete días no entra. |
+| Agenda | Un día debajo del otro, como Hoy. El día de cocción dice qué se cocina y lo que rinde, y cada comida dice de dónde viene ("del lun 14, 2 de 6"). | Igual, en una columna. |
+
+Probadas en el navegador a 1400 px y en teléfono, con propuestas, Aceptar desde una card y una cocción arrastrada en la línea de tiempo.

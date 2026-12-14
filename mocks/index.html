@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comidainas · mock MVP</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; color: #222; background: #f6f6f4; }
+  header { display: flex; align-items: center; gap: 16px; padding: 8px 16px; background: #fff; border-bottom: 1px solid #ddd; }
+  header h1 { font-size: 18px; margin: 0 16px 0 0; }
+  nav button, .btn { border: 1px solid #ccc; background: #fff; padding: 4px 10px; border-radius: 4px; cursor: pointer; font: inherit; }
+  nav button.on { background: #222; color: #fff; border-color: #222; }
+  .grow { flex: 1; }
+  main { padding: 16px; }
+  .weekbar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .layout { display: grid; grid-template-columns: 1fr 320px; gap: 16px; align-items: start; }
+  table.week { width: 100%; border-collapse: collapse; table-layout: fixed; background: #fff; }
+  table.week th, table.week td { border: 1px solid #ddd; padding: 4px; vertical-align: top; }
+  table.week th.row { width: 80px; text-align: left; background: #fafafa; }
+  table.week td { height: 84px; }
+  .today { background: #fffbe8; }
+  .chip { display: inline-flex; align-items: center; gap: 2px; margin: 2px 2px 0 0; padding: 1px 6px; border-radius: 10px; background: #e8eef8; font-size: 12px; }
+  .chip.cook { background: #e6f3e6; }
+  .chip.bad { background: #fbe0e0; }
+  .chip button { border: 0; background: none; cursor: pointer; padding: 0 2px; font-size: 12px; }
+  .add { border: 1px dashed #bbb; background: none; border-radius: 10px; font-size: 12px; cursor: pointer; padding: 0 6px; margin-top: 2px; color: #666; }
+  .ppl { float: right; border: 0; background: none; cursor: pointer; font-size: 12px; color: #555; }
+  .warn { color: #b00; font-size: 11px; }
+  .ok { color: #2a7a2a; font-size: 11px; }
+  .off { color: #999; font-size: 12px; font-style: italic; }
+  .panel { background: #fff; border: 1px solid #ddd; padding: 8px 12px; }
+  .panel h3 { margin: 4px 0 8px; font-size: 14px; }
+  table.fridge { border-collapse: collapse; font-size: 12px; width: 100%; }
+  table.fridge td, table.fridge th { border: 1px solid #eee; text-align: center; padding: 2px; }
+  table.fridge td.name { text-align: left; }
+  .x { color: #b00; }
+  .cols { display: grid; grid-template-columns: 260px 1fr; gap: 16px; align-items: start; }
+  .list div { padding: 6px 8px; cursor: pointer; border-bottom: 1px solid #eee; }
+  .list div.sel { background: #e8eef8; }
+  input, select, textarea { font: inherit; padding: 2px 4px; }
+  input.n { width: 64px; }
+  .form label { display: inline-block; margin: 0 16px 8px 0; }
+  .form table { border-collapse: collapse; margin-bottom: 12px; }
+  .form td { padding: 2px 4px; }
+  .day { margin-bottom: 16px; }
+  .day h3 { margin: 0 0 4px; font-size: 15px; }
+  .item { padding: 2px 0; }
+  .item.done span { text-decoration: line-through; color: #999; }
+  .muted { color: #777; font-size: 12px; }
+  .daypick button { margin-right: 4px; }
+  .daypick button.on { background: #222; color: #fff; }
+  dialog { border: 1px solid #ccc; border-radius: 6px; min-width: 300px; }
+  dialog .opt { display: block; width: 100%; text-align: left; margin: 4px 0; }
+  .note { background: #fff8d8; border: 1px solid #ecd97a; padding: 6px 10px; margin-bottom: 12px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Comidainas</h1>
+  <nav id="nav"></nav>
+  <span class="grow"></span>
+  <button class="btn" id="export">Exportar</button>
+  <label class="btn">Importar<input type="file" id="import" accept="application/json" hidden></label>
+</header>
+<main id="main"></main>
+<dialog id="dlg"></dialog>
+<script>
+// Mock del MVP: estado en memoria, los cálculos son los de docs/design.md.
+const DAY = 86400000;
+const NAMES = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+const MEALS = [["almuerzo", "Almuerzo"], ["cena", "Cena"]];
+const TODAY = "2026-12-14";
+const toMs = (d) => Date.parse(d + "T00:00:00Z");
+const fromMs = (ms) => new Date(ms).toISOString().slice(0, 10);
+const addDays = (d, n) => fromMs(toMs(d) + n * DAY);
+const diffDays = (a, b) => Math.round((toMs(a) - toMs(b)) / DAY);
+const weekday = (d) => new Date(toMs(d)).getUTCDay();
+const label = (d) => `${NAMES[weekday(d)]} ${Number(d.slice(8))}`;
+const fmt = (n) => Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, "");
+let nextId = 100;
+const newId = () => String(nextId++);
+
+let S = {
+  version: 1,
+  diasCompra: [0, 3],
+  personas: { almuerzo: 1, cena: 2 },
+  ingredientes: {
+    huevo: { nombre: "Huevos", unidad: "u", dura: 21 },
+    acelga: { nombre: "Acelga", unidad: "atado", dura: 4 },
+    cebolla: { nombre: "Cebolla", unidad: "u", dura: 20 },
+    morron: { nombre: "Morrón", unidad: "u", dura: 7 },
+    queso: { nombre: "Queso cremoso", unidad: "g", dura: 14 },
+    tapas: { nombre: "Tapas de tarta", unidad: "paq", dura: 10 },
+    lenteja: { nombre: "Lentejas", unidad: "g", dura: 365 },
+    zanahoria: { nombre: "Zanahoria", unidad: "u", dura: 14 },
+    chorizo: { nombre: "Chorizo colorado", unidad: "u", dura: 10 },
+    carne: { nombre: "Nalga para milanesa", unidad: "g", dura: 2 },
+    pan: { nombre: "Pan rallado", unidad: "g", dura: 90 },
+    lechuga: { nombre: "Lechuga", unidad: "planta", dura: 4 },
+    tomate: { nombre: "Tomate", unidad: "u", dura: 6 },
+  },
+  recetas: [
+    { id: "r1", nombre: "Tarta de verdura", platos: 6, dura: 3,
+      ingredientes: [["tapas", 1], ["acelga", 1], ["cebolla", 2], ["huevo", 4], ["queso", 200]],
+      pasos: [["Picar 2 cebollas", 1], ["Blanquear y escurrir la acelga", 1], ["Rehogar, mezclar con huevos y queso", 0], ["Armar y hornear 40 min", 0]] },
+    { id: "r2", nombre: "Guiso de lentejas", platos: 8, dura: 4,
+      ingredientes: [["lenteja", 500], ["cebolla", 2], ["morron", 1], ["zanahoria", 2], ["chorizo", 2]],
+      pasos: [["Remojar las lentejas", 1], ["Picar cebolla, morrón y zanahoria", 1], ["Cocinar 1 h", 0]] },
+    { id: "r3", nombre: "Milanesas", platos: 4, dura: 2,
+      ingredientes: [["carne", 800], ["huevo", 3], ["pan", 300]],
+      pasos: [["Cortar y rebozar", 0], ["Freír u hornear", 0]] },
+    { id: "r4", nombre: "Ensalada", platos: 2, dura: 1,
+      ingredientes: [["lechuga", 1], ["tomate", 2]],
+      pasos: [["Lavar y cortar", 0]] },
+  ],
+  cocciones: [
+    { id: "c1", receta: "r1", fecha: "2026-12-14", mult: 1 },
+    { id: "c2", receta: "r2", fecha: "2026-12-16", mult: 1 },
+    { id: "c3", receta: "r3", fecha: "2026-12-18", mult: 1 },
+  ],
+  comidas: {
+    "2026-12-14|almuerzo": { personas: 1, asign: [["c1", 1]] },
+    "2026-12-14|cena": { personas: 2, asign: [["c1", 2]] },
+    "2026-12-15|almuerzo": { personas: 0, asign: [] },
+    "2026-12-15|cena": { personas: 0, asign: [] },
+  },
+};
+let view = "semana";
+let weekStart = "2026-12-14";
+let recetaSel = "r1";
+const tildadas = new Set();
+
+// Núcleo: funciones puras del estado.
+const receta = (id) => S.recetas.find((r) => r.id === id);
+const coccion = (id) => S.cocciones.find((c) => c.id === id);
+const producidos = (c) => receta(c.receta).platos * c.mult;
+const vence = (c) => addDays(c.fecha, receta(c.receta).dura);
+const comida = (d, m) => S.comidas[`${d}|${m}`] ?? { personas: S.personas[m], asign: [] };
+function asignados(cid, hasta) {
+  let n = 0;
+  for (const [k, v] of Object.entries(S.comidas)) {
+    if (hasta && k.slice(0, 10) > hasta) continue;
+    for (const [c, p] of v.asign) if (c === cid) n += p;
+  }
+  return n;
+}
+const libres = (c) => producidos(c) - asignados(c.id);
+const comible = (c, d) => c.fecha <= d && d < vence(c);
+function compras() {
+  const porDia = {};
+  for (const c of S.cocciones) {
+    let d = c.fecha;
+    for (let i = 0; i < 7 && !S.diasCompra.includes(weekday(d)); i++) d = addDays(d, -1);
+    if (!S.diasCompra.includes(weekday(d))) continue;
+    const r = receta(c.receta);
+    for (const [ing, cant] of r.ingredientes) {
+      const info = S.ingredientes[ing];
+      const it = ((porDia[d] ??= {})[ing] ??= { ing, cant: 0, para: [], lejos: false });
+      it.cant += cant * c.mult;
+      it.para.push(`${r.nombre} (${label(c.fecha)})`);
+      if (diffDays(c.fecha, d) > info.dura) it.lejos = true;
+    }
+  }
+  return porDia;
+}
+function prep() {
+  const porDia = {};
+  for (const c of S.cocciones) {
+    const r = receta(c.receta);
+    for (const [texto, adelanto] of r.pasos) {
+      (porDia[addDays(c.fecha, -adelanto)] ??= []).push({ texto, receta: r.nombre, para: c.fecha, adelanto, mult: c.mult });
+    }
+  }
+  return porDia;
+}
+function autocompletar() {
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(weekStart, i);
+    for (const [m] of MEALS) {
+      const cm = structuredClone(comida(d, m));
+      let falta = cm.personas - cm.asign.reduce((a, [, p]) => a + p, 0);
+      const cands = S.cocciones.filter((c) => comible(c, d)).sort((a, b) => vence(a).localeCompare(vence(b)));
+      for (const c of cands) {
+        if (falta <= 0) break;
+        const p = Math.min(falta, libres(c));
+        if (p <= 0) continue;
+        const ya = cm.asign.find(([id]) => id === c.id);
+        if (ya) ya[1] += p; else cm.asign.push([c.id, p]);
+        falta -= p;
+        S.comidas[`${d}|${m}`] = cm;
+      }
+    }
+  }
+}
+
+// Cáscara: render y eventos.
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+function render() {
+  $("#nav").innerHTML = [["semana", "Semana"], ["recetas", "Recetas"], ["compras", "Compras"], ["prep", "Prep"]]
+    .map(([k, t]) => `<button data-view="${k}" class="${view === k ? "on" : ""}">${t}</button>`).join(" ");
+  $("#main").innerHTML = { semana: vSemana, recetas: vRecetas, compras: vCompras, prep: vPrep }[view]();
+}
+function dias() { return [...Array(7)].map((_, i) => addDays(weekStart, i)); }
+
+function vSemana() {
+  const ds = dias();
+  const head = ds.map((d) => `<th class="${d === TODAY ? "today" : ""}">${label(d)}</th>`).join("");
+  const cook = ds.map((d) => `<td class="${d === TODAY ? "today" : ""}">${S.cocciones.filter((c) => c.fecha === d).map((c) =>
+    `<span class="chip cook">${esc(receta(c.receta).nombre)}${c.mult !== 1 ? " ×" + c.mult : ""} · ${producidos(c)} pl
+      <button data-act="delcook" data-id="${c.id}" title="Quitar">×</button></span>`).join("")}
+    <br><button class="add" data-act="addcook" data-d="${d}">+ cocinar</button></td>`).join("");
+  const meals = MEALS.map(([m, t]) => `<tr><th class="row">${t}</th>${ds.map((d) => {
+    const cm = comida(d, m);
+    const n = cm.asign.reduce((a, [, p]) => a + p, 0);
+    const body = cm.personas === 0 ? `<div class="off">no planifico</div>` :
+      cm.asign.map(([cid, p], i) => {
+        const c = coccion(cid);
+        const bad = !comible(c, d);
+        return `<span class="chip ${bad ? "bad" : ""}">${esc(receta(c.receta).nombre)} · ${p}
+          <button data-act="less" data-k="${d}|${m}" data-i="${i}">−</button></span>`;
+      }).join("") + `<br><button class="add" data-act="addplato" data-d="${d}" data-m="${m}">+ plato</button>
+      ${n < cm.personas ? `<div class="warn">faltan ${cm.personas - n}</div>` : n > cm.personas ? `<div class="warn">sobran ${n - cm.personas}</div>` : `<div class="ok">✓</div>`}
+      ${cm.asign.some(([cid]) => !comible(coccion(cid), d)) ? `<div class="warn">vencido o sin cocinar</div>` : ""}`;
+    return `<td class="${d === TODAY ? "today" : ""}"><button class="ppl" data-act="ppl" data-d="${d}" data-m="${m}" title="Cuántos comen (clic para cambiar)">👤${cm.personas}</button>${body}</td>`;
+  }).join("")}</tr>`).join("");
+  return `<div class="weekbar"><button class="btn" data-act="prev">‹</button><b>Semana del ${label(weekStart)}/${weekStart.slice(5, 7)}</b>
+    <button class="btn" data-act="next">›</button><span class="grow"></span>
+    <button class="btn" data-act="auto">Autocompletar comidas</button></div>
+    <div class="layout"><table class="week"><tr><th class="row"></th>${head}</tr>
+    <tr><th class="row">Cocino</th>${cook}</tr>${meals}</table>${vHeladera(ds)}</div>`;
+}
+function vHeladera(ds) {
+  const tandas = S.cocciones.filter((c) => c.fecha <= ds[6] && vence(c) > ds[0]);
+  const rows = tandas.map((c) => {
+    const cells = ds.map((d) => {
+      if (d < c.fecha) return "<td></td>";
+      const quedan = producidos(c) - asignados(c.id, d);
+      if (d >= vence(c)) return `<td class="x">${quedan > 0 ? "✗" + quedan : "·"}</td>`;
+      return `<td>${quedan}</td>`;
+    }).join("");
+    const perdidos = producidos(c) - asignados(c.id, addDays(vence(c), -1));
+    return `<tr><td class="name">${esc(receta(c.receta).nombre)}<br><span class="muted">vence ${label(vence(c))}</span>
+      ${perdidos > 0 ? `<br><span class="warn">se pierden ${perdidos}</span>` : ""}</td>${cells}</tr>`;
+  }).join("");
+  return `<div class="panel"><h3>Heladera</h3><table class="fridge"><tr><th></th>${ds.map((d) => `<th>${NAMES[weekday(d)]}</th>`).join("")}</tr>${rows}</table>
+    <p class="muted">Platos que quedan al final de cada día. ✗ = vencido.</p></div>`;
+}
+
+function vRecetas() {
+  const r = receta(recetaSel);
+  const ings = Object.entries(S.ingredientes);
+  const list = S.recetas.map((x) => `<div class="${x.id === recetaSel ? "sel" : ""}" data-act="selrec" data-id="${x.id}">${esc(x.nombre)}<br><span class="muted">${x.platos} platos · ${x.dura} días</span></div>`).join("");
+  const form = !r ? "<p>Elegí una receta.</p>" : `<div class="panel form">
+    <label>Nombre <input data-f="nombre" value="${esc(r.nombre)}"></label>
+    <label>Rinde <input class="n" type="number" min="1" data-f="platos" value="${r.platos}"> platos</label>
+    <label>Dura <input class="n" type="number" min="1" data-f="dura" value="${r.dura}"> días en heladera</label>
+    <h3>Ingredientes</h3><table>${r.ingredientes.map(([ing, cant], i) => `<tr>
+      <td><input class="n" type="number" min="0" data-ing="${i}" data-col="1" value="${cant}"></td>
+      <td>${S.ingredientes[ing].unidad}</td>
+      <td><select data-ing="${i}" data-col="0">${ings.map(([k, v]) => `<option value="${k}" ${k === ing ? "selected" : ""}>${esc(v.nombre)}</option>`).join("")}</select></td>
+      <td><button class="btn" data-act="delrow" data-arr="ingredientes" data-i="${i}">×</button></td></tr>`).join("")}</table>
+    <button class="btn" data-act="addrow" data-arr="ingredientes">+ ingrediente</button>
+    <h3>Pasos</h3><table>${r.pasos.map(([t, a], i) => `<tr>
+      <td>${i + 1}.</td><td><input size="40" data-paso="${i}" data-col="0" value="${esc(t)}"></td>
+      <td>se puede adelantar <input class="n" type="number" min="0" data-paso="${i}" data-col="1" value="${a}"> días</td>
+      <td><button class="btn" data-act="delrow" data-arr="pasos" data-i="${i}">×</button></td></tr>`).join("")}</table>
+    <button class="btn" data-act="addrow" data-arr="pasos">+ paso</button></div>`;
+  return `<div class="note">Mock: el catálogo de ingredientes (unidad, días que dura fresco) se edita aparte; acá se elige de la lista.</div>
+    <div class="cols"><div class="panel list">${list}<div data-act="newrec"><b>+ Nueva receta</b></div></div>${form}</div>`;
+}
+
+function vCompras() {
+  const porDia = compras();
+  const fechas = Object.keys(porDia).sort();
+  const pick = [0, 1, 2, 3, 4, 5, 6].map((w) => `<button class="btn ${S.diasCompra.includes(w) ? "on" : ""}" data-act="diacompra" data-w="${w}">${NAMES[w]}</button>`).join("");
+  const body = fechas.map((d) => `<div class="day panel"><h3>Comprar el ${label(d)}</h3>${Object.values(porDia[d]).map((it) => {
+    const info = S.ingredientes[it.ing];
+    const key = d + it.ing;
+    return `<div class="item ${tildadas.has(key) ? "done" : ""}"><label><input type="checkbox" data-act="tilde" data-k="${key}" ${tildadas.has(key) ? "checked" : ""}>
+      <span><b>${fmt(it.cant)} ${info.unidad}</b> ${esc(info.nombre)}</span></label>
+      <span class="muted"> para ${esc(it.para.join(", "))}</span>
+      ${it.lejos ? `<span class="warn"> dura ${info.dura} días: comprar más cerca</span>` : ""}</div>`;
+  }).join("")}</div>`).join("");
+  return `<p>Días de compra: <span class="daypick">${pick}</span></p>${body || "<p>No hay cocciones.</p>"}`;
+}
+
+function vPrep() {
+  const porDia = prep();
+  return Object.keys(porDia).sort().map((d) => `<div class="day panel"><h3>${label(d)}</h3>${porDia[d].map((p) =>
+    `<div class="item"><label><input type="checkbox"> <span>${esc(p.texto)}${p.mult !== 1 ? ` (×${p.mult})` : ""}</span></label>
+     <span class="muted"> · ${esc(p.receta)}${p.adelanto ? `, para el ${label(p.para)}` : ""}</span></div>`).join("")}</div>`).join("");
+}
+
+function elegir(titulo, opciones, onPick) {
+  const dlg = $("#dlg");
+  dlg.innerHTML = `<h3>${titulo}</h3>${opciones.length ? opciones.map(([t], i) => `<button class="btn opt" data-i="${i}">${t}</button>`).join("") : "<p>No hay opciones.</p>"}
+    <p><button class="btn" data-i="-1">Cancelar</button></p>`;
+  dlg.onclick = (e) => {
+    const i = e.target.dataset.i;
+    if (i === undefined) return;
+    dlg.close();
+    if (i !== "-1") { onPick(opciones[Number(i)][1]); render(); }
+  };
+  dlg.showModal();
+}
+
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-act],[data-view]");
+  if (!t || t.closest("dialog")) return;
+  if (t.dataset.view) { view = t.dataset.view; return render(); }
+  const a = t.dataset.act;
+  if (a === "prev") weekStart = addDays(weekStart, -7);
+  if (a === "next") weekStart = addDays(weekStart, 7);
+  if (a === "auto") autocompletar();
+  if (a === "delcook") {
+    S.cocciones = S.cocciones.filter((c) => c.id !== t.dataset.id);
+    for (const v of Object.values(S.comidas)) v.asign = v.asign.filter(([c]) => c !== t.dataset.id);
+  }
+  if (a === "addcook") {
+    const d = t.dataset.d;
+    return elegir(`Cocinar el ${label(d)}`, S.recetas.flatMap((r) => [1, 2].map((m) =>
+      [`${esc(r.nombre)}${m > 1 ? " ×" + m : ""} → ${r.platos * m} platos, dura hasta ${label(addDays(d, r.dura - 1))}`, { r: r.id, m }])),
+      ({ r, m }) => S.cocciones.push({ id: newId(), receta: r, fecha: d, mult: m }));
+  }
+  if (a === "addplato") {
+    const { d, m } = t.dataset;
+    const cands = S.cocciones.filter((c) => comible(c, d) && libres(c) > 0);
+    return elegir(`Plato para ${label(d)}, ${m}`, cands.map((c) =>
+      [`${esc(receta(c.receta).nombre)} (cocinada ${label(c.fecha)}, quedan ${libres(c)} sin asignar, vence ${label(vence(c))})`, c.id]),
+      (cid) => {
+        const cm = structuredClone(comida(d, m));
+        const ya = cm.asign.find(([id]) => id === cid);
+        if (ya) ya[1] += 1; else cm.asign.push([cid, 1]);
+        S.comidas[`${d}|${m}`] = cm;
+      });
+  }
+  if (a === "less") {
+    const cm = S.comidas[t.dataset.k];
+    const row = cm.asign[Number(t.dataset.i)];
+    row[1] -= 1;
+    if (row[1] <= 0) cm.asign.splice(Number(t.dataset.i), 1);
+  }
+  if (a === "ppl") {
+    const { d, m } = t.dataset;
+    const cm = structuredClone(comida(d, m));
+    cm.personas = (cm.personas + 1) % 5;
+    S.comidas[`${d}|${m}`] = cm;
+  }
+  if (a === "selrec") recetaSel = t.dataset.id;
+  if (a === "newrec") {
+    const id = newId();
+    S.recetas.push({ id, nombre: "Nueva receta", platos: 4, dura: 3, ingredientes: [], pasos: [] });
+    recetaSel = id;
+  }
+  if (a === "addrow") receta(recetaSel)[t.dataset.arr].push(t.dataset.arr === "pasos" ? ["", 0] : ["cebolla", 1]);
+  if (a === "delrow") receta(recetaSel)[t.dataset.arr].splice(Number(t.dataset.i), 1);
+  if (a === "diacompra") {
+    const w = Number(t.dataset.w);
+    S.diasCompra = S.diasCompra.includes(w) ? S.diasCompra.filter((x) => x !== w) : [...S.diasCompra, w];
+  }
+  if (a === "tilde") { const k = t.dataset.k; tildadas.has(k) ? tildadas.delete(k) : tildadas.add(k); }
+  render();
+});
+document.addEventListener("change", (e) => {
+  const t = e.target;
+  const r = receta(recetaSel);
+  if (!r) return;
+  if (t.dataset.f) r[t.dataset.f] = t.type === "number" ? Number(t.value) : t.value;
+  else if (t.dataset.ing) r.ingredientes[Number(t.dataset.ing)][Number(t.dataset.col)] = t.dataset.col === "1" ? Number(t.value) : t.value;
+  else if (t.dataset.paso) r.pasos[Number(t.dataset.paso)][Number(t.dataset.col)] = t.dataset.col === "1" ? Number(t.value) : t.value;
+  else return;
+  render();
+});
+$("#export").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: "application/json" }));
+  a.download = `comidainas-${TODAY}.json`;
+  a.click();
+};
+$("#import").onchange = async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  S = JSON.parse(await f.text());
+  render();
+};
+render();
+</script>
+</body>
+</html>

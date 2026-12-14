@@ -44,3 +44,22 @@ Borrador del 2026-12-14. El owner pidió que el diseño parta de las acciones pr
 | 7 | Cargar una receta | Nueva receta, pegar el texto y guardar |
 
 En el teléfono, la Semana pasa a una lista por día con los mismos menús, que se abren desde abajo. Recetas muestra la lista o la receta, y el modo cocina pone los utensilios y los ingredientes debajo de los pasos.
+
+## Segunda vuelta de G, con el feedback del owner
+
+| Pedido | Cómo quedó |
+| --- | --- |
+| Cantidades con ícono en vez de texto | Personas, platos, minutos y días llevan un ícono SVG propio, sin emojis. |
+| Diferenciar Cocinar de las comidas | La fila Cocinar tiene fondo propio y las cocciones son chips del color de la receta. Almuerzo y cena son texto. |
+| Advertencias con color e ícono | Una comida que no alcanza se pinta de rojo con un ícono y cuántos faltan. Lo que se tira es un tacho gris en la cocción, sin alarma. |
+| El hover no mueve la pantalla | Las acciones de una propuesta flotan sobre el chip. La razón va en el menú de la cocción. |
+| Sin timeline de heladera, mejor uso del espacio | Debajo de la grilla quedan las compras de la semana y las metas. |
+| "Completar" con la semana completa | Aparece sólo si el recomendador tiene algo para proponer. |
+| Cajón de recetas sin cierre | Tiene una cruz, y Escape lo cierra. |
+| Elegir un plato a mano marcaba mal qué comida quedaba sin plato | La comida elegida se queda con el plato y se lo saca a la comida automática más tardía de esa tanda. |
+| Buscador y filtros | En Recetas, en el cajón y al elegir qué cocinar un día. |
+| Ver la receta | Encabezado con el color de la receta, datos con íconos, ingredientes y utensilios a un lado, pasos numerados al otro. |
+| Editor | Un formulario por defecto. "Pegar texto" convierte una receta pegada en el formulario, sin teclas raras: acepta `|` o coma. |
+| Cocinar | El primer paso es preparar ingredientes y utensilios con una lista para tildar. Hay un reloj con lo que falta, alarmas al poner un paso que corre solo, y recordatorios propios. |
+
+El reloj del modo cocina tiene un ×60 para probar las alarmas en el mock.

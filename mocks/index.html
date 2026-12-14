@@ -22,8 +22,10 @@
   table.week th.row { width: 80px; text-align: left; background: #fafafa; }
   table.week td { height: 84px; }
   .today { background: #fffbe8; }
+  .nocook { background: repeating-linear-gradient(45deg, #fff, #fff 6px, #f1f1f1 6px, #f1f1f1 12px); }
   .chip { display: inline-flex; align-items: center; gap: 2px; margin: 2px 2px 0 0; padding: 1px 6px; border-radius: 10px; background: #e8eef8; font-size: 12px; }
   .chip.cook { background: #e6f3e6; }
+  .chip.snack { background: #f6e8f6; }
   .chip.prop { background: #fff; border: 1px dashed #2a5bd7; }
   .chip.bad { background: #fbe0e0; }
   .chip button { border: 0; background: none; cursor: pointer; padding: 0 2px; font-size: 12px; }
@@ -44,10 +46,10 @@
   .list .rec { padding: 6px 8px; cursor: pointer; border-bottom: 1px solid #eee; }
   .list .rec.sel { background: #e8eef8; }
   input, select, textarea { font: inherit; padding: 2px 4px; }
-  input.n { width: 64px; }
+  input.n { width: 56px; }
   .form label { display: inline-block; margin: 0 16px 8px 0; }
   .form table { border-collapse: collapse; margin-bottom: 12px; }
-  .form td { padding: 2px 4px; }
+  .form td, .form th { padding: 2px 4px; text-align: left; font-size: 12px; }
   .day { margin-bottom: 16px; }
   .day h3 { margin: 0 0 4px; font-size: 15px; }
   .item { padding: 2px 0; }
@@ -57,6 +59,12 @@
   dialog { border: 1px solid #ccc; border-radius: 6px; min-width: 320px; }
   dialog .opt { display: block; width: 100%; text-align: left; margin: 4px 0; }
   .note { background: #fff8d8; border: 1px solid #ecd97a; padding: 6px 10px; margin-bottom: 12px; font-size: 12px; }
+  table.gantt { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.gantt td { padding: 2px 4px; border-bottom: 1px solid #f0f0f0; white-space: nowrap; }
+  table.gantt td.track { width: 55%; position: relative; }
+  .bar { position: absolute; top: 3px; height: 14px; border-radius: 3px; }
+  .bar.act { background: #2a5bd7; }
+  .bar.pas { background: repeating-linear-gradient(45deg, #9db5ee, #9db5ee 4px, #c9d7f6 4px, #c9d7f6 8px); }
 </style>
 </head>
 <body>
@@ -70,7 +78,7 @@
 <main id="main"></main>
 <dialog id="dlg"></dialog>
 <script>
-// Mock de las fases 1 y 2: estado en memoria, con los cálculos de docs/design.md.
+// Mock de las fases 1, 2 y 4: estado en memoria, con los cálculos de docs/design.md.
 const DAY = 86400000;
 const NAMES = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 const MEALS = [["almuerzo", "Almuerzo"], ["cena", "Cena"]];
@@ -83,13 +91,18 @@ const diffDays = (a, b) => Math.round((toMs(a) - toMs(b)) / DAY);
 const weekday = (d) => new Date(toMs(d)).getUTCDay();
 const label = (d) => `${NAMES[weekday(d)]} ${Number(d.slice(8))}`;
 const fmt = (n) => Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, "");
+const hm = (m) => m >= 60 ? `${Math.floor(m / 60)} h ${m % 60 ? (m % 60) + " min" : ""}` : `${m} min`;
 let nextId = 100;
 const newId = () => String(nextId++);
+// Paso: texto, minutos, pasivo, de qué pasos depende (true: del anterior, o una lista de índices), utensilios, días que se adelanta.
+const P = (texto, min, pasivo, depende, utens, adelanto = 0) => ({ texto, min, pasivo, depende, utens, adelanto });
 
 let S = {
-  version: 2,
+  version: 3,
   noPuedoComprar: [2],
+  sinCocinar: ["2026-12-17"],
   personas: { almuerzo: 1, cena: 2 },
+  utensilios: { "olla grande": 1, "olla chica": 1, "sartén": 1, "tabla": 1, "cuchillo": 2, "bowl": 2, "fuente de horno": 1, "colador": 1, "molde": 1 },
   ingredientes: {
     huevo: { nombre: "Huevos", unidad: "u", dura: 21 },
     espinaca: { nombre: "Espinaca", unidad: "atado", dura: 3 },
@@ -109,29 +122,41 @@ let S = {
     pan: { nombre: "Pan rallado", unidad: "g", dura: 90 },
     lechuga: { nombre: "Lechuga", unidad: "planta", dura: 4 },
     tomate: { nombre: "Tomate", unidad: "u", dura: 6 },
+    harina: { nombre: "Harina", unidad: "g", dura: 180 },
+    azucar: { nombre: "Azúcar", unidad: "g", dura: 365 },
+    naranja: { nombre: "Naranja", unidad: "u", dura: 14 },
   },
   recetas: [
-    { id: "r1", nombre: "Tarta de espinaca", categoria: "Tartas", gusto: 3, platos: 6, dura: 3,
+    { id: "r1", nombre: "Tarta de espinaca", tipo: "comida", categoria: "Tartas", gusto: 3, platos: 6, dura: 3,
       ingredientes: [["tapas", 1], ["espinaca", 2], ["cebolla", 2], ["huevo", 4], ["queso", 200]],
-      pasos: [["Picar 2 cebollas", 1], ["Blanquear y escurrir la espinaca", 1], ["Rehogar, mezclar con huevos y queso", 0], ["Armar y hornear 40 min", 0]] },
-    { id: "r5", nombre: "Tarta de zapallo", categoria: "Tartas", gusto: 3, platos: 6, dura: 3,
+      pasos: [P("Poner a hervir agua", 2, false, false, ["olla grande"]), P("Esperar el hervor y blanquear la espinaca", 8, true, true, ["olla grande"]),
+        P("Picar 2 cebollas", 6, false, false, ["tabla", "cuchillo"]), P("Rehogar la cebolla", 10, false, true, ["sartén"]),
+        P("Escurrir y mezclar con huevos y queso", 5, false, [1, 3], ["colador", "bowl"]), P("Armar la tarta", 5, false, true, ["fuente de horno"]),
+        P("Hornear", 40, true, true, ["fuente de horno"])] },
+    { id: "r5", nombre: "Tarta de zapallo", tipo: "comida", categoria: "Tartas", gusto: 3, platos: 6, dura: 3,
       ingredientes: [["tapas", 1], ["zapallo", 1], ["cebolla", 1], ["huevo", 3], ["queso", 150]],
-      pasos: [["Hervir y pisar el zapallo", 1], ["Armar y hornear 40 min", 0]] },
-    { id: "r6", nombre: "Tarta de choclo", categoria: "Tartas", gusto: 1, platos: 6, dura: 3,
+      pasos: [P("Pelar y cortar el zapallo", 10, false, false, ["tabla", "cuchillo"], 1), P("Hervir el zapallo", 20, true, true, ["olla grande"], 1),
+        P("Pisar y mezclar", 5, false, true, ["bowl"]), P("Armar y hornear", 45, true, true, ["fuente de horno"])] },
+    { id: "r6", nombre: "Tarta de choclo", tipo: "comida", categoria: "Tartas", gusto: 1, platos: 6, dura: 3,
       ingredientes: [["tapas", 1], ["choclo", 2], ["cebolla", 1], ["huevo", 3]],
-      pasos: [["Armar y hornear 40 min", 0]] },
-    { id: "r2", nombre: "Guiso de lentejas", categoria: "Guisos", gusto: 2, platos: 8, dura: 4,
+      pasos: [P("Mezclar y armar", 10, false, false, ["bowl", "fuente de horno"]), P("Hornear", 40, true, true, ["fuente de horno"])] },
+    { id: "r2", nombre: "Guiso de lentejas", tipo: "comida", categoria: "Guisos", gusto: 2, platos: 8, dura: 4,
       ingredientes: [["lenteja", 500], ["cebolla", 2], ["morron", 1], ["zanahoria", 2], ["chorizo", 2]],
-      pasos: [["Remojar las lentejas", 1], ["Picar cebolla, morrón y zanahoria", 1], ["Cocinar 1 h", 0]] },
-    { id: "r3", nombre: "Milanesas", categoria: "Milanesas", gusto: 2, platos: 4, dura: 2,
+      pasos: [P("Remojar las lentejas", 1, false, false, ["bowl"], 1), P("Picar cebolla, morrón y zanahoria", 12, false, false, ["tabla", "cuchillo"]),
+        P("Rehogar con el chorizo", 10, false, true, ["olla grande"]), P("Cocinar con las lentejas", 50, true, true, ["olla grande"])] },
+    { id: "r3", nombre: "Milanesas", tipo: "comida", categoria: "Milanesas", gusto: 2, platos: 4, dura: 2,
       ingredientes: [["carne", 800], ["huevo", 3], ["pan", 300]],
-      pasos: [["Cortar y rebozar", 0], ["Freír u hornear", 0]] },
-    { id: "r7", nombre: "Tacos", categoria: "Rapiditas", gusto: 3, platos: 2, dura: 1,
+      pasos: [P("Cortar y rebozar", 20, false, false, ["tabla", "cuchillo", "bowl"]), P("Hornear", 25, true, true, ["fuente de horno"])] },
+    { id: "r7", nombre: "Tacos", tipo: "comida", categoria: "Rapiditas", gusto: 3, platos: 2, dura: 1,
       ingredientes: [["tortilla", 1], ["picada", 400], ["palta", 1], ["tomate", 2]],
-      pasos: [["Saltear la carne, cortar palta y tomate", 0]] },
-    { id: "r4", nombre: "Ensalada", categoria: "Ensaladas", gusto: 2, platos: 2, dura: 1,
+      pasos: [P("Saltear la carne", 12, false, false, ["sartén"]), P("Cortar palta y tomate", 6, false, false, ["tabla", "cuchillo"])] },
+    { id: "r4", nombre: "Ensalada", tipo: "comida", categoria: "Ensaladas", gusto: 2, platos: 2, dura: 1,
       ingredientes: [["lechuga", 1], ["tomate", 2]],
-      pasos: [["Lavar y cortar", 0]] },
+      pasos: [P("Lavar y cortar", 8, false, false, ["tabla", "cuchillo", "bowl"])] },
+    { id: "r8", nombre: "Torta de naranja", tipo: "snack", categoria: "Tortas", gusto: 3, platos: 10, dura: 5,
+      ingredientes: [["harina", 300], ["azucar", 200], ["huevo", 3], ["naranja", 2]],
+      pasos: [P("Rallar y exprimir las naranjas", 8, false, false, ["bowl"]), P("Batir y mezclar", 10, false, true, ["bowl"]),
+        P("Hornear", 40, true, true, ["molde"])] },
   ],
   metas: [
     { que: "categoria", cual: "Tartas", min: 1, fuente: "owner" },
@@ -139,6 +164,7 @@ let S = {
   ],
   cocciones: [
     { id: "c1", receta: "r1", fecha: "2026-12-14", mult: 1 },
+    { id: "c2", receta: "r8", fecha: "2026-12-15", mult: 1 },
   ],
   comidas: {
     "2026-12-14|almuerzo": { tipo: "casa", personas: 1, asign: [["c1", 1]] },
@@ -150,11 +176,13 @@ let S = {
 let view = "semana";
 let weekStart = "2026-12-14";
 let recetaSel = "r1";
+let diaCocina = "2026-12-14";
 const tildadas = new Set();
 
 // Núcleo: funciones puras del estado.
 const receta = (id) => S.recetas.find((r) => r.id === id);
 const coccion = (id) => S.cocciones.find((c) => c.id === id);
+const esSnack = (c) => receta(c.receta).tipo === "snack";
 const producidos = (c) => receta(c.receta).platos * c.mult;
 const vence = (c) => addDays(c.fecha, receta(c.receta).dura);
 const comida = (d, m) => S.comidas[`${d}|${m}`] ?? { tipo: "casa", personas: S.personas[m], asign: [] };
@@ -172,12 +200,18 @@ const libres = (c) => producidos(c) - asignados(c.id);
 const comible = (c, d) => c.fecha <= d && d < vence(c);
 const huecos = () => semana().flatMap((d) => MEALS.map(([m]) => [d, m, comida(d, m)]))
   .filter(([, , cm]) => cm.tipo === "casa" && cubiertos(cm) < cm.personas);
+const depsDe = (pasos, i) => {
+  const d = pasos[i].depende;
+  return Array.isArray(d) ? d : d && i > 0 ? [i - 1] : [];
+};
+const perdidos = (c) => esSnack(c) ? 0 : producidos(c) - asignados(c.id, addDays(vence(c), -1));
 
 function repartir() {
   for (const [d, m] of huecos()) {
     const cm = structuredClone(comida(d, m));
     let falta = cm.personas - cubiertos(cm);
-    const cands = S.cocciones.filter((c) => comible(c, d)).sort((a, b) => vence(a).localeCompare(vence(b)));
+    const cands = S.cocciones.filter((c) => !esSnack(c) && comible(c, d))
+      .sort((a, b) => vence(a).localeCompare(vence(b)) || libres(a) - libres(b));
     for (const c of cands) {
       const p = Math.min(falta, libres(c));
       if (p <= 0) continue;
@@ -199,20 +233,24 @@ function metasDeLaSemana() {
   });
 }
 
-function puntuar(r, d) {
-  // Cuántos huecos cubriría una cocción de r el día d, y cuántos platos sobrarían.
-  let quedan = r.platos;
-  let cubre = 0;
-  for (const [hd, , cm] of huecos()) {
-    if (hd < d || hd >= addDays(d, r.dura) || quedan <= 0) continue;
-    const p = Math.min(quedan, cm.personas - cubiertos(cm));
-    cubre += p;
-    quedan -= p;
-  }
-  if (cubre === 0) return null;
-  const razones = [`cubre ${cubre} plato${cubre > 1 ? "s" : ""}`];
-  let score = 3 * cubre - 2 * quedan;
-  if (quedan > 0) razones.push(`sobran ${quedan}`);
+function puntuar(r, d, mult) {
+  // Simula el reparto completo con la candidata agregada y mide qué se come y qué se tira.
+  const faltan = () => huecos().reduce((a, [, , cm]) => a + cm.personas - cubiertos(cm), 0);
+  const tirados = () => S.cocciones.reduce((a, x) => a + perdidos(x), 0);
+  const antes = S;
+  const huecosAntes = faltan();
+  const tiradosAntes = tirados();
+  S = structuredClone(antes);
+  S.cocciones.push({ id: "sim", receta: r.id, fecha: d, mult });
+  repartir();
+  const huecosDespues = faltan();
+  const tira = tirados() - tiradosAntes;
+  S = antes;
+  const come = huecosAntes - huecosDespues;
+  if (come === 0) return null;
+  const razones = [`cubre ${come} plato${come > 1 ? "s" : ""}`];
+  let score = 3 * come - 4 * Math.max(0, tira);
+  if (tira > 0) razones.push(`se tirarían ${tira}`);
   for (const mt of metasDeLaSemana()) {
     const cuenta = mt.que === "categoria" ? r.categoria === mt.cual : r.id === mt.cual;
     if (cuenta && mt.min !== undefined && mt.n < mt.min) { score += 8; razones.push(`cumple ${mt.cual} ≥ ${mt.min}`); }
@@ -220,10 +258,11 @@ function puntuar(r, d) {
   }
   score += 2 * r.gusto;
   if (r.gusto === 3) razones.push("te gusta mucho");
-  const repetidas = S.cocciones.filter((c) => c.receta === r.id && Math.abs(diffDays(c.fecha, d)) < 7).length;
+  if (S.sinCocinar.includes(d)) score -= 10;
+  const cerca = (x) => Math.abs(diffDays(x.fecha, d)) < 7;
+  const repetidas = S.cocciones.filter((x) => x.receta === r.id && cerca(x)).length;
   if (repetidas) { score -= 6 * repetidas; razones.push("repetida esta semana"); }
-  const mismaCat = S.cocciones.filter((c) => receta(c.receta).categoria === r.categoria && Math.abs(diffDays(c.fecha, d)) < 7).length;
-  score -= 2 * mismaCat;
+  score -= 2 * S.cocciones.filter((x) => receta(x.receta).categoria === r.categoria && cerca(x)).length;
   return { score, razones };
 }
 
@@ -233,13 +272,13 @@ function proponer() {
     let mejor = null;
     for (const d of semana()) {
       if (d <= TODAY) continue;
-      for (const r of S.recetas) {
-        const p = puntuar(r, d);
-        if (p && (!mejor || p.score > mejor.score)) mejor = { ...p, r, d };
+      for (const r of S.recetas.filter((x) => x.tipo === "comida")) {
+        for (const mult of [1, 2]) { const p = puntuar(r, d, mult);
+        if (p && (!mejor || p.score > mejor.score)) mejor = { ...p, r, d, mult }; }
       }
     }
     if (!mejor || mejor.score <= 0) break;
-    S.cocciones.push({ id: newId(), receta: mejor.r.id, fecha: mejor.d, mult: 1, propuesta: true, razones: mejor.razones });
+    S.cocciones.push({ id: newId(), receta: mejor.r.id, fecha: mejor.d, mult: mejor.mult, propuesta: true, razones: mejor.razones });
     repartir();
   }
 }
@@ -250,7 +289,7 @@ function idasAComprar() {
     const r = receta(c.receta);
     for (const [ing, cant] of r.ingredientes) {
       const dura = S.ingredientes[ing].dura;
-      const desde = [addDays(c.fecha, 1 - dura), addDays(TODAY, 0)].sort()[1];
+      const desde = [addDays(c.fecha, 1 - dura), TODAY].sort()[1];
       ventanas.push({ ing, cant: cant * c.mult, desde, hasta: c.fecha, para: `${r.nombre} (${label(c.fecha)})` });
     }
   }
@@ -275,24 +314,55 @@ function idasAComprar() {
   return { porIda, sinDia };
 }
 
-function prep() {
-  const porDia = {};
+function pasosDelDia(d) {
+  // Los pasos de cada cocción que caen el día d, con sus dependencias dentro del mismo día.
+  const tareas = [];
   for (const c of S.cocciones) {
     const r = receta(c.receta);
-    for (const [texto, adelanto] of r.pasos) {
-      (porDia[addDays(c.fecha, -adelanto)] ??= []).push({ texto, receta: r.nombre, para: c.fecha, adelanto, mult: c.mult });
-    }
+    r.pasos.forEach((p, i) => {
+      if (addDays(c.fecha, -p.adelanto) !== d) return;
+      const deps = depsDe(r.pasos, i).filter((j) => addDays(c.fecha, -r.pasos[j].adelanto) === d).map((j) => `${c.id}:${j}`);
+      tareas.push({ id: `${c.id}:${i}`, receta: r.nombre, para: c.fecha, ...p, deps });
+    });
   }
-  return porDia;
+  return tareas;
+}
+
+function ordenarCocina(tareas) {
+  // Un cocinero: los pasivos arrancan apenas pueden, el activo listo con camino restante más largo va primero.
+  const byId = Object.fromEntries(tareas.map((t) => [t.id, t]));
+  const cola = (t) => t.min + Math.max(0, ...tareas.filter((x) => x.deps.includes(t.id)).map(cola));
+  const enUso = {};
+  const libre = (t) => t.utens.every((u) => (enUso[u] ?? 0) < (S.utensilios[u] ?? 1));
+  const tomar = (t, now) => { t.start = now; t.end = now + t.min; for (const u of t.utens) enUso[u] = (enUso[u] ?? 0) + 1; };
+  let now = 0;
+  const corriendo = [];
+  let pendientes = [...tareas];
+  while (pendientes.length) {
+    for (const t of corriendo.filter((x) => x.end <= now)) {
+      for (const u of t.utens) enUso[u] -= 1;
+      corriendo.splice(corriendo.indexOf(t), 1);
+    }
+    const listo = (t) => t.deps.every((id) => byId[id].end !== undefined && byId[id].end <= now) && libre(t);
+    for (const t of pendientes.filter((x) => x.pasivo)) if (listo(t)) { tomar(t, now); corriendo.push(t); }
+    pendientes = pendientes.filter((t) => t.start === undefined);
+    if (!corriendo.some((t) => !t.pasivo)) {
+      const act = pendientes.filter((t) => !t.pasivo && listo(t)).sort((a, b) => cola(b) - cola(a))[0];
+      if (act) { tomar(act, now); corriendo.push(act); pendientes = pendientes.filter((t) => t !== act); }
+    }
+    if (!corriendo.length && pendientes.length) return { tareas, total: now, bloqueado: pendientes };
+    now = Math.min(...corriendo.map((t) => t.end));
+  }
+  return { tareas, total: Math.max(0, ...tareas.map((t) => t.end)), bloqueado: [] };
 }
 
 // Cáscara: render y eventos.
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
 function render() {
-  $("#nav").innerHTML = [["semana", "Semana"], ["recetas", "Recetas"], ["compras", "Compras"], ["prep", "Prep"], ["metas", "Metas"]]
+  $("#nav").innerHTML = [["semana", "Semana"], ["recetas", "Recetas"], ["compras", "Compras"], ["cocina", "Cocina"], ["metas", "Metas"]]
     .map(([k, t]) => `<button data-view="${k}" class="${view === k ? "on" : ""}">${t}</button>`).join(" ");
-  $("#main").innerHTML = { semana: vSemana, recetas: vRecetas, compras: vCompras, prep: vPrep, metas: vMetas }[view]();
+  $("#main").innerHTML = { semana: vSemana, recetas: vRecetas, compras: vCompras, cocina: vCocina, metas: vMetas }[view]();
 }
 
 function vComida(d, m) {
@@ -316,12 +386,17 @@ function vSemana() {
   const ds = semana();
   const cls = (d) => d === addDays(TODAY, 1) ? "today" : "";
   const head = ds.map((d) => `<th class="${cls(d)}">${label(d)}</th>`).join("");
-  const cook = ds.map((d) => `<td class="${cls(d)}">${S.cocciones.filter((c) => c.fecha === d).map((c) =>
-    `<span class="chip ${c.propuesta ? "prop" : "cook"}">${esc(receta(c.receta).nombre)}${c.mult !== 1 ? " ×" + c.mult : ""} · ${producidos(c)} pl
-      ${c.propuesta ? `<button data-act="okcook" data-id="${c.id}" title="Aceptar">✓</button>` : ""}
-      <button data-act="delcook" data-id="${c.id}" title="Quitar">×</button></span>
-      ${c.propuesta ? `<div class="why">${esc(c.razones.join(", "))}</div>` : ""}`).join("")}
-    <button class="add" data-act="addcook" data-d="${d}">+ cocinar</button></td>`).join("");
+  const cook = ds.map((d) => {
+    const no = S.sinCocinar.includes(d);
+    return `<td class="${no ? "nocook" : cls(d)}"><button class="ppl" data-act="sincocinar" data-d="${d}" title="Prefiero no cocinar este día">${no ? "🚫" : "🍳"}</button>
+    ${S.cocciones.filter((c) => c.fecha === d).map((c) =>
+      `<span class="chip ${c.propuesta ? "prop" : esSnack(c) ? "snack" : "cook"}">${esc(receta(c.receta).nombre)}${c.mult !== 1 ? " ×" + c.mult : ""} · ${producidos(c)} ${esSnack(c) ? "porc" : "pl"}
+        ${c.propuesta ? `<button data-act="okcook" data-id="${c.id}" title="Aceptar">✓</button>` : ""}
+        <button data-act="delcook" data-id="${c.id}" title="Quitar">×</button></span>
+        ${c.propuesta ? `<div class="why">${esc(c.razones.join(", "))}</div>` : ""}`).join("")}
+    ${no ? `<div class="off">prefiero no cocinar</div>` : ""}
+    <button class="add" data-act="addcook" data-d="${d}">+ cocinar</button></td>`;
+  }).join("");
   const meals = MEALS.map(([m, t]) => `<tr><th class="row">${t}</th>${ds.map((d) => `<td class="${cls(d)}">${vComida(d, m)}</td>`).join("")}</tr>`).join("");
   const hayPropuestas = S.cocciones.some((c) => c.propuesta);
   return `<div class="weekbar"><button class="btn" data-act="prev">‹</button><b>Semana del ${label(weekStart)}/${weekStart.slice(5, 7)}</b>
@@ -343,32 +418,36 @@ function vMetasPanel() {
 function vHeladera(ds) {
   const tandas = S.cocciones.filter((c) => c.fecha <= ds[6] && vence(c) > ds[0]);
   const rows = tandas.map((c) => {
+    const snack = esSnack(c);
     const cells = ds.map((d) => {
       if (d < c.fecha) return "<td></td>";
-      const quedan = producidos(c) - asignados(c.id, d);
-      if (d >= vence(c)) return d === vence(c) && quedan > 0 ? `<td class="x">✗${quedan}</td>` : "<td></td>";
-      return `<td>${quedan}</td>`;
+      if (d >= vence(c)) return !snack && d === vence(c) && perdidos(c) > 0 ? `<td class="x">✗${perdidos(c)}</td>` : "<td></td>";
+      return `<td>${snack ? "·" : producidos(c) - asignados(c.id, d)}</td>`;
     }).join("");
-    const perdidos = producidos(c) - asignados(c.id, addDays(vence(c), -1));
-    return `<tr><td class="name">${esc(receta(c.receta).nombre)}<br><span class="muted">hasta ${label(addDays(vence(c), -1))}</span>
-      ${perdidos > 0 ? `<br><span class="warn">se pierden ${perdidos}</span>` : ""}</td>${cells}</tr>`;
+    return `<tr><td class="name">${esc(receta(c.receta).nombre)}<br><span class="muted">${snack ? "snack, " : ""}hasta ${label(addDays(vence(c), -1))}</span>
+      ${perdidos(c) > 0 ? `<br><span class="warn">se pierden ${perdidos(c)}</span>` : ""}</td>${cells}</tr>`;
   }).join("");
   return `<div class="panel"><h3>Heladera</h3><table class="fridge"><tr><th></th>${ds.map((d) => `<th>${NAMES[weekday(d)]}</th>`).join("")}</tr>${rows}</table>
-    <p class="muted">Platos que quedan al final de cada día. ✗ = se vencieron.</p></div>`;
+    <p class="muted">Platos que quedan al final de cada día. ✗ = se vencieron. Los snacks no se descuentan (·).</p></div>`;
 }
 
 function vRecetas() {
   const r = receta(recetaSel);
   const ings = Object.entries(S.ingredientes);
   const cats = [...new Set(S.recetas.map((x) => x.categoria))].sort();
-  const list = cats.map((cat) => `<div class="cat">${esc(cat)}</div>` + S.recetas.filter((x) => x.categoria === cat).map((x) =>
-    `<div class="rec ${x.id === recetaSel ? "sel" : ""}" data-act="selrec" data-id="${x.id}">${esc(x.nombre)}<br>
-     <span class="muted">${x.platos} platos · ${x.dura} días · me gusta ${GUSTO[x.gusto]}</span></div>`).join("")).join("");
+  const grupos = ["comida", "snack"].flatMap((tipo) => [...new Set(S.recetas.filter((x) => x.tipo === tipo).map((x) => x.categoria))].sort().map((cat) => [tipo, cat]));
+  const list = grupos.map(([tipo, cat]) => `<div class="cat">${tipo === "snack" ? "Snack · " : ""}${esc(cat)}</div>` + S.recetas.filter((x) => x.tipo === tipo && x.categoria === cat).map((x) => {
+    const tot = ordenarCocina(x.pasos.map((p, i) => ({ id: String(i), ...p, deps: depsDe(x.pasos, i).map(String) }))).total;
+    return `<div class="rec ${x.id === recetaSel ? "sel" : ""}" data-act="selrec" data-id="${x.id}">${esc(x.nombre)}<br>
+     <span class="muted">${x.platos} ${x.tipo === "snack" ? "porciones" : "platos"} · ${x.dura} días · ${hm(tot)} · me gusta ${GUSTO[x.gusto]}</span></div>`;
+  }).join("")).join("");
+  const utens = Object.keys(S.utensilios);
   const form = !r ? "<p>Elegí una receta.</p>" : `<div class="panel form">
     <label>Nombre <input data-f="nombre" value="${esc(r.nombre)}"></label>
+    <label>Tipo <select data-f="tipo">${["comida", "snack"].map((t) => `<option ${t === r.tipo ? "selected" : ""}>${t}</option>`).join("")}</select></label>
     <label>Categoría <input list="cats" data-f="categoria" value="${esc(r.categoria)}"><datalist id="cats">${cats.map((c) => `<option value="${esc(c)}">`).join("")}</datalist></label>
     <label>Me gusta <select data-f="gusto" data-num="1">${[1, 2, 3].map((g) => `<option value="${g}" ${g === r.gusto ? "selected" : ""}>${GUSTO[g]}</option>`).join("")}</select></label><br>
-    <label>Rinde <input class="n" type="number" min="1" data-f="platos" value="${r.platos}"> platos</label>
+    <label>Rinde <input class="n" type="number" min="1" data-f="platos" value="${r.platos}"> ${r.tipo === "snack" ? "porciones" : "platos"}</label>
     <label>Dura <input class="n" type="number" min="1" data-f="dura" value="${r.dura}"> días (el de la cocción es el 1)</label>
     <h3>Ingredientes</h3><table>${r.ingredientes.map(([ing, cant], i) => `<tr>
       <td><input class="n" type="number" min="0" data-ing="${i}" data-col="1" value="${cant}"></td>
@@ -376,12 +455,17 @@ function vRecetas() {
       <td><select data-ing="${i}" data-col="0">${ings.map(([k, v]) => `<option value="${k}" ${k === ing ? "selected" : ""}>${esc(v.nombre)}</option>`).join("")}</select></td>
       <td><button class="btn" data-act="delrow" data-arr="ingredientes" data-i="${i}">×</button></td></tr>`).join("")}</table>
     <button class="btn" data-act="addrow" data-arr="ingredientes">+ ingrediente</button>
-    <h3>Pasos</h3><table>${r.pasos.map(([t, a], i) => `<tr>
-      <td>${i + 1}.</td><td><input size="40" data-paso="${i}" data-col="0" value="${esc(t)}"></td>
-      <td>se puede adelantar <input class="n" type="number" min="0" data-paso="${i}" data-col="1" value="${a}"> días</td>
+    <h3>Pasos</h3><table><tr><th></th><th>Paso</th><th>Min</th><th>Pasivo</th><th>Depende de</th><th>Utensilios</th><th>Adelantar (días)</th><th></th></tr>
+    ${r.pasos.map((p, i) => `<tr>
+      <td>${i + 1}.</td><td><input size="32" data-paso="${i}" data-k="texto" value="${esc(p.texto)}"></td>
+      <td><input class="n" type="number" min="1" data-paso="${i}" data-k="min" value="${p.min}"></td>
+      <td><input type="checkbox" data-paso="${i}" data-k="pasivo" ${p.pasivo ? "checked" : ""} title="Corre solo: hervir, hornear, remojar"></td>
+      <td>${i ? `<input size="5" data-paso="${i}" data-k="depende" value="${depsDe(r.pasos, i).map((j) => j + 1).join(", ")}" title="Números de los pasos que tienen que terminar antes. Vacío: se puede hacer en paralelo">` : ""}</td>
+      <td><select multiple size="2" data-paso="${i}" data-k="utens">${utens.map((u) => `<option ${p.utens.includes(u) ? "selected" : ""}>${esc(u)}</option>`).join("")}</select></td>
+      <td><input class="n" type="number" min="0" data-paso="${i}" data-k="adelanto" value="${p.adelanto}"></td>
       <td><button class="btn" data-act="delrow" data-arr="pasos" data-i="${i}">×</button></td></tr>`).join("")}</table>
     <button class="btn" data-act="addrow" data-arr="pasos">+ paso</button></div>`;
-  return `<div class="note">Mock: el catálogo de ingredientes (unidad, días que dura fresco) se edita aparte. Acá se elige de la lista.</div>
+  return `<div class="note">Mock: los catálogos de ingredientes (unidad, días que dura) y de utensilios (cuántos hay) se editan aparte.</div>
     <div class="cols"><div class="panel list">${list}<div class="rec" data-act="newrec"><b>+ Nueva receta</b></div></div>${form}</div>`;
 }
 
@@ -402,11 +486,26 @@ function vCompras() {
     ${warn}${body || "<p>No hay cocciones.</p>"}`;
 }
 
-function vPrep() {
-  const porDia = prep();
-  return Object.keys(porDia).sort().map((d) => `<div class="day panel"><h3>${label(d)}</h3>${porDia[d].map((p) =>
-    `<div class="item"><label><input type="checkbox"> <span>${esc(p.texto)}${p.mult !== 1 ? ` (×${p.mult})` : ""}</span></label>
-     <span class="muted"> · ${esc(p.receta)}${p.adelanto ? `, para el ${label(p.para)}` : ""}</span></div>`).join("")}</div>`).join("");
+function vCocina() {
+  const dias = [...new Set(S.cocciones.flatMap((c) => receta(c.receta).pasos.map((p) => addDays(c.fecha, -p.adelanto))))].sort();
+  if (!dias.includes(diaCocina)) diaCocina = dias[0];
+  const tabs = dias.map((d) => `<button class="btn ${d === diaCocina ? "on" : ""}" data-act="diacocina" data-d="${d}">${label(d)}</button>`).join(" ");
+  if (!diaCocina) return "<p>No hay cocciones.</p>";
+  const { tareas, total, bloqueado } = ordenarCocina(pasosDelDia(diaCocina));
+  const suma = tareas.reduce((a, t) => a + t.min, 0);
+  const escala = Math.max(total, 1);
+  const filas = [...tareas].filter((t) => t.start !== undefined).sort((a, b) => a.start - b.start).map((t) => `<tr>
+    <td>${hm(t.start)}</td><td>${esc(t.texto)}</td>
+    <td class="muted">${esc(t.receta)}${t.para !== diaCocina ? `, adelantado para el ${label(t.para)}` : ""}</td>
+    <td class="track"><div class="bar ${t.pasivo ? "pas" : "act"}" style="left:${(t.start / escala) * 100}%;width:${Math.max((t.min / escala) * 100, 0.8)}%" title="${t.min} min"></div></td></tr>`).join("");
+  const usados = {};
+  for (const t of tareas) for (const u of t.utens) usados[u] = true;
+  return `<p>${tabs}</p><div class="layout"><div class="panel"><h3>${label(diaCocina)}: ${hm(total)} en la cocina</h3>
+    <p class="muted">Suma de los pasos: ${hm(suma)}. Se ahorran ${hm(suma - total)} haciendo pasos en paralelo. Azul: activo (ocupa las manos). Rayado: pasivo (corre solo).</p>
+    ${bloqueado.length ? `<div class="warn">No alcanzan los utensilios para: ${bloqueado.map((t) => esc(t.texto)).join(", ")}</div>` : ""}
+    <table class="gantt">${filas}</table></div>
+    <div class="side"><div class="panel"><h3>Utensilios</h3>${Object.keys(usados).sort().map((u) => `<div class="item"><label><input type="checkbox"> <span>${esc(u)}</span></label></div>`).join("")}
+    <p class="muted">Tenerlos limpios antes de empezar. Se lavan al terminar.</p></div></div></div>`;
 }
 
 function vMetas() {
@@ -448,19 +547,24 @@ document.addEventListener("click", (e) => {
   if (a === "next") weekStart = addDays(weekStart, 7);
   if (a === "repartir") repartir();
   if (a === "proponer") proponer();
-  if (a === "okcook") { const c = coccion(t.dataset.id); c.propuesta = false; }
+  if (a === "okcook") coccion(t.dataset.id).propuesta = false;
   if (a === "okall") for (const c of S.cocciones) c.propuesta = false;
   if (a === "noall") for (const c of S.cocciones.filter((x) => x.propuesta)) quitarCoccion(c.id);
   if (a === "delcook") quitarCoccion(t.dataset.id);
+  if (a === "sincocinar") {
+    const d = t.dataset.d;
+    S.sinCocinar = S.sinCocinar.includes(d) ? S.sinCocinar.filter((x) => x !== d) : [...S.sinCocinar, d];
+  }
+  if (a === "diacocina") diaCocina = t.dataset.d;
   if (a === "addcook") {
     const d = t.dataset.d;
     return elegir(`Cocinar el ${label(d)}`, S.recetas.flatMap((r) => [1, 2].map((m) =>
-      [`${esc(r.nombre)}${m > 1 ? " ×" + m : ""} → ${r.platos * m} platos, hasta el ${label(addDays(d, r.dura - 1))}`, { r: r.id, m }])),
+      [`${r.tipo === "snack" ? "Snack: " : ""}${esc(r.nombre)}${m > 1 ? " ×" + m : ""} → ${r.platos * m} ${r.tipo === "snack" ? "porciones" : "platos"}, hasta el ${label(addDays(d, r.dura - 1))}`, { r: r.id, m }])),
       ({ r, m }) => S.cocciones.push({ id: newId(), receta: r, fecha: d, mult: m }));
   }
   if (a === "addplato") {
     const { d, m } = t.dataset;
-    const cands = S.cocciones.filter((c) => comible(c, d) && libres(c) > 0);
+    const cands = S.cocciones.filter((c) => !esSnack(c) && comible(c, d) && libres(c) > 0);
     return elegir(`Plato para ${label(d)}, ${m}`, cands.map((c) =>
       [`${esc(receta(c.receta).nombre)} (cocinada ${label(c.fecha)}, quedan ${libres(c)} sin asignar, hasta el ${label(addDays(vence(c), -1))})`, c.id]),
       (cid) => {
@@ -488,10 +592,10 @@ document.addEventListener("click", (e) => {
   if (a === "selrec") recetaSel = t.dataset.id;
   if (a === "newrec") {
     const id = newId();
-    S.recetas.push({ id, nombre: "Nueva receta", categoria: "Sin categoría", gusto: 2, platos: 4, dura: 3, ingredientes: [], pasos: [] });
+    S.recetas.push({ id, nombre: "Nueva receta", tipo: "comida", categoria: "Sin categoría", gusto: 2, platos: 4, dura: 3, ingredientes: [], pasos: [] });
     recetaSel = id;
   }
-  if (a === "addrow") receta(recetaSel)[t.dataset.arr].push(t.dataset.arr === "pasos" ? ["", 0] : ["cebolla", 1]);
+  if (a === "addrow") receta(recetaSel)[t.dataset.arr].push(t.dataset.arr === "pasos" ? P("", 5, false, true, []) : ["cebolla", 1]);
   if (a === "delrow") receta(recetaSel)[t.dataset.arr].splice(Number(t.dataset.i), 1);
   if (a === "nopuedo") {
     const w = Number(t.dataset.w);
@@ -505,16 +609,19 @@ document.addEventListener("click", (e) => {
 document.addEventListener("change", (e) => {
   const t = e.target;
   if (t.dataset.meta) {
-    const v = t.value === "" ? undefined : Number(t.value);
-    S.metas[Number(t.dataset.meta)][t.dataset.k] = v;
+    S.metas[Number(t.dataset.meta)][t.dataset.k] = t.value === "" ? undefined : Number(t.value);
     return render();
   }
   const r = receta(recetaSel);
   if (!r) return;
   if (t.dataset.f) r[t.dataset.f] = t.type === "number" || t.dataset.num ? Number(t.value) : t.value;
   else if (t.dataset.ing) r.ingredientes[Number(t.dataset.ing)][Number(t.dataset.col)] = t.dataset.col === "1" ? Number(t.value) : t.value;
-  else if (t.dataset.paso) r.pasos[Number(t.dataset.paso)][Number(t.dataset.col)] = t.dataset.col === "1" ? Number(t.value) : t.value;
-  else return;
+  else if (t.dataset.paso) {
+    const p = r.pasos[Number(t.dataset.paso)];
+    const k = t.dataset.k;
+    if (k === "depende") p.depende = t.value.split(/[ ,]+/).filter(Boolean).map((x) => Number(x) - 1).filter((j) => j >= 0 && j < Number(t.dataset.paso));
+    else p[k] = t.type === "checkbox" ? t.checked : t.type === "number" ? Number(t.value) : k === "utens" ? [...t.selectedOptions].map((o) => o.value) : t.value;
+  } else return;
   render();
 });
 $("#export").onclick = () => {

@@ -27,6 +27,8 @@ La UI y los documentos van en español rioplatense. Los identificadores del cód
 - `O6` Como más de lo que me gusta, con la variedad que pido. From `G3`, `G1`.
 - `O7` Voy a comprar la menor cantidad de veces que permite lo que cocino. From `G1`.
 - `O8` Compro cada cosa donde y cuando sale menos, sin buscarlo yo. From `G4`, `G1`.
+- `O9` Sé cuánto me lleva cocinar cada día y en qué orden hacer los pasos. From `G1`.
+- `O10` Sé qué utensilios de cocina voy a usar y lavar. From `G1`.
 - `C1` Sin servidor, en GitHub Pages, offline y liviana. Sólo el scraper de precios puede tener servidor.
 - `O1` Sé qué como en cada comida sin decidirlo ese día. From `G1`. Proposed.
 - `O2` Sé qué comprar y cuándo, sin armar la lista a mano. From `G1`. Proposed.

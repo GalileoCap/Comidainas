@@ -88,3 +88,14 @@ Pedidos del 2026-12-14, con la decisión de la sesión para cada uno. El modelo 
 | Editor | Cada paso lista qué ingredientes usa | Multiselector de los ingredientes de la receta en cada paso. Se muestra en la receta y en el modo cocina, y mueve la compra si el paso se adelanta. |
 
 Lo que el mock deja fuera: en el teléfono no se arrastra, así que los platos se mueven desde el menú de cada comida. El sonido de las alarmas no se probó, sólo la pantalla.
+
+## Cuarta vuelta de G: pedidos del owner y cómo se resuelven
+
+Pedidos del 2026-12-14 sobre la Semana de la tercera vuelta, con la decisión de la sesión para cada uno. El stack lo fija `A17` (React, Tailwind 4, shadcn y Lucide).
+
+| Pantalla | Pedido | Decisión |
+| --- | --- | --- |
+| Todas | Íconos de un proveedor, no SVG hechos a mano | Los íconos de Lucide, copiados de su paquete de npm (`lucide-static`) a `mocks/lib/iconos.js` con su licencia, porque los mocks no tienen build. La app usa `lucide-react`. |
+| Semana | Mucho espacio vertical perdido | El encabezado del día va en una línea con el nombre y el carrito. Las metas pasan a la línea del título. Menos relleno en las zonas, sin alturas mínimas fijas, y las compras en columnas más bajas. |
+| Semana | Los días no están alineados en su tamaño | La grilla usa subgrid: encabezado, Cocinar, Almuerzo y Cena son filas compartidas por los siete días, así que cada zona tiene la misma altura en toda la semana. En el teléfono vuelve a una columna. |
+| Semana | Cocinar se ve muy distinto de Almuerzo y Cena | Cocinar es una zona más, con el mismo rótulo chico ("Cocinar" y los minutos a la derecha), las cocciones como filas con punto de color como los platos, y el mismo fondo blanco. Una propuesta se distingue por el texto en azul, y un día sin cocinar dice "no cocino" en el rótulo. |

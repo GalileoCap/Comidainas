@@ -18,8 +18,15 @@ La UI y los documentos van en español rioplatense. Los identificadores del cód
 ## Intent
 
 - `G1` Menos tiempo y decisiones: saber siempre qué comer, qué comprar y qué preparar, sin pensarlo cada día.
+- `G2` Comer sano.
+- `G3` Disfrutar lo que como.
+- `G4` Gastar menos.
 - `O4` La uso en el día a día cuanto antes, y el diseño final llega por iteraciones. From `G1`.
-- `C1` Sin servidor, en GitHub Pages, offline y liviana.
+- `O5` Mi semana cumple recomendaciones nutricionales con evidencia, sin que yo sepa de nutrición. From `G2`, `G1`.
+- `O6` Como más de lo que me gusta, con la variedad que pido. From `G3`, `G1`.
+- `O7` Voy a comprar la menor cantidad de veces que permite lo que cocino. From `G1`.
+- `O8` Compro cada cosa donde y cuando sale menos, sin buscarlo yo. From `G4`, `G1`.
+- `C1` Sin servidor, en GitHub Pages, offline y liviana. Sólo el scraper de precios puede tener servidor.
 - `O1` Sé qué como en cada comida sin decidirlo ese día. From `G1`. Proposed.
 - `O2` Sé qué comprar y cuándo, sin armar la lista a mano. From `G1`. Proposed.
 - `O3` Sé qué preparar cada día, incluida la prep adelantada. From `G1`. Proposed.

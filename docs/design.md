@@ -127,6 +127,21 @@ El orden es del owner. El modelo de datos de la fase 1 ya tiene los campos de la
 | Metas | Las metas semanales con su fuente. |
 | Datos | Exportar e importar el JSON completo (`A3`). |
 
+### Alternativas de UI
+
+La tabla de arriba describe el primer mock (`mocks/v1-grilla.html`). Hay dos alternativas con otro layout y otra forma de uso, con los mismos datos y cálculos (`mocks/lib/modelo.js`):
+
+| | A, tablero (`mocks/a-tablero.html`) | B, hoy y planificar (`mocks/b-hoy.html`) |
+| --- | --- | --- |
+| Pregunta que contesta al abrir | ¿Cómo está la semana? | ¿Qué hago hoy? |
+| Layout | Una pantalla de compu en tres columnas: recetario, tablero de la semana, inspector. | Una columna con navegación lateral, que en el teléfono pasa abajo. |
+| Planificar | Arrastrar una receta a un día, una cocción a otro día o un plato a otra comida. "Completar semana" deja propuestas para aceptar en el tablero. | Un paso guiado de tres pantallas: cómo viene la semana, qué cocinar (con "Otra" por propuesta) y un resumen para confirmar. |
+| Heladera | Barras por tanda debajo del tablero, con los platos que quedan cada día y lo que se tira. | Una tarjeta en Hoy con lo que queda y cuándo vence. |
+| Reparto de platos | Automático siempre. Una comida que se toca a mano queda marcada y sale del reparto. | Automático siempre. "Cambiar" en una comida elige otra tanda. |
+| Cocina | El inspector del día muestra la línea de tiempo y los utensilios. | Modo cocina: utensilios primero, después un paso por vez con lo que corre solo al costado. |
+| Editar recetas | Formulario en un panel grande: pasos como tarjetas, dependencias y utensilios como chips, y el tiempo total en vivo. | Texto con un formato de cuaderno, que se interpreta en vivo y avisa lo que no entiende. |
+| Compras | Un ícono de carrito en el día de cada ida, y la lista en el inspector. | Tarjeta en Hoy el día que toca, y una pantalla con todas las idas. |
+
 ## Fases 5 y 6
 
 | Pieza | Qué es |

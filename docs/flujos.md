@@ -63,3 +63,24 @@ En el teléfono, la Semana pasa a una lista por día con los mismos menús, que 
 | Cocinar | El primer paso es preparar ingredientes y utensilios con una lista para tildar. Hay un reloj con lo que falta, alarmas al poner un paso que corre solo, y recordatorios propios. |
 
 El reloj del modo cocina tiene un ×60 para probar las alarmas en el mock.
+
+## Tercera vuelta de G: pedidos del owner y cómo se resuelven
+
+Pedidos del 2026-12-14, con la decisión de la sesión para cada uno. El modelo ya tiene los ingredientes por paso (`ings` en `mocks/lib/modelo.js`), y un paso adelantado adelanta la compra de sus ingredientes. Falta el resto, en `mocks/g-flujos.html`.
+
+| Pantalla | Pedido | Decisión |
+| --- | --- | --- |
+| Hoy | Comer, Cocinar y Heladera gastan espacio como filas | Cards en grilla: almuerzo y cena lado a lado, Cocinar en una card ancha, Comprar y Heladera lado a lado. En el teléfono, una columna. |
+| Hoy | Empezar y "Hoy no cocino" a la derecha, y "Hoy no cocino" no es principal | Empezar a la derecha como botón principal. "No cocino hoy" como link chico y gris a su lado. |
+| Cocina | Las alarmas no se pueden silenciar ni cancelar, y volver y avanzar las duplica | Una alarma por paso, identificada por el paso. Volver antes del paso la borra. Cada alarma tiene +1 min y cancelar, y la que suena tiene Silenciar. Suena cada pocos segundos hasta silenciarla. |
+| Semana | No le gustan las celdas | Cada día es una card en columna: encabezado, zona de cocinar con fondo propio, y almuerzo y cena con los platos como chips. |
+| Semana | Metas como cards | Una card chica por meta, con su estado. |
+| Semana | El reparto al elegir a mano es raro: saca platos de comidas que no se tocaron | Sin "robo" de platos. El menú de una comida sólo ofrece tandas con platos libres. Para mover platos se arrastra el chip de una comida a otra. |
+| Semana | Arrastrar platos respetando cuántos comen | El destino recibe hasta su cantidad de personas. Lo que tenía el destino pasa al origen si entra y se puede comer ese día. Lo que sobra queda sin asignar y la cocción lo muestra. Las dos comidas quedan a mano. |
+| Semana | Deshacer y rehacer | Historial de estados. Botones en la barra lateral y Ctrl o Cmd+Z, con Shift para rehacer. El "Deshacer" del aviso usa el mismo historial. |
+| Recetas | Buscar y filtrar por ingredientes y otras cosas | La búsqueda incluye ingredientes. Selectores de tipo, tiempo máximo, platos mínimos e ingrediente. |
+| Editor | Tipo y gusto como selectores | Selects. |
+| Editor | "Después del paso", "Usa" e ingredientes como multiselector | Un desplegable con casillas, que queda abierto mientras se tilda. |
+| Editor | Reordenar pasos arrastrando | Agarradera en cada paso. Las dependencias se renumeran, y una que quede apuntando a un paso posterior se quita. |
+| Editor | Ingredientes nuevos o únicos | El selector de ingrediente tiene "Nuevo ingrediente", que lo crea en el catálogo con nombre, unidad y días que dura. Al pegar texto, los que no están se ofrecen para crear. Quedan marcados como incompletos hasta cargar su nutrición (fase 4) y precio (fase 6). |
+| Editor | Cada paso lista qué ingredientes usa | Multiselector de los ingredientes de la receta en cada paso. Se muestra en la receta y en el modo cocina, y mueve la compra si el paso se adelanta. |

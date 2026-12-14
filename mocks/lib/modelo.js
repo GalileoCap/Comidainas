@@ -15,7 +15,8 @@ const hm = (m) => m >= 60 ? `${Math.floor(m / 60)} h ${m % 60 ? (m % 60) + " min
 let nextId = 100;
 const newId = () => String(nextId++);
 // Paso: texto, minutos, pasivo, de qué pasos depende (true: del anterior, o una lista de índices), utensilios, días que se adelanta.
-const P = (texto, min, pasivo, depende, utens, adelanto = 0) => ({ texto, min, pasivo, depende, utens, adelanto });
+// ings: los ingredientes que usa el paso. Un paso adelantado adelanta la compra de esos ingredientes.
+const P = (texto, min, pasivo, depende, utens, adelanto = 0, ings = []) => ({ texto, min, pasivo, depende, utens, adelanto, ings });
 
 let S = {
   version: 3,
@@ -55,14 +56,14 @@ let S = {
         P("Hornear", 40, true, true, ["fuente de horno"])] },
     { id: "r5", nombre: "Tarta de zapallo", tipo: "comida", categoria: "Tartas", gusto: 3, platos: 6, dura: 3,
       ingredientes: [["tapas", 1], ["zapallo", 1], ["cebolla", 1], ["huevo", 3], ["queso", 150]],
-      pasos: [P("Pelar y cortar el zapallo", 10, false, false, ["tabla", "cuchillo"], 1), P("Hervir el zapallo", 20, true, true, ["olla grande"], 1),
+      pasos: [P("Pelar y cortar el zapallo", 10, false, false, ["tabla", "cuchillo"], 1, ["zapallo"]), P("Hervir el zapallo", 20, true, true, ["olla grande"], 1),
         P("Pisar y mezclar", 5, false, true, ["bowl"]), P("Armar y hornear", 45, true, true, ["fuente de horno"])] },
     { id: "r6", nombre: "Tarta de choclo", tipo: "comida", categoria: "Tartas", gusto: 1, platos: 6, dura: 3,
       ingredientes: [["tapas", 1], ["choclo", 2], ["cebolla", 1], ["huevo", 3]],
       pasos: [P("Mezclar y armar", 10, false, false, ["bowl", "fuente de horno"]), P("Hornear", 40, true, true, ["fuente de horno"])] },
     { id: "r2", nombre: "Guiso de lentejas", tipo: "comida", categoria: "Guisos", gusto: 2, platos: 8, dura: 4,
       ingredientes: [["lenteja", 500], ["cebolla", 2], ["morron", 1], ["zanahoria", 2], ["chorizo", 2]],
-      pasos: [P("Remojar las lentejas", 1, false, false, ["bowl"], 1), P("Picar cebolla, morrón y zanahoria", 12, false, false, ["tabla", "cuchillo"]),
+      pasos: [P("Remojar las lentejas", 1, false, false, ["bowl"], 1, ["lenteja"]), P("Picar cebolla, morrón y zanahoria", 12, false, false, ["tabla", "cuchillo"]),
         P("Rehogar con el chorizo", 10, false, true, ["olla grande"]), P("Cocinar con las lentejas", 50, true, true, ["olla grande"])] },
     { id: "r3", nombre: "Milanesas", tipo: "comida", categoria: "Milanesas", gusto: 2, platos: 4, dura: 2,
       ingredientes: [["carne", 800], ["huevo", 3], ["pan", 300]],
@@ -206,8 +207,10 @@ function idasAComprar() {
     const r = receta(c.receta);
     for (const [ing, cant] of r.ingredientes) {
       const dura = S.ingredientes[ing].dura;
-      const desde = [addDays(c.fecha, 1 - dura), TODAY].sort()[1];
-      ventanas.push({ ing, cant: cant * c.mult, desde, hasta: c.fecha, para: `${r.nombre} (${label(c.fecha)})` });
+      const antes = Math.max(0, ...r.pasos.filter((p) => p.ings?.includes(ing)).map((p) => p.adelanto));
+      const hasta = addDays(c.fecha, -antes);
+      const desde = [addDays(hasta, 1 - dura), TODAY].sort()[1];
+      ventanas.push({ ing, cant: cant * c.mult, desde, hasta, para: `${r.nombre} (${label(c.fecha)})` });
     }
   }
   ventanas.sort((a, b) => a.hasta.localeCompare(b.hasta));

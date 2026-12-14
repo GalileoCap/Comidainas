@@ -113,3 +113,16 @@ El owner aclaró el pedido del 2026-12-14: el problema no era el espacio sobrant
 | Semana | Los nombres se cortaban en las columnas más angostas | Un plato que no entra pasa a dos líneas, sin puntos suspensivos. |
 
 Probada en el navegador a 1400 px y en teléfono: Hoy, Semana con propuestas, Recetas y el modo cocina.
+
+## Alternativas para las celdas de la Semana
+
+El owner pidió probar otras formas de ver las celdas de Cocinar, Almuerzo y Cena. La Semana de `mocks/g-flujos.html` tiene un selector, sólo en el mock, con cuatro:
+
+| Variante | Cómo se ve |
+| --- | --- |
+| Lista | La actual: cada celda con su rótulo arriba y los platos como filas con un punto de color. |
+| Rótulos al costado | Una columna a la izquierda nombra Cocinar, Almuerzo y Cena una sola vez. Las celdas sólo muestran los platos, y arriba a la derecha los minutos o las personas. |
+| Pastillas | Rótulos al costado, y cada plato es una pastilla con el color de su receta, sin líneas entre celdas. Una propuesta es una pastilla blanca con borde punteado. |
+| Bloques de color | Rótulos al costado, y los platos llenan la celda como eventos de un calendario, con un borde del color de la receta. Una propuesta va rayada. |
+
+En el teléfono la columna de rótulos desaparece y cada celda vuelve a tener su rótulo arriba.

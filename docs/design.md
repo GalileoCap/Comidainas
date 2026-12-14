@@ -9,7 +9,7 @@ Borrador del 2026-12-14, tercera vuelta. Los goals son `G1` (menos tiempo y deci
 | Receta | Tipo (comida o snack), categoría, ingredientes con cantidad, pasos, platos que rinde, días que dura en la heladera, cuánto me gusta. | Tarta de zapallo: comida, Tartas, 6 platos, dura 3 días, me gusta mucho. |
 | Tipo de receta | Comida (va a almuerzos y cenas) o snack (desayuno, merienda, postre: se cocina pero no va a las comidas). `A13` (comida o snack). | Torta de naranja: snack. |
 | Categoría | Clase de equivalencia de recetas (`A5`, recetas con categorías). | Tartas: de espinaca, de choclo, de zapallo. |
-| Paso | Texto, minutos, activo o pasivo, de qué pasos depende, utensilios, días que se puede adelantar (`A11`, pasos con duración; `A12`, utensilios). | Hervir huevos: 10 min, pasivo, olla chica. |
+| Paso | Texto, minutos, activo o pasivo, de qué pasos depende, utensilios, días que se puede adelantar (`A11`, pasos con duración, y `A12`, utensilios). | Hervir huevos: 10 min, pasivo, olla chica. |
 | Ingrediente | Nombre, unidad, días que dura fresco desde la compra. Luego, datos nutricionales y precios. | Acelga: atado, dura 4 días. |
 | Utensilio | Algo de la cocina que se usa y se lava, con cuántos hay. | Olla grande ×1, tabla ×2. |
 | Cocción | Hacer una receta un día, con un multiplicador. Produce una tanda. | Lunes, tarta ×1. |
@@ -63,7 +63,7 @@ Un ingrediente que dura `s` días, para una cocción del día `c`, se puede comp
 
 Es el algoritmo goloso de cobertura de intervalos, óptimo para un local. Cada ingrediente se compra en la última ida que lo cubre, para que esté lo más fresco posible. El owner marca los días que no puede ir, y una ventana sin día posible se avisa.
 
-### Orden de cocina (`A11`, pasos con duración; `A12`, utensilios)
+### Orden de cocina (`A11`, pasos con duración, y `A12`, utensilios)
 
 Cada día junta los pasos de todas sus cocciones, y de las de días siguientes que se adelantan a ese día. Un paso activo ocupa al cocinero. Un paso pasivo (hervir, hornear, remojar) corre solo. Por defecto cada paso depende del anterior de su receta, y el owner desmarca la dependencia cuando se puede hacer en paralelo.
 

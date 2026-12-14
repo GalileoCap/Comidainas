@@ -109,12 +109,12 @@ Cada ingrediente del catálogo lleva grupo, subgrupo (sólo verduras), estado, g
 | --- | --- | --- |
 | 1, MVP | Semana, recetas (comida o snack, categoría), comidas afuera, repartir platos, idas a comprar mínimas, prep, exportar e importar, offline. | `O1`, `O2`, `O3`, `O4`, `O7` |
 | 2 | Cuánto me gusta (poco, normal, mucho), metas de variedad, días sin cocinar, recomendador. | `O6` |
-| 3 | Grupo, estado y fuente FDC por ingrediente, metas nutricionales y su puntaje en el recomendador. | `O5` |
-| 4 | Minutos, atención y dependencias por paso, utensilios, orden de cocina por día. | `O9`, `O10` |
+| 3 | Minutos, atención y dependencias por paso, utensilios, orden de cocina por día. | `O9`, `O10` |
+| 4 | Grupo, estado y fuente FDC por ingrediente, metas nutricionales y su puntaje en el recomendador. | `O5` |
 | 5 | Stock (con el descuento de snacks), sync, unidades, freezer. | `O2`, `A3` |
 | 6 | Precios, locales, descuentos y el scraper (`A7`, la única pieza con servidor). | `O8` |
 
-El owner aprobó el orden de nutrición, stock y precios. La cocina organizada entró como fase 4. El modelo de datos de la fase 1 ya tiene los campos de las fases 2 y 4 como opcionales, para no migrar.
+El orden es del owner. El modelo de datos de la fase 1 ya tiene los campos de las fases 2 y 3 como opcionales, para no migrar.
 
 ## Pantallas
 
@@ -154,7 +154,8 @@ El owner aprobó el orden de nutrición, stock y precios. La cocina organizada e
 7. Tres niveles de gusto alcanzan.
 8. Desayuno, merienda y postre quedan fuera del calendario, como recetas de tipo snack que sí se planifican para cocinar (`A13`). En el MVP sus porciones no se descuentan.
 9. Los utensilios son los de cocina, no la vajilla de la mesa (`O10`).
+10. La cocina organizada (fase 3) va antes que la nutrición (fase 4).
 
 ## Preguntas abiertas
 
-1. ¿La cocina organizada (fase 4) va antes que la nutrición (fase 3)?
+Ninguna por ahora.

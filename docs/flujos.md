@@ -42,3 +42,5 @@ Borrador del 2026-12-14. El owner pidió que el diseño parta de las acciones pr
 | 5 | Planificar la semana | 2: completar y aceptar |
 | 6 | Cambiar una propuesta | 1 (otra, al pasar el mouse). Mover una cocción: arrastrarla |
 | 7 | Cargar una receta | Nueva receta, pegar el texto y guardar |
+
+En el teléfono, la Semana pasa a una lista por día con los mismos menús, que se abren desde abajo. Recetas muestra la lista o la receta, y el modo cocina pone los utensilios y los ingredientes debajo de los pasos.

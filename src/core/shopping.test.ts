@@ -1,0 +1,103 @@
+// Shopping trips: an ingredient missing from a trip goes unnoticed until the cooking day, so the
+// windows of docs/design.md stay proven.
+import { describe, expect, test } from "vitest"
+import { type Day, parseDay } from "./days"
+import { addCooking } from "./edits"
+import {
+  emptyPlan,
+  type Ingredient,
+  ingredientId,
+  type Plan,
+  plates,
+  type Recipe,
+  recipeId,
+  type Step,
+} from "./model"
+import { shopping } from "./shopping"
+
+const day = (s: string): Day => {
+  const d = parseDay(s)
+  if (!d.ok) return expect.unreachable(s)
+  return d.value
+}
+const SUN = day("2026-12-13")
+const MON = day("2026-12-14")
+const TUE = day("2026-12-15")
+const WED = day("2026-12-16")
+const THU = day("2026-12-17")
+
+const step = (text: string, minutes: number, more: Partial<Step> = {}): Step => ({
+  text,
+  minutes,
+  passive: false,
+  after: "previous",
+  utensils: [],
+  aheadDays: 0,
+  ingredients: [],
+  ...more,
+})
+
+const recipe = (
+  id: string,
+  yields: number,
+  keepsDays: number,
+  more: Partial<Recipe> = {},
+): Recipe => ({
+  id: recipeId(id),
+  name: id,
+  kind: "meal",
+  category: id,
+  liking: 2,
+  plates: plates(yields),
+  keepsDays,
+  ingredients: [],
+  steps: [step("hacer", 10)],
+  ...more,
+})
+
+const withRecipes = (...rs: Recipe[]): Plan => ({ ...emptyPlan(), recipes: rs })
+
+const cookOn = (plan: Plan, id: string, d: Day): Plan => addCooking(plan, recipeId(id), d)
+
+const ing = (keepsDays: number): Ingredient => ({ name: "x", unit: "u", keepsDays })
+const uses = (id: string): Recipe["ingredients"] => [{ ingredient: ingredientId(id), amount: 1 }]
+
+describe("shopping trips", () => {
+  test("one trip covers every window it falls in, on the last day it can", () => {
+    let p: Plan = {
+      ...withRecipes(
+        recipe("a", 2, 1, { ingredients: uses("huevo") }),
+        recipe("b", 2, 1, { ingredients: uses("acelga") }),
+      ),
+      ingredients: { [ingredientId("huevo")]: ing(21), [ingredientId("acelga")]: ing(4) },
+    }
+    p = cookOn(cookOn(p, "a", MON), "b", THU)
+    const trips = shopping(p, SUN).trips
+    expect([...trips.keys()]).toEqual([MON])
+    expect(trips.get(MON)?.map((i) => i.ingredient)).toEqual(["huevo", "acelga"])
+  })
+
+  test("a weekday the owner cannot shop moves the trip earlier, and no day left is reported", () => {
+    let p: Plan = {
+      ...withRecipes(recipe("a", 2, 1, { ingredients: uses("carne") })),
+      ingredients: { [ingredientId("carne")]: ing(1) },
+      noShopWeekdays: [2],
+    }
+    p = cookOn(p, "a", TUE)
+    const s = shopping(p, SUN)
+    expect(s.trips.size).toBe(0)
+    expect(s.unplaceable.map((u) => u.ingredient)).toEqual(["carne"])
+  })
+
+  test("a step done ahead brings its ingredient's purchase forward", () => {
+    const soak = step("remojar", 1, { aheadDays: 1, ingredients: [ingredientId("lenteja")] })
+    let p: Plan = {
+      ...withRecipes(
+        recipe("guiso", 8, 4, { ingredients: uses("lenteja"), steps: [soak, step("cocinar", 50)] }),
+      ),
+      ingredients: { [ingredientId("lenteja")]: ing(1) },
+    }
+    p = cookOn(p, "guiso", WED)
+    expect([...shopping(p, SUN).trips.keys()]).toEqual([TUE])
+  })
+})

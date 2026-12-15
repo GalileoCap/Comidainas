@@ -1,0 +1,44 @@
+# Publica la app en GitHub Pages después de los gates y los tests. Está apagado: corre sólo a
+# mano (workflow_dispatch), y publicar es del owner. OWED.md dice cómo se activa.
+name: pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # scripts/check salta los gates del kit, que no están en CI, y lo dice.
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v7
+      # Las mismas herramientas que en la compu: el devShell de flake.nix.
+      - uses: cachix/install-nix-action@v32
+      - run: nix develop --command pnpm install --frozen-lockfile
+      - run: nix develop --command scripts/check
+      - run: nix develop --command scripts/test
+      - run: nix develop --command pnpm exec vite build
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

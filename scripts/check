@@ -36,16 +36,27 @@ step oxlint
 pnpm exec oxlint --deny-warnings src vite.config.ts
 refuses "length" "max-lines" pnpm exec oxlint --deny-warnings lint/planted/length/long.ts
 
-step looks
-session-codeintel looks .
-refuses "looks" "written in 2 places" session-codeintel looks lint/planted/looks
+# CI has the project's tools but not the kit's: there the kit's gates are skipped, out loud.
+kit=true
+if ! command -v session-codeintel >/dev/null && [[ ${CI:-} == true ]]; then
+  kit=false
+  echo "check: CI sin los comandos del kit: se saltan looks y session-kit, que corren en la compu"
+fi
+
+if $kit; then
+  step looks
+  session-codeintel looks .
+  refuses "looks" "written in 2 places" session-codeintel looks lint/planted/looks
+fi
 
 step budget
 pnpm exec vite build --logLevel error
 scripts/budget dist 120
 refuses "budget" "over 1000" scripts/budget dist 1
 
-step session-kit
-session-suppressions check
-session-docs check
-session-intent check
+if $kit; then
+  step session-kit
+  session-suppressions check
+  session-docs check
+  session-intent check
+fi

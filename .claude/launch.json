@@ -21,6 +21,22 @@
         "--strictPort"
       ],
       "port": 5174
+    },
+    {
+      "name": "build",
+      "runtimeExecutable": "nix",
+      "runtimeArgs": [
+        "develop",
+        "--command",
+        "pnpm",
+        "exec",
+        "vite",
+        "preview",
+        "--port",
+        "4174",
+        "--strictPort"
+      ],
+      "port": 4174
     }
   ]
 }

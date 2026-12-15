@@ -199,7 +199,7 @@ export function FilePicker({
   readonly children: ReactNode
 }) {
   return (
-    <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border bg-background px-2.5 text-sm font-medium hover:bg-muted [&>svg]:size-4">
+    <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border bg-background px-3.5 text-[15px] font-medium hover:bg-muted [&>svg]:size-4">
       {children}
       <input
         type="file"

@@ -62,7 +62,9 @@ export function PopMenu({
         collisionPadding={8}
         className={cn(
           "w-[min(20rem,calc(100vw-1rem))] gap-0.5 text-[15px]",
-          wide ? "max-h-[min(35rem,80vh)] overflow-hidden p-0" : "max-h-[70vh] overflow-auto p-3",
+          wide
+            ? "max-h-[min(35rem,var(--radix-popover-content-available-height))] overflow-hidden p-0"
+            : "max-h-[min(70vh,var(--radix-popover-content-available-height))] overflow-auto p-3",
         )}
         // The menu is a portal, but React still bubbles its events to the anchor.
         onClick={(e) => e.stopPropagation()}

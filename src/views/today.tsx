@@ -66,11 +66,10 @@ export function TodayView({
   const completar = (): void => {
     const week = weekOf(weekStart(today))
     const next = propose(plan, week, today)
-    if (next.cookings.length === plan.cookings.length) {
-      notify("Ninguna receta sirve para completar la semana")
-      return
-    }
-    act(() => next)
+    // With nothing to propose, the Semana still shows the meal that lacks a plate, to fill by hand.
+    if (next.cookings.length === plan.cookings.length)
+      notify("Ninguna receta llena lo que falta: elegí el plato en la Semana")
+    else act(() => next)
     go({ screen: "week", start: null })
   }
   const trip = tripOn(plan, day, today)

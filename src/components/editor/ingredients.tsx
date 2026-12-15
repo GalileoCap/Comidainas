@@ -178,7 +178,6 @@ export function IngredientRows({
                 <Button variant="outline" onClick={() => create(i)}>
                   Crear
                 </Button>
-                <span>La nutrición y el precio se cargan después.</span>
               </div>
             )}
           </div>

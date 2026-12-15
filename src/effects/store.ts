@@ -1,0 +1,140 @@
+// The plan in memory, its history for undo and redo, and its copy in IndexedDB. Every change goes
+// through `act`, which shares the plates out again and saves.
+import { useSyncExternalStore } from "react"
+import { emptyPlan, type Plan } from "@/core/model"
+import { share } from "@/core/share"
+import { type LoadProblem, loadPlan, savePlan } from "./storage"
+
+/** A message at the bottom of the screen, with Deshacer when the change can be undone. */
+export type Notice = { readonly id: number; readonly text: string; readonly undo: boolean }
+
+export type Store = {
+  readonly status: "loading" | "ready"
+  readonly plan: Plan
+  readonly past: readonly Plan[]
+  readonly future: readonly Plan[]
+  readonly notice: Notice | null
+  /** Why the stored plan was not read, shown until the owner changes something. */
+  readonly loadProblem: LoadProblem | null
+  /** Set when the last save failed: the plan lives only in this tab until one succeeds. */
+  readonly unsaved: boolean
+}
+
+/** How many changes undo goes back through. */
+const HISTORY = 100
+/** How long a notice stays on screen. */
+const NOTICE_MS = 4000
+
+let state: Store = {
+  status: "loading",
+  plan: emptyPlan(),
+  past: [],
+  future: [],
+  notice: null,
+  loadProblem: null,
+  unsaved: false,
+}
+const listeners = new Set<() => void>()
+let noticeTimer: ReturnType<typeof setTimeout> | undefined
+let noticeSeq = 0
+
+function publish(next: Store): void {
+  state = next
+  for (const l of listeners) l()
+}
+
+async function persist(plan: Plan): Promise<void> {
+  const saved = await savePlan(plan)
+  if (saved.ok === state.unsaved) publish({ ...state, unsaved: !saved.ok })
+}
+
+/** Move to `plan` with `past` and `future` as given, and save it. */
+function commit(plan: Plan, past: readonly Plan[], future: readonly Plan[]): void {
+  publish({ ...state, plan, past, future, loadProblem: null })
+  void persist(plan)
+}
+
+const subscribe = (l: () => void): (() => void) => {
+  listeners.add(l)
+  return () => listeners.delete(l)
+}
+const snapshot = (): Store => state
+
+/**
+ * The store, rendered again on every change.
+ * @effects reads the store
+ */
+export const useStore = (): Store => useSyncExternalStore(subscribe, snapshot)
+
+/**
+ * Read the stored plan once, at start.
+ * @effects reads IndexedDB, writes the store
+ */
+export async function startStore(): Promise<void> {
+  const loaded = await loadPlan()
+  publish({
+    ...state,
+    status: "ready",
+    plan: loaded.ok && loaded.value ? share(loaded.value) : state.plan,
+    loadProblem: loaded.ok ? null : loaded.error,
+  })
+}
+
+/**
+ * Apply an edit from the core, share the plates out again, keep the plan before it for undo, and
+ * save. An edit that changes nothing leaves no step in the history.
+ * @effects writes the store and IndexedDB
+ */
+export function act(edit: (plan: Plan) => Plan, notice?: string): void {
+  const next = share(edit(state.plan))
+  if (JSON.stringify(next) === JSON.stringify(state.plan)) return
+  commit(next, [...state.past, state.plan].slice(-HISTORY), [])
+  if (notice !== undefined) notify(notice, true)
+}
+
+/**
+ * Put a plan in place of the current one, as importing a file does. It can be undone.
+ * @effects writes the store and IndexedDB
+ */
+export function replace(plan: Plan, notice: string): void {
+  commit(share(plan), [...state.past, state.plan].slice(-HISTORY), [])
+  notify(notice, true)
+}
+
+/**
+ * @effects writes the store and IndexedDB
+ */
+export function undo(): void {
+  const previous = state.past.at(-1)
+  if (!previous) return
+  commit(previous, state.past.slice(0, -1), [state.plan, ...state.future])
+  dismiss()
+}
+
+/**
+ * @effects writes the store and IndexedDB
+ */
+export function redo(): void {
+  const following = state.future[0]
+  if (!following) return
+  commit(following, [...state.past, state.plan], state.future.slice(1))
+}
+
+/**
+ * Show a message for a few seconds.
+ * @effects writes the store, sets a timer
+ */
+export function notify(text: string, undoable = false): void {
+  clearTimeout(noticeTimer)
+  noticeSeq += 1
+  publish({ ...state, notice: { id: noticeSeq, text, undo: undoable } })
+  noticeTimer = setTimeout(dismiss, NOTICE_MS)
+}
+
+/**
+ * @effects writes the store
+ */
+export function dismiss(): void {
+  clearTimeout(noticeTimer)
+  if (state.notice) publish({ ...state, notice: null })
+}

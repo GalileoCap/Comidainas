@@ -78,7 +78,7 @@ export function Stepper({
 }) {
   const step = "px-2 py-1 hover:bg-muted disabled:opacity-35"
   return (
-    <span className="inline-flex items-center rounded-md border bg-background" title={label}>
+    <span className="inline-flex items-center rounded-md border bg-card" title={label}>
       <PlainButton
         className={step}
         aria-label={`Menos: ${label}`}

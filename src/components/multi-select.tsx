@@ -30,7 +30,7 @@ export function MultiSelect({
       <PopoverTrigger asChild>
         <PlainButton
           aria-label={label}
-          className="inline-flex max-w-60 items-center gap-1.5 rounded-md border bg-background py-0.5 pr-1.5 pl-2.5 text-foreground aria-expanded:border-primary"
+          className="inline-flex max-w-60 items-center gap-1.5 rounded-md border bg-card py-0.5 pr-1.5 pl-2.5 text-foreground aria-expanded:border-primary"
         >
           <span className="truncate">{text}</span>
           <ChevronDownIcon className="size-3.5 shrink-0 opacity-60" />

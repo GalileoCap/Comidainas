@@ -55,7 +55,7 @@ export function RecipeFilterBox({
   return (
     <div className="mb-2.5 flex flex-col gap-2">
       <div className="flex gap-1.5">
-        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border bg-background pl-2.5 text-muted-foreground focus-within:border-ring">
+        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border bg-card pl-2.5 text-muted-foreground focus-within:border-ring">
           <SearchIcon className="size-4 shrink-0" />
           <TextField
             value={value.text}
@@ -74,7 +74,7 @@ export function RecipeFilterBox({
           aria-pressed={more || active > 0}
           className={cn(
             "inline-flex items-center gap-1 rounded-lg border px-2",
-            more || active > 0 ? "border-primary bg-primary-soft text-primary" : "bg-background",
+            more || active > 0 ? "border-primary bg-primary-soft text-primary" : "bg-card",
           )}
           onClick={() => setMore(!more)}
         >

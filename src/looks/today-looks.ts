@@ -1,7 +1,7 @@
 // Hoy: cards for the meals, the cooking, the shopping and the fridge.
 export const today = {
   cards: "mt-7 grid gap-4 md:grid-cols-2",
-  card: "min-w-0 rounded-2xl border bg-background px-5.5 pt-4.5 pb-5",
+  card: "min-w-0 rounded-2xl border bg-card px-5.5 pt-4.5 pb-5",
   wide: "md:col-span-2",
   clickable: "hover:border-foreground/25",
   short: "border-bad/30 bg-bad-soft",

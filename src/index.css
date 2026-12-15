@@ -117,7 +117,7 @@
 
 .dark {
   /* Warm grays, not black: the text is cream and the wine is lighter, every pair at WCAG AA. */
-  --background: #2f2d2a;
+  --background: #262422;
   --foreground: #ebe5d9;
   --card: #3a3733;
   --card-foreground: #ebe5d9;

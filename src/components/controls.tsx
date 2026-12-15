@@ -64,7 +64,7 @@ export function Chip({
       aria-pressed={on}
       className={cn(
         "rounded-full border px-3 py-0.5 text-[13px]",
-        on ? "border-foreground bg-foreground text-background" : "bg-background hover:bg-muted",
+        on ? "border-foreground bg-foreground text-background" : "bg-card hover:bg-muted",
         className,
       )}
       {...props}
@@ -246,7 +246,7 @@ export function FilePicker({
   readonly children: ReactNode
 }) {
   return (
-    <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border bg-background px-3.5 text-[15px] font-medium hover:bg-muted [&>svg]:size-4">
+    <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border bg-card px-3.5 text-[15px] font-medium hover:bg-muted [&>svg]:size-4">
       {children}
       <input
         type="file"

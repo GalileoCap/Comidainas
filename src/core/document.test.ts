@@ -14,7 +14,10 @@ function full(): Plan {
   const [rid, p] = saveRecipe(
     {
       ...emptyPlan(),
-      ingredients: { [ingredientId("huevo")]: { name: "Huevos", unit: "u", keepsDays: 21 } },
+      ingredients: {
+        [ingredientId("huevo")]: { kind: "food", name: "Huevos", unit: "u", keepsDays: 21 },
+        [ingredientId("sal")]: { kind: "spice", name: "Sal" },
+      },
     },
     {
       name: "Tarta",
@@ -25,7 +28,11 @@ function full(): Plan {
       keepsDays: 3,
       ingredients: [
         { ingredient: ingredientId("huevo"), amount: 4 },
-        { ingredient: null, amount: 2, proposed: { name: "acelga", unit: "atado", keepsDays: 4 } },
+        {
+          ingredient: null,
+          amount: 2,
+          proposed: { name: "acelga", spice: false, unit: "atado", keepsDays: 4 },
+        },
       ],
       steps: [
         {
@@ -34,7 +41,7 @@ function full(): Plan {
           passive: true,
           after: [],
           utensils: ["molde"],
-          aheadDays: 0,
+          ahead: { min: 0, max: 2 },
           ingredients: [ingredientId("huevo")],
         },
       ],
@@ -79,5 +86,44 @@ describe("the exported file", () => {
       ok: false,
       error: { kind: "invalid", at: "cookings[0].recipe" },
     })
+  })
+
+  test("a file written before spices, ahead windows and diners by weekday still reads", () => {
+    const old = {
+      app: "comidainas",
+      plan: {
+        ...exportPlan(emptyPlan()).plan,
+        diners: { lunch: 1, dinner: 2 },
+        ingredients: { huevo: { name: "Huevo", unit: "u", keepsDays: 14, incomplete: true } },
+        recipes: [
+          {
+            id: "r1",
+            name: "Tarta",
+            kind: "meal",
+            category: "Tarta",
+            liking: 3,
+            plates: 6,
+            keepsDays: 3,
+            ingredients: [{ ingredient: "huevo", amount: 3 }],
+            steps: [
+              {
+                text: "Hacer huevo duro",
+                minutes: 15,
+                passive: true,
+                after: "previous",
+                utensils: [],
+                aheadDays: 10,
+                ingredients: ["huevo"],
+              },
+            ],
+          },
+        ],
+      },
+    }
+    const back = decodeExport(old)
+    if (!back.ok) return expect.unreachable(JSON.stringify(back.error))
+    expect(back.value.diners[3]).toEqual({ lunch: 1, dinner: 2 })
+    expect(back.value.ingredients[ingredientId("huevo")]?.kind).toBe("food")
+    expect(back.value.recipes[0]?.steps[0]?.ahead).toEqual({ min: 0, max: 10 })
   })
 })

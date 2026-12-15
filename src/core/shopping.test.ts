@@ -7,6 +7,7 @@ import {
   emptyPlan,
   type Ingredient,
   ingredientId,
+  NOT_AHEAD,
   type Plan,
   plates,
   type Recipe,
@@ -32,7 +33,7 @@ const step = (text: string, minutes: number, more: Partial<Step> = {}): Step => 
   passive: false,
   after: "previous",
   utensils: [],
-  aheadDays: 0,
+  ahead: NOT_AHEAD,
   ingredients: [],
   ...more,
 })
@@ -59,7 +60,7 @@ const withRecipes = (...rs: Recipe[]): Plan => ({ ...emptyPlan(), recipes: rs })
 
 const cookOn = (plan: Plan, id: string, d: Day): Plan => addCooking(plan, recipeId(id), d)
 
-const ing = (keepsDays: number): Ingredient => ({ name: "x", unit: "u", keepsDays })
+const ing = (keepsDays: number): Ingredient => ({ kind: "food", name: "x", unit: "u", keepsDays })
 const uses = (id: string): Recipe["ingredients"] => [{ ingredient: ingredientId(id), amount: 1 }]
 
 describe("shopping trips", () => {
@@ -90,7 +91,10 @@ describe("shopping trips", () => {
   })
 
   test("a step done ahead brings its ingredient's purchase forward", () => {
-    const soak = step("remojar", 1, { aheadDays: 1, ingredients: [ingredientId("lenteja")] })
+    const soak = step("remojar", 1, {
+      ahead: { min: 1, max: 1 },
+      ingredients: [ingredientId("lenteja")],
+    })
     let p: Plan = {
       ...withRecipes(
         recipe("guiso", 8, 4, { ingredients: uses("lenteja"), steps: [soak, step("cocinar", 50)] }),
@@ -99,5 +103,32 @@ describe("shopping trips", () => {
     }
     p = cookOn(p, "guiso", WED)
     expect([...shopping(p, SUN).trips.keys()]).toEqual([TUE])
+  })
+
+  test("a step that can go ahead joins the latest earlier cooking in its window, or its own day", () => {
+    const boil = step("hervir huevos", 15, {
+      ahead: { min: 0, max: 7 },
+      ingredients: [ingredientId("huevo")],
+    })
+    const base: Plan = {
+      ...withRecipes(
+        recipe("tarta", 6, 3, { ingredients: uses("huevo"), steps: [boil, step("armar", 10)] }),
+        recipe("arroz", 2, 1),
+      ),
+      ingredients: { [ingredientId("huevo")]: ing(1) },
+    }
+    const alone = cookOn(base, "tarta", THU)
+    expect([...shopping(alone, SUN).trips.keys()]).toEqual([THU])
+    const joined = cookOn(cookOn(base, "arroz", MON), "tarta", THU)
+    expect([...shopping(joined, SUN).trips.keys()]).toEqual([MON])
+  })
+
+  test("a spice is never on a trip", () => {
+    let p: Plan = {
+      ...withRecipes(recipe("a", 2, 1, { ingredients: uses("comino") })),
+      ingredients: { [ingredientId("comino")]: { kind: "spice", name: "Comino" } },
+    }
+    p = cookOn(p, "a", MON)
+    expect(shopping(p, SUN).trips.size).toBe(0)
   })
 })

@@ -11,6 +11,7 @@ export const editor = {
   row: "grid grid-cols-[60px_44px_1fr_32px] items-center gap-2.5 py-1.5 md:grid-cols-[74px_58px_1fr_32px]",
   pick: "flex min-w-0 items-center gap-1.5",
   amount: "w-full",
+  toTaste: "col-span-2 text-muted-foreground",
   fresh:
     "mb-1.5 flex flex-wrap items-center gap-2 rounded-lg bg-muted px-2.5 py-2 text-muted-foreground md:ml-33",
   freshName: "w-44 bg-background",

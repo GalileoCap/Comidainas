@@ -18,7 +18,7 @@ import {
   startSession,
 } from "@/core/cooking-session"
 import type { Day } from "@/core/days"
-import { amount, hm, mmss, relative } from "@/core/format"
+import { hm, ingredientLine, mmss, relative } from "@/core/format"
 import { type Placed, schedule, stepsOfDay, utensilsOf } from "@/core/kitchen"
 import type { Plan } from "@/core/model"
 import { nowMs, useSecondClock } from "@/effects/clock"
@@ -110,7 +110,7 @@ export function CookingView({
       const ing = plan.ingredients[i.ingredient]
       return {
         key: `i:${b.cooking.id}:${i.ingredient}`,
-        text: `${amount(i.amount * b.cooking.mult)} ${ing ? `${ing.unit} ${ing.name.toLowerCase()}` : i.ingredient}`,
+        text: ing ? ingredientLine(ing, i.amount * b.cooking.mult) : i.ingredient,
         recipe: b.recipe.name,
       }
     }),

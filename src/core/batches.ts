@@ -1,5 +1,5 @@
 // Batches and meals: what each cooking leaves, where its plates go, and which meals still lack them.
-import { addDays, type Day } from "./days"
+import { addDays, type Day, weekday } from "./days"
 import {
   type Cooking,
   type CookingId,
@@ -69,16 +69,16 @@ export const lastDay = (b: Batch): Day => addDays(b.expires, -1)
 
 export const edible = (b: Batch, day: Day): boolean => b.cooking.day <= day && day < b.expires
 
-/** The default meal: at home with the usual diners and nothing served. */
-export const defaultMeal = (plan: Plan, meal: Meal): MealEntry => ({
+/** The default meal: at home with the day's usual diners and nothing served. */
+export const defaultMeal = (plan: Plan, day: Day, meal: Meal): MealEntry => ({
   where: "home",
-  diners: plan.diners[meal],
+  diners: plan.diners[weekday(day)][meal],
   servings: [],
 })
 
 /** The meal as planned, or the default one. */
 export const mealAt = (plan: Plan, day: Day, meal: Meal): MealEntry =>
-  plan.meals[mealKey(day, meal)] ?? defaultMeal(plan, meal)
+  plan.meals[mealKey(day, meal)] ?? defaultMeal(plan, day, meal)
 
 export const covered = (entry: MealEntry): number =>
   entry.where === "home" ? entry.servings.reduce((n, s) => n + s.plates, 0) : 0

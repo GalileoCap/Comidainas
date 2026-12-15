@@ -1,6 +1,13 @@
 // A recipe pasted as text, read into a draft. A step's data goes after "|" or a comma.
-import { ingredientId, type Plan, plates, type Step } from "./model"
-import { type Draft, type DraftIngredient, NEW_RECIPE, NEW_STEP } from "./recipes"
+import { ingredientId, type Plan, plates, type Step, TO_TASTE } from "./model"
+import {
+  capitalized,
+  type Draft,
+  type DraftIngredient,
+  NEW_INGREDIENT,
+  NEW_RECIPE,
+  NEW_STEP,
+} from "./recipes"
 
 export type Reading = {
   readonly draft: Draft
@@ -27,7 +34,11 @@ const NEW_KEEPS_DAYS = 7
 const UNTIMED_MINUTES = 5
 
 const STEP_LINE = /^(\d+)[.)]\s+(.*)$/
-const STEP_DATA = /\s*\|\s*|,\s+(?=\d+\s*min|solo|después|en paralelo|\d+ días? antes)/
+const STEP_DATA =
+  /\s*\|\s*|,\s+(?=\d+\s*min|solo|después|en paralelo|(hasta )?\d+ (días?|semanas?|meses|mes) antes)/
+/** The days in a week or a month, as a step's ahead window can be written. */
+const unitDays = (unit: string): number =>
+  unit.startsWith("s") ? 7 : unit.startsWith("m") ? 30 : 1
 
 function readStep(body: string, n: number, plan: Plan, warnings: string[]): Step {
   const [text = "", ...tokens] = body.split(STEP_DATA).map((x) => x.trim())
@@ -35,7 +46,7 @@ function readStep(body: string, n: number, plan: Plan, warnings: string[]): Step
   const utensils: string[] = []
   for (const tok of tokens) {
     const minutes = tok.match(/^(\d+)\s*min$/)
-    const ahead = tok.match(/^(\d+) días? antes$/)
+    const ahead = tok.match(/^(hasta )?(\d+) (días?|semanas?|meses|mes) antes$/)
     if (minutes?.[1]) step = { ...step, minutes: Number(minutes[1]) }
     else if (tok === "solo") step = { ...step, passive: true }
     else if (tok === "en paralelo") step = { ...step, after: [] }
@@ -46,8 +57,11 @@ function readStep(body: string, n: number, plan: Plan, warnings: string[]): Step
         .filter(Boolean)
         .map((x) => Number(x) - 1)
       step = { ...step, after }
-    } else if (ahead?.[1]) step = { ...step, aheadDays: Number(ahead[1]) }
-    else {
+    } else if (ahead?.[2] && ahead[3]) {
+      // "hasta 3 días antes" is a window that ends on the cooking day; "1 día antes" is that day.
+      const days = Number(ahead[2]) * unitDays(ahead[3])
+      step = { ...step, ahead: { min: ahead[1] ? 0 : days, max: days } }
+    } else {
       for (const u of tok
         .split(",")
         .map((x) => x.trim())
@@ -60,12 +74,27 @@ function readStep(body: string, n: number, plan: Plan, warnings: string[]): Step
   return { ...step, utensils }
 }
 
-function readIngredient(line: string, plan: Plan, warnings: string[]): DraftIngredient | null {
-  const m = line.replace(/^[-*•]\s*/, "").match(/^([\d.,/]+)\s+(.*)$/)
-  if (!m?.[1] || m[2] === undefined) {
+/** A line with no quantity that says "a gusto", or names a spice in the catalog, is a spice. */
+const TO_TASTE_WORDS = /\s*,?\s*a gusto$/
+
+function readSpice(line: string, plan: Plan, warnings: string[]): DraftIngredient | null {
+  const name = line.replace(TO_TASTE_WORDS, "").trim()
+  const lower = name.toLowerCase()
+  const hit = Object.entries(plan.ingredients).find(([, v]) => v.name.toLowerCase() === lower)
+  if (hit) return { ingredient: ingredientId(hit[0]), amount: TO_TASTE }
+  if (!TO_TASTE_WORDS.test(line) || !name) {
     warnings.push(`No entendí "${line}"`)
     return null
   }
+  warnings.push(`"${lower}" es nuevo`)
+  const proposed = { ...NEW_INGREDIENT, name: capitalized(name), spice: true }
+  return { ingredient: null, amount: TO_TASTE, proposed }
+}
+
+function readIngredient(line: string, plan: Plan, warnings: string[]): DraftIngredient | null {
+  const bare = line.replace(/^[-*•]\s*/, "")
+  const m = bare.match(/^([\d.,/]+)\s+(.*)$/)
+  if (!m?.[1] || m[2] === undefined) return readSpice(bare, plan, warnings)
   const amount = Number(m[1].replace(",", "."))
   const lower = m[2].toLowerCase()
   const unit = lower.match(UNIT)?.[1]
@@ -78,7 +107,8 @@ function readIngredient(line: string, plan: Plan, warnings: string[]): DraftIngr
   if (hit) return { ingredient: ingredientId(hit[0]), amount }
   warnings.push(`"${rest}" es nuevo`)
   const proposed = {
-    name: rest.charAt(0).toUpperCase() + rest.slice(1),
+    ...NEW_INGREDIENT,
+    name: capitalized(rest),
     unit: unit === undefined ? UNNAMED_UNIT : (UNIT_NAMES[unit] ?? unit),
     keepsDays: NEW_KEEPS_DAYS,
   }

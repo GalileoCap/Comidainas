@@ -9,8 +9,8 @@ Borrador del 2026-12-14, tercera vuelta. Los goals son `G1` (menos tiempo y deci
 | Receta | Tipo (comida o snack), categoría, ingredientes con cantidad, pasos, platos que rinde, días que dura en la heladera, cuánto me gusta. | Tarta de zapallo: comida, Tartas, 6 platos, dura 3 días, me gusta mucho. |
 | Tipo de receta | Comida (va a almuerzos y cenas) o snack (desayuno, merienda, postre: se cocina pero no va a las comidas). `A13` (comida o snack). | Torta de naranja: snack. |
 | Categoría | Clase de equivalencia de recetas (`A5`, recetas con categorías). | Tartas: de espinaca, de choclo, de zapallo. |
-| Paso | Texto, minutos, activo o pasivo, de qué pasos depende, utensilios, días que se puede adelantar (`A11`, pasos con duración, y `A12`, utensilios). | Hervir huevos: 10 min, pasivo, olla chica. |
-| Ingrediente | Nombre, unidad, días que dura fresco desde la compra. Luego, datos nutricionales y precios. | Acelga: atado, dura 4 días. |
+| Paso | Texto, minutos, activo o pasivo, de qué pasos depende, utensilios, hasta cuántos días antes se puede hacer y si puede ser el mismo día (`A11`, pasos con duración, `A12`, utensilios, y `A19`, ventana para adelantar). La receta muestra el tiempo total y el activo, la suma de los pasos que no corren solos. | Hervir huevos: 10 min, pasivo, olla chica, hasta 7 días antes. |
+| Ingrediente | Algo que se compra, con unidad y días que dura fresco desde la compra, o una especia, sin cantidad ni vencimiento y fuera de las compras (`A20`, especias). Luego, datos nutricionales y precios. | Acelga: atado, dura 4 días. Pimentón: especia. |
 | Utensilio | Algo de la cocina que se usa y se lava, con cuántos hay. | Olla grande ×1, tabla ×2. |
 | Cocción | Hacer una receta un día, con un multiplicador. Produce una tanda. | Lunes, tarta ×1. |
 | Tanda | Los platos que dejó una cocción, con su vencimiento. | 6 platos de tarta, comibles lunes a miércoles. |
@@ -48,7 +48,7 @@ Todos son funciones puras del documento de datos y la fecha de hoy (`A2`, núcle
 | Avisos del calendario | Una comida en casa con menos platos que personas, un plato de una tanda vencida, una tanda que vence con platos sin asignar, una meta sin cumplir, una cocción en un día sin cocinar. |
 | Repartir platos | Recorre las comidas en orden y sirve la tanda que vence primero, y entre dos que vencen el mismo día, la más chica (`A15`, repartir sin desperdicio). Así se come la mayor cantidad de platos posible. Los snacks no se reparten. |
 | Idas a comprar | Ver abajo. Incluye los snacks. |
-| Prep | Cada paso con "se puede adelantar N días" va al día `cocción − N`. |
+| Prep | Un paso adelantable va al último día de su ventana, antes de la cocción, en que ya se cocina otra cosa. Sin ninguno, va lo más tarde que deja la ventana (`A19`). |
 | Orden de cocina | Ver abajo. |
 | Metas | Cuenta las cocciones de la semana por categoría y receta, y compara con cada meta. |
 | Recomendador | Ver abajo. |
@@ -127,7 +127,7 @@ El orden es del owner. El modelo de datos de la fase 1 ya tiene los campos de la
 | Compras | Las idas calculadas, cada una con su lista tildable y para qué es cada ítem. Días en que no puedo ir. |
 | Cocina | Por día: la prep adelantada, la línea de tiempo de los pasos, la duración total y los utensilios. |
 | Metas | Las metas semanales con su fuente. |
-| Datos | Exportar e importar el JSON completo (`A3`). |
+| Configuración | Tema, personas por comida para cada día de la semana, días sin compras, utensilios, catálogo de ingredientes, y exportar e importar el JSON completo (`A3`, `A21`). |
 
 ### Alternativas de UI
 

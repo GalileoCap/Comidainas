@@ -32,8 +32,8 @@ import {
 } from "@/core/batches"
 import { addDays, type Day, weekday, weekOf, weekStart } from "@/core/days"
 import { setNoCook, skipCooking } from "@/core/edits"
-import { dateLine, hm, MEAL_NAME, plural, relative, short, WEEKDAY_LONG } from "@/core/format"
-import { schedule, stepsOfDay } from "@/core/kitchen"
+import { dateLine, MEAL_NAME, plural, relative, short, timeText, WEEKDAY_LONG } from "@/core/format"
+import { activeMinutes, schedule, stepsOfDay } from "@/core/kitchen"
 import { MEALS, type Meal, type Plan } from "@/core/model"
 import { propose } from "@/core/recommend"
 import { boughtCount, tripOn } from "@/core/shopping"
@@ -255,7 +255,9 @@ function CookCard({
         <h3 className={cn(looks.label, looks.cookLabel)}>
           <CookingPotIcon />
           Cocinar
-          {tasks.length > 0 && <Qty n={hm(total)} icon={ClockIcon} title="en la cocina" />}
+          {tasks.length > 0 && (
+            <Qty n={timeText(total, activeMinutes(tasks))} icon={ClockIcon} title="en la cocina" />
+          )}
         </h3>
         {tasks.length === 0 && <span className={layout.muted}>Hoy no cocinás</span>}
         <span className={layout.grow} />

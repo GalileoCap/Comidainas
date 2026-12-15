@@ -1,5 +1,6 @@
 // How numbers, days and durations read in Spanish.
 import { addDays, type Day, dayOfMonth, monthOf, weekday } from "./days"
+import type { AheadDays, Ingredient } from "./model"
 
 export const WEEKDAY_SHORT = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"] as const
 export const WEEKDAY_LONG = [
@@ -69,3 +70,35 @@ export const span = (from: Day, to: Day): string =>
   monthOf(from) === monthOf(to)
     ? `${dayOfMonth(from)} al ${dateLine(to)}`
     : `${dateLine(from)} al ${dateLine(to)}`
+
+/** "3 días", "2 semanas", "1 mes": weeks and months when the days are whole ones. */
+export const daysText = (n: number): string =>
+  n >= 30 && n % 30 === 0
+    ? plural(n / 30, "mes", "meses")
+    : n >= 7 && n % 7 === 0
+      ? plural(n / 7, "semana", "semanas")
+      : plural(n, "día", "días")
+
+/** "se hace 1 día antes", "se puede hacer hasta 3 meses antes", or nothing for the cooking day. */
+export const aheadText = (a: AheadDays): string =>
+  a.max === 0
+    ? ""
+    : a.min === a.max
+      ? `se hace ${daysText(a.max)} antes`
+      : a.min === 0
+        ? `se puede hacer hasta ${daysText(a.max)} antes`
+        : `se hace de ${daysText(a.min)} a ${daysText(a.max)} antes`
+
+/** "200 g", or "a gusto" for a spice. */
+export const quantity = (ing: Ingredient | undefined, n: number): string =>
+  ing?.kind === "spice" ? "a gusto" : `${amount(n)}${ing ? ` ${ing.unit}` : ""}`
+
+/** "3 u huevo" for the prep list, or "pimentón a gusto". */
+export const ingredientLine = (ing: Ingredient, n: number): string =>
+  ing.kind === "spice"
+    ? `${ing.name.toLowerCase()} a gusto`
+    : `${amount(n)} ${ing.unit} ${ing.name.toLowerCase()}`
+
+/** "45 min, 20 activos": the time in the kitchen and the part that takes the cook's hands. */
+export const timeText = (total: number, active: number): string =>
+  active === total ? hm(total) : `${hm(total)}, ${hm(active)} activos`

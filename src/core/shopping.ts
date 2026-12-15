@@ -2,6 +2,7 @@
 
 import { batches, withoutProposals } from "./batches"
 import { addDays, type Day, weekday } from "./days"
+import { cookingDays, stepDays } from "./kitchen"
 import type { CookingId, IngredientId, Plan } from "./model"
 
 /** One ingredient for one cooking: it can be bought from `from` to `to`. */
@@ -32,18 +33,20 @@ export type Shopping = {
 
 function windows(plan: Plan, today: Day): readonly Window[] {
   const out: Window[] = []
+  const cooks = cookingDays(plan)
   for (const { cooking, recipe } of batches(plan)) {
+    const days = stepDays(recipe.steps, cooking.day, cooks)
     for (const { ingredient, amount } of recipe.ingredients) {
-      const keeps = plan.ingredients[ingredient]?.keepsDays
-      if (keeps === undefined) continue
+      const ing = plan.ingredients[ingredient]
+      if (ing === undefined || ing.kind === "spice") continue
       // A step done ahead brings the purchase of what it uses forward.
-      const ahead = Math.max(
-        0,
-        ...recipe.steps.filter((s) => s.ingredients.includes(ingredient)).map((s) => s.aheadDays),
-      )
-      const to = addDays(cooking.day, -ahead)
+      let to = cooking.day
+      recipe.steps.forEach((s, i) => {
+        const d = days[i]
+        if (d !== undefined && d < to && s.ingredients.includes(ingredient)) to = d
+      })
       if (to < today) continue
-      const earliest = addDays(to, 1 - keeps)
+      const earliest = addDays(to, 1 - ing.keepsDays)
       const from = earliest < today ? today : earliest
       out.push({ ingredient, amount: amount * cooking.mult, from, to, cooking: cooking.id })
     }

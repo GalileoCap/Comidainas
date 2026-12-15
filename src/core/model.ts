@@ -25,14 +25,22 @@ export type RecipeKind = "meal" | "snack"
 /** 1 a little, 2 normal, 3 a lot. */
 export type Liking = 1 | 2 | 3
 
-export type Ingredient = {
+/** Created from a recipe, with its nutrition and price still to load. */
+type Incomplete = { readonly incomplete?: true }
+
+/** Bought for each cooking, in an amount of its unit, and fresh for `keepsDays` (A6). */
+export type Food = Incomplete & {
+  readonly kind: "food"
   readonly name: string
   readonly unit: string
   /** Days it keeps fresh from the day it is bought. */
   readonly keepsDays: number
-  /** Created from a recipe, with its nutrition and price still to load. */
-  readonly incomplete?: true
 }
+
+/** A pantry ingredient added to taste. It has no amount or expiry, and shopping skips it (A20). */
+export type Spice = Incomplete & { readonly kind: "spice"; readonly name: string }
+
+export type Ingredient = Food | Spice
 
 export type Step = {
   readonly text: string
@@ -42,11 +50,22 @@ export type Step = {
   /** The steps it waits for, by index: the one before it, or a list (empty runs in parallel). */
   readonly after: "previous" | readonly number[]
   readonly utensils: readonly string[]
-  /** How many days before the cooking it can be done. */
-  readonly aheadDays: number
+  /** The days before the cooking it can be done in (A19). */
+  readonly ahead: AheadDays
   /** The recipe's ingredients it uses: doing it ahead brings their purchase forward. */
   readonly ingredients: readonly IngredientId[]
 }
+
+/**
+ * A step can be done from `max` days before its cooking up to `min` days before: a soak the day
+ * before is 1 to 1, eggs boiled within the week are 0 to 7, a frozen sofrito is 0 to 90.
+ */
+export type AheadDays = { readonly min: number; readonly max: number }
+
+export const NOT_AHEAD: AheadDays = { min: 0, max: 0 }
+
+/** A spice's amount, which nothing reads: it is used to taste. */
+export const TO_TASTE = 1
 
 export type RecipeIngredient = { readonly ingredient: IngredientId; readonly amount: number }
 
@@ -112,7 +131,8 @@ export type Plan = {
   readonly seq: number
   readonly noShopWeekdays: readonly Weekday[]
   readonly noCookDays: readonly Day[]
-  readonly diners: Readonly<Record<Meal, Diners>>
+  /** The usual diners of each meal, by weekday. */
+  readonly diners: WeekDiners
   /** How many of each kitchen utensil there are. */
   readonly utensils: Readonly<Record<string, number>>
   readonly ingredients: Readonly<Record<IngredientId, Ingredient>>
@@ -125,10 +145,21 @@ export type Plan = {
   readonly bought: readonly string[]
 }
 
-export const DEFAULT_DINERS: Readonly<Record<Meal, Diners>> = {
-  lunch: diners(1),
-  dinner: diners(2),
-}
+export type MealDiners = Readonly<Record<Meal, Diners>>
+export type WeekDiners = Readonly<Record<Weekday, MealDiners>>
+
+/** The same diners every day of the week. */
+export const everyDay = (d: MealDiners): WeekDiners => ({
+  0: d,
+  1: d,
+  2: d,
+  3: d,
+  4: d,
+  5: d,
+  6: d,
+})
+
+export const DEFAULT_DINERS: WeekDiners = everyDay({ lunch: diners(1), dinner: diners(2) })
 
 export const DEFAULT_UTENSILS: Readonly<Record<string, number>> = {
   "olla grande": 1,

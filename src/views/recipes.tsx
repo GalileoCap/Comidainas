@@ -7,8 +7,8 @@ import { Dish } from "@/components/quantities"
 import { RecipeFilterBox } from "@/components/recipe-filter"
 import { Button } from "@/components/ui/button"
 import { recipeById } from "@/core/batches"
-import { amount, hm, LIKING } from "@/core/format"
-import { recipeMinutes, stepDeps } from "@/core/kitchen"
+import { aheadText, LIKING, quantity, timeText } from "@/core/format"
+import { activeMinutes, recipeMinutes, stepDeps } from "@/core/kitchen"
 import type { Plan, Recipe, RecipeId, Step } from "@/core/model"
 import { routeHash } from "@/core/route"
 import { ANY_RECIPE, filterRecipes, grouped } from "@/core/search"
@@ -97,7 +97,7 @@ function stepNote(plan: Plan, steps: readonly Step[], i: number): string {
         return known ? [known.name.toLowerCase()] : []
       })
       .join(", "),
-    s.aheadDays > 0 ? `se puede hacer ${s.aheadDays} día${s.aheadDays > 1 ? "s" : ""} antes` : "",
+    aheadText(s.ahead),
     s.utensils.join(", "),
   ]
     .filter(Boolean)
@@ -130,7 +130,7 @@ function RecipeRead({ plan, recipe: r }: { readonly plan: Plan; readonly recipe:
           </span>
           <span className={layout.iconText}>
             <ClockIcon />
-            <b>{hm(recipeMinutes(r, plan.utensils))}</b>
+            <b>{timeText(recipeMinutes(r, plan.utensils), activeMinutes(r.steps))}</b>
           </span>
           <span className={layout.iconText}>
             <HeartIcon />
@@ -145,9 +145,7 @@ function RecipeRead({ plan, recipe: r }: { readonly plan: Plan; readonly recipe:
             const ing = plan.ingredients[i.ingredient]
             return (
               <div key={i.ingredient} className={looks.ingredient}>
-                <b>
-                  {amount(i.amount)} {ing?.unit}
-                </b>
+                <b>{quantity(ing, i.amount)}</b>
                 <span>
                   {ing ? ing.name : i.ingredient}
                   {ing?.incomplete && (

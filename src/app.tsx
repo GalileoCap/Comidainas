@@ -20,13 +20,15 @@ const RecipesView = lazy(() => import("./views/recipes").then((m) => ({ default:
 const RecipeEditor = lazy(() =>
   import("./views/recipe-editor").then((m) => ({ default: m.RecipeEditor })),
 )
-const DataView = lazy(() => import("./views/data").then((m) => ({ default: m.DataView })))
+const SettingsView = lazy(() =>
+  import("./views/settings").then((m) => ({ default: m.SettingsView })),
+)
 const CookingView = lazy(() => import("./views/cooking").then((m) => ({ default: m.CookingView })))
 
 const loadText = (p: LoadProblem): string =>
   p.kind === "unavailable"
     ? "Este navegador no deja guardar: los cambios se pierden al cerrar. Exportá para no perderlos."
-    : "Lo guardado no se pudo leer: quedó aparte y arrancás con un plan vacío. Si tenés un archivo exportado, importalo en Datos."
+    : "Lo guardado no se pudo leer: quedó aparte y arrancás con un plan vacío. Si tenés un archivo exportado, importalo en Configuración."
 
 export function App() {
   const store = useStore()
@@ -53,8 +55,8 @@ export function App() {
         {store.loadProblem && <div className={layout.problem}>{loadText(store.loadProblem)}</div>}
         {store.unsaved && (
           <div className={layout.problem}>
-            No se pudo guardar: los cambios viven sólo en esta pestaña. Exportá en Datos para no
-            perderlos.
+            No se pudo guardar: los cambios viven sólo en esta pestaña. Exportá en Configuración
+            para no perderlos.
           </div>
         )}
         <Suspense>
@@ -98,7 +100,7 @@ function Screen({
       return <RecipesView plan={plan} recipe={route.recipe} />
     case "recipe-edit":
       return <RecipeEditor key={String(route.recipe)} plan={plan} recipe={route.recipe} />
-    case "data":
-      return <DataView plan={plan} today={today} />
+    case "settings":
+      return <SettingsView plan={plan} today={today} />
   }
 }

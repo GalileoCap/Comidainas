@@ -30,12 +30,46 @@ export type Schedule = {
   readonly blocked: readonly Task[]
 }
 
+/**
+ * The day each of a cooking's steps is done (A19). A step that can go ahead goes to the latest day
+ * in its window, before the cooking, that has a cooking already, so its prep joins that session.
+ * With none it goes as late as its window lets. It never goes before a step it waits for.
+ */
+export function stepDays(
+  steps: readonly Step[],
+  cookingDay: Day,
+  cooks: ReadonlySet<Day>,
+): readonly Day[] {
+  const out: Day[] = []
+  steps.forEach((s, i) => {
+    let at = addDays(cookingDay, -s.ahead.min)
+    for (let k = Math.max(1, s.ahead.min); k <= s.ahead.max; k++) {
+      const d = addDays(cookingDay, -k)
+      if (cooks.has(d)) {
+        at = d
+        break
+      }
+    }
+    for (const j of stepDeps(steps, i)) {
+      const dep = out[j]
+      if (dep !== undefined && dep > at) at = dep
+    }
+    out.push(at)
+  })
+  return out
+}
+
+/** The days the plan cooks on. */
+export const cookingDays = (plan: Plan): ReadonlySet<Day> =>
+  new Set(plan.cookings.map((c) => c.day))
+
 /** Every step that falls on `day`: those of its cookings and those done ahead for later ones. */
 export function stepsOfDay(plan: Plan, day: Day): readonly Task[] {
   const tasks: Task[] = []
+  const cooks = cookingDays(plan)
   for (const { cooking, recipe } of batches(plan)) {
-    const on = (i: number): boolean =>
-      addDays(cooking.day, -(recipe.steps[i]?.aheadDays ?? NO_AHEAD)) === day
+    const days = stepDays(recipe.steps, cooking.day, cooks)
+    const on = (i: number): boolean => days[i] === day
     recipe.steps.forEach((step, i) => {
       if (!on(i)) return
       tasks.push({
@@ -53,7 +87,9 @@ export function stepsOfDay(plan: Plan, day: Day): readonly Task[] {
   return tasks
 }
 
-const NO_AHEAD = 0
+/** The minutes that take the cook's hands: the steps that do not run on their own. */
+export const activeMinutes = (steps: readonly Pick<Step, "minutes" | "passive">[]): number =>
+  steps.reduce((n, s) => (s.passive ? n : n + s.minutes), 0)
 
 /** A recipe's own steps as tasks, to time the recipe alone. A draft in the form times the same way. */
 export const recipeTasks = (recipe: Pick<Recipe, "name" | "steps">): readonly Task[] =>

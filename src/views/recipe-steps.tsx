@@ -1,18 +1,20 @@
 // Los pasos de una receta en el editor: cada uno en una tarjeta, reordenados con su agarradera.
 
 import { GripVerticalIcon, XIcon } from "lucide-react"
+import { useState } from "react"
 import {
   Chip,
   IconButton,
   LinkButton,
   NumberField,
   type Option,
+  SelectField,
   TextField,
 } from "@/components/controls"
 import { dragFrom, useDrop } from "@/components/drag"
 import { MultiSelect } from "@/components/multi-select"
 import { stepDeps } from "@/core/kitchen"
-import type { IngredientId, Plan, Step } from "@/core/model"
+import type { AheadDays, IngredientId, Plan, Step } from "@/core/model"
 import { type Draft, knownIngredients, NEW_STEP, reorderSteps } from "@/core/recipes"
 import { cn } from "@/lib/cn"
 import { editor as looks } from "@/looks/editor-looks"
@@ -47,7 +49,7 @@ export function StepCards({
     <>
       {steps.map((s, i) => (
         <StepCard
-          // A step is its place in the recipe, which is what the drag moves.
+          // The drag moves a step by its place in the recipe, so the place is its key.
           key={i}
           index={i}
           step={s}
@@ -70,6 +72,59 @@ export function StepCards({
         + Paso
       </LinkButton>
     </>
+  )
+}
+
+const AHEAD_UNITS: readonly Option[] = [
+  ["1", "días"],
+  ["7", "semanas"],
+  ["30", "meses"],
+]
+
+/** The unit a window reads best in: months or weeks when its days are whole ones. */
+const unitOf = (days: number): number =>
+  days > 0 && days % 30 === 0 ? 30 : days > 0 && days % 7 === 0 ? 7 : 1
+
+/** "Se puede hacer hasta N días antes", and whether it must be done before the cooking day. */
+function Ahead({
+  ahead,
+  onAhead,
+}: {
+  readonly ahead: AheadDays
+  readonly onAhead: (a: AheadDays) => void
+}) {
+  const [unit, setUnit] = useState(() => unitOf(ahead.max))
+  const setMax = (max: number): void => onAhead({ min: Math.min(ahead.min, max), max })
+  return (
+    <span className={layout.iconText}>
+      Se puede hacer hasta
+      <NumberField
+        label="Cuánto antes"
+        value={ahead.max / unit}
+        min={0}
+        onValue={(n) => setMax(n * unit)}
+      />
+      <SelectField
+        label="Unidad"
+        value={String(unit)}
+        options={AHEAD_UNITS}
+        onValue={(v) => {
+          const next = Number(v)
+          setUnit(next)
+          setMax((ahead.max / unit) * next)
+        }}
+      />
+      antes
+      {ahead.max > 0 && (
+        <Chip
+          on={ahead.min > 0}
+          title="Remojar, marinar: tiene que estar hecho antes del día de la cocción"
+          onClick={() => onAhead({ ...ahead, min: ahead.min > 0 ? 0 : 1 })}
+        >
+          No el mismo día
+        </Chip>
+      )}
+    </span>
   )
 }
 
@@ -171,16 +226,7 @@ function StepCard({
             onChosen={(chosen) => onStep({ utensils: chosen })}
           />
         </span>
-        <span className={layout.iconText}>
-          Se puede hacer
-          <NumberField
-            label="Días antes"
-            value={s.aheadDays}
-            min={0}
-            onValue={(aheadDays) => onStep({ aheadDays })}
-          />
-          días antes
-        </span>
+        <Ahead ahead={s.ahead} onAhead={(ahead) => onStep({ ahead })} />
       </div>
     </div>
   )

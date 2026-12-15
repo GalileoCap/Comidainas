@@ -13,8 +13,8 @@ import {
 } from "@/components/controls"
 import { Button } from "@/components/ui/button"
 import { recipeById } from "@/core/batches"
-import { hm, LIKING } from "@/core/format"
-import { recipeMinutes } from "@/core/kitchen"
+import { LIKING, timeText } from "@/core/format"
+import { activeMinutes, recipeMinutes } from "@/core/kitchen"
 import { ingredientId, type Liking, type Plan, plates, type RecipeId } from "@/core/model"
 import { newIngredientCount, readRecipe } from "@/core/recipe-text"
 import {
@@ -40,7 +40,9 @@ const KINDS: readonly Option[] = [
 ]
 const LIKING_VALUES: readonly Liking[] = [1, 2, 3]
 const LIKINGS: readonly Option[] = LIKING_VALUES.map((n) => [String(n), LIKING[n]])
-const UNIT_OPTIONS: readonly Option[] = UNITS.map((u) => [u, u])
+/** The unit select's value that makes a new ingredient a spice. */
+const SPICE = "especia"
+const UNIT_OPTIONS: readonly Option[] = [...UNITS.map((u): Option => [u, u]), [SPICE, SPICE]]
 /** The select's value that turns a row into a new ingredient. */
 const NEW = "+"
 /** The select's value of a row whose ingredient is still new. */
@@ -164,7 +166,7 @@ export function RecipeEditor({
         </span>
         <span className={layout.iconText}>
           <ClockIcon />
-          {hm(recipeMinutes(draft, plan.utensils))} de cocina
+          {timeText(recipeMinutes(draft, plan.utensils), activeMinutes(draft.steps))}
         </span>
       </div>
       <h2 className={layout.section}>Ingredientes</h2>
@@ -196,12 +198,15 @@ function Paste({
         <li>Primera línea: el nombre.</li>
         <li>
           Ingredientes: una línea cada uno, con la cantidad adelante:{" "}
-          <code>2 atados de espinaca</code> o <code>- 200 g queso</code>. Los que no estén en el
-          catálogo se ofrecen para crear.
+          <code>2 atados de espinaca</code> o <code>- 200 g queso</code>. Una especia va sin
+          cantidad: <code>- pimentón a gusto</code>. Los que no estén en el catálogo se ofrecen para
+          crear.
         </li>
         <li>
           Pasos: numerados, <code>1. Picar la cebolla</code>. Si querés, agregá datos separados por
           coma o por <code>|</code>: <code>1. Hervir el agua | 10 min | solo | olla grande</code>.
+          Si se adelanta: <code>1 día antes</code> (no el mismo día) o{" "}
+          <code>hasta 3 meses antes</code>.
         </li>
         <li>Lo que no entienda queda marcado para que lo completes en el formulario.</li>
       </ul>
@@ -316,20 +321,27 @@ function Ingredients({
               : { ingredient: ingredientId(v), amount: row.amount },
           )
         }
+        const spice = row.ingredient === null ? row.proposed.spice : ing?.kind === "spice"
         return (
           <div key={i}>
             <div className={looks.row}>
-              <NumberField
-                label="Cantidad"
-                value={row.amount}
-                min={0}
-                decimals
-                className={looks.amount}
-                onValue={(amount) => setRow(i, { ...row, amount })}
-              />
-              <span className={layout.muted}>
-                {row.ingredient === null ? row.proposed.unit : ing?.unit}
-              </span>
+              {spice ? (
+                <span className={looks.toTaste}>a gusto</span>
+              ) : (
+                <>
+                  <NumberField
+                    label="Cantidad"
+                    value={row.amount}
+                    min={0}
+                    decimals
+                    className={looks.amount}
+                    onValue={(amount) => setRow(i, { ...row, amount })}
+                  />
+                  <span className={layout.muted}>
+                    {row.ingredient === null ? row.proposed.unit : ing?.kind === "food" && ing.unit}
+                  </span>
+                </>
+              )}
               <span className={looks.pick}>
                 <SelectField
                   label="Ingrediente"
@@ -365,22 +377,32 @@ function Ingredients({
                 />
                 <SelectField
                   label="Unidad"
-                  value={row.proposed.unit}
+                  value={row.proposed.spice ? SPICE : row.proposed.unit}
                   options={UNIT_OPTIONS}
-                  onValue={(unit) => setRow(i, { ...row, proposed: { ...row.proposed, unit } })}
+                  onValue={(unit) =>
+                    setRow(i, {
+                      ...row,
+                      proposed:
+                        unit === SPICE
+                          ? { ...row.proposed, spice: true }
+                          : { ...row.proposed, spice: false, unit },
+                    })
+                  }
                 />
-                <span className={layout.iconText}>
-                  dura
-                  <NumberField
-                    label="Días que dura"
-                    value={row.proposed.keepsDays}
-                    min={1}
-                    onValue={(keepsDays) =>
-                      setRow(i, { ...row, proposed: { ...row.proposed, keepsDays } })
-                    }
-                  />
-                  días
-                </span>
+                {!row.proposed.spice && (
+                  <span className={layout.iconText}>
+                    dura
+                    <NumberField
+                      label="Días que dura"
+                      value={row.proposed.keepsDays}
+                      min={1}
+                      onValue={(keepsDays) =>
+                        setRow(i, { ...row, proposed: { ...row.proposed, keepsDays } })
+                      }
+                    />
+                    días
+                  </span>
+                )}
                 <Button variant="outline" onClick={() => create(i)}>
                   Crear
                 </Button>

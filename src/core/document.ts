@@ -1,15 +1,18 @@
 // The plan as a file (A3): decoding what comes from outside, and the export the encoder takes.
 import { type Day, parseDay, type Weekday } from "./days"
 import {
+  type AheadDays,
   type Cooking,
   cookingId,
   type Diners,
   diners,
+  everyDay,
   type Goal,
   type Ingredient,
   ingredientId,
   type Liking,
   type Meal,
+  type MealDiners,
   type MealEntry,
   type MealKey,
   mealKey,
@@ -19,6 +22,7 @@ import {
   recipeId,
   type Serving,
   type Step,
+  type WeekDiners,
 } from "./model"
 import { err, ok, type Result } from "./result"
 
@@ -119,13 +123,32 @@ function ingredient(v: unknown, at: string): Ingredient | Bad {
   const o = obj(v, at)
   if (o instanceof Bad) return o
   const name = str(o["name"], `${at}.name`)
+  if (name instanceof Bad) return name
+  if (o["incomplete"] !== undefined && o["incomplete"] !== true) return new Bad(`${at}.incomplete`)
+  const mark: { readonly incomplete?: true } = o["incomplete"] ? { incomplete: true } : {}
+  if (o["kind"] === "spice") return { kind: "spice", name, ...mark }
+  // A file written before spices existed has no kind: every ingredient in it is a food.
+  if (o["kind"] !== "food" && o["kind"] !== undefined) return new Bad(`${at}.kind`)
   const unit = str(o["unit"], `${at}.unit`)
   const keepsDays = positive(o["keepsDays"], `${at}.keepsDays`)
-  if (name instanceof Bad) return name
   if (unit instanceof Bad) return unit
   if (keepsDays instanceof Bad) return keepsDays
-  if (o["incomplete"] === true) return { name, unit, keepsDays, incomplete: true }
-  return o["incomplete"] === undefined ? { name, unit, keepsDays } : new Bad(`${at}.incomplete`)
+  return { kind: "food", name, unit, keepsDays, ...mark }
+}
+
+/** A file written before the window has `aheadDays`, the most days ahead, and no least. */
+function aheadOf(o: Obj, at: string): AheadDays | Bad {
+  if (o["ahead"] === undefined) {
+    const max = count(o["aheadDays"], `${at}.aheadDays`)
+    return max instanceof Bad ? max : { min: 0, max }
+  }
+  const a = obj(o["ahead"], `${at}.ahead`)
+  if (a instanceof Bad) return a
+  const min = count(a["min"], `${at}.ahead.min`)
+  const max = count(a["max"], `${at}.ahead.max`)
+  if (min instanceof Bad) return min
+  if (max instanceof Bad) return max
+  return min <= max ? { min, max } : new Bad(`${at}.ahead`)
 }
 
 function step(v: unknown, at: string): Step | Bad {
@@ -136,7 +159,7 @@ function step(v: unknown, at: string): Step | Bad {
   const passive = bool(o["passive"], `${at}.passive`)
   const after = o["after"] === "previous" ? "previous" : list(o["after"], `${at}.after`, count)
   const utensils = list(o["utensils"], `${at}.utensils`, str)
-  const aheadDays = count(o["aheadDays"], `${at}.aheadDays`)
+  const ahead = aheadOf(o, at)
   const ingredients = list(o["ingredients"], `${at}.ingredients`, (x, a) => {
     const s = str(x, a)
     return s instanceof Bad ? s : ingredientId(s)
@@ -146,9 +169,9 @@ function step(v: unknown, at: string): Step | Bad {
   if (passive instanceof Bad) return passive
   if (after instanceof Bad) return after
   if (utensils instanceof Bad) return utensils
-  if (aheadDays instanceof Bad) return aheadDays
+  if (ahead instanceof Bad) return ahead
   if (ingredients instanceof Bad) return ingredients
-  return { text, minutes, passive, after, utensils, aheadDays, ingredients }
+  return { text, minutes, passive, after, utensils, ahead, ingredients }
 }
 
 function recipe(v: unknown, at: string): Recipe | Bad {
@@ -284,13 +307,42 @@ function goal(v: unknown, at: string): Goal | Bad {
   }
 }
 
+function mealDiners(v: unknown, at: string): MealDiners | Bad {
+  const d = obj(v, at)
+  if (d instanceof Bad) return d
+  const lunch = dinersOf(d["lunch"], `${at}.lunch`)
+  const dinner = dinersOf(d["dinner"], `${at}.dinner`)
+  if (lunch instanceof Bad) return lunch
+  if (dinner instanceof Bad) return dinner
+  return { lunch, dinner }
+}
+
+const WEEKDAYS: readonly Weekday[] = [0, 1, 2, 3, 4, 5, 6]
+
+/** A file written before diners by weekday has one lunch and one dinner for every day. */
+function weekDinersOf(v: unknown, at: string): WeekDiners | Bad {
+  const d = obj(v, at)
+  if (d instanceof Bad) return d
+  if ("lunch" in d) {
+    const same = mealDiners(d, at)
+    return same instanceof Bad ? same : everyDay(same)
+  }
+  const days: Partial<Record<Weekday, MealDiners>> = {}
+  for (const w of WEEKDAYS) {
+    const m = mealDiners(d[String(w)], `${at}.${w}`)
+    if (m instanceof Bad) return m
+    days[w] = m
+  }
+  const { 0: sun, 1: mon, 2: tue, 3: wed, 4: thu, 5: fri, 6: sat } = days
+  if (!sun || !mon || !tue || !wed || !thu || !fri || !sat) return new Bad(at)
+  return { 0: sun, 1: mon, 2: tue, 3: wed, 4: thu, 5: fri, 6: sat }
+}
+
 function planOf(o: Obj): Plan | Bad {
   const seq = count(o["seq"], "seq")
   const noShopWeekdays = list(o["noShopWeekdays"], "noShopWeekdays", weekdayOf)
   const noCookDays = list(o["noCookDays"], "noCookDays", day)
-  const d = obj(o["diners"], "diners")
-  const lunch = d instanceof Bad ? d : dinersOf(d["lunch"], "diners.lunch")
-  const dinner = d instanceof Bad ? d : dinersOf(d["dinner"], "diners.dinner")
+  const weekDiners = weekDinersOf(o["diners"], "diners")
   const utensils = record(o["utensils"], "utensils", count)
   const ingredients = record(o["ingredients"], "ingredients", ingredient)
   const recipes = list(o["recipes"], "recipes", recipe)
@@ -301,8 +353,7 @@ function planOf(o: Obj): Plan | Bad {
   if (seq instanceof Bad) return seq
   if (noShopWeekdays instanceof Bad) return noShopWeekdays
   if (noCookDays instanceof Bad) return noCookDays
-  if (lunch instanceof Bad) return lunch
-  if (dinner instanceof Bad) return dinner
+  if (weekDiners instanceof Bad) return weekDiners
   if (utensils instanceof Bad) return utensils
   if (ingredients instanceof Bad) return ingredients
   if (recipes instanceof Bad) return recipes
@@ -315,7 +366,7 @@ function planOf(o: Obj): Plan | Bad {
     seq,
     noShopWeekdays,
     noCookDays,
-    diners: { lunch, dinner },
+    diners: weekDiners,
     utensils,
     ingredients,
     recipes,

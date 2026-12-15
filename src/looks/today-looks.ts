@@ -4,7 +4,7 @@ export const today = {
   card: "min-w-0 rounded-2xl border bg-background px-5.5 pt-4.5 pb-5",
   wide: "md:col-span-2",
   clickable: "hover:border-foreground/25",
-  short: "border-[#f1c2c8] bg-bad-soft",
+  short: "border-bad/30 bg-bad-soft",
   cook: "border-cook-line bg-cook",
   label:
     "mb-3 flex items-center gap-1.5 text-sm font-semibold text-muted-foreground [&>svg]:size-4 [&>svg]:text-primary",

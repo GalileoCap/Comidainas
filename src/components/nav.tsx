@@ -3,9 +3,9 @@
 import {
   CalendarDaysIcon,
   CookingPotIcon,
-  DatabaseIcon,
   type LucideIcon,
   Redo2Icon,
+  SettingsIcon,
   Undo2Icon,
   UtensilsIcon,
 } from "lucide-react"
@@ -40,7 +40,12 @@ const ITEMS: readonly Item[] = [
     icon: CookingPotIcon,
     here: (r) => r.screen === "recipes" || r.screen === "recipe-edit",
   },
-  { to: { screen: "data" }, text: "Datos", icon: DatabaseIcon, here: (r) => r.screen === "data" },
+  {
+    to: { screen: "settings" },
+    text: "Configuración",
+    icon: SettingsIcon,
+    here: (r) => r.screen === "settings",
+  },
 ]
 
 export function Nav({
@@ -67,7 +72,7 @@ export function Nav({
             aria-current={it.here(route) ? "page" : undefined}
             className={cn(
               "flex items-center gap-2.5 rounded-lg px-3 py-2 max-md:flex-col max-md:gap-0.5 max-md:text-xs md:mb-0.5",
-              it.here(route) ? "bg-black/8 font-semibold" : "hover:bg-black/5",
+              it.here(route) ? "bg-foreground/8 font-semibold" : "hover:bg-foreground/5",
             )}
           >
             <Icon className="size-4" />

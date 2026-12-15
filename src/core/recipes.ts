@@ -4,6 +4,7 @@ import {
   type Ingredient,
   type IngredientId,
   ingredientId,
+  NOT_AHEAD,
   nextId,
   type Plan,
   plates,
@@ -16,6 +17,8 @@ import {
 /** An ingredient a draft names that is not in the catalog yet. */
 export type NewIngredient = {
   readonly name: string
+  /** A spice keeps the unit and days typed, unused, in case the form turns it back into a food. */
+  readonly spice: boolean
   readonly unit: string
   readonly keepsDays: number
 }
@@ -56,15 +59,15 @@ export const NEW_STEP: Step = {
   passive: false,
   after: "previous",
   utensils: [],
-  aheadDays: 0,
+  ahead: NOT_AHEAD,
   ingredients: [],
 }
 
-export const NEW_INGREDIENT: NewIngredient = { name: "", unit: "u", keepsDays: 7 }
+export const NEW_INGREDIENT: NewIngredient = { name: "", spice: false, unit: "u", keepsDays: 7 }
 
 export const draftOf = (r: Recipe): Draft => ({ ...r, ingredients: r.ingredients })
 
-const capitalized = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
+export const capitalized = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
 
 const slug = (s: string): string =>
   s
@@ -88,12 +91,15 @@ export function createIngredient(plan: Plan, n: NewIngredient): [IngredientId, P
   let key = base
   for (let k = 2; plan.ingredients[ingredientId(key)]; k++) key = `${base}${k}`
   const id = ingredientId(key)
-  const ingredient: Ingredient = {
-    name: capitalized(name),
-    unit: n.unit,
-    keepsDays: n.keepsDays,
-    incomplete: true,
-  }
+  const ingredient: Ingredient = n.spice
+    ? { kind: "spice", name: capitalized(name), incomplete: true }
+    : {
+        kind: "food",
+        name: capitalized(name),
+        unit: n.unit,
+        keepsDays: n.keepsDays,
+        incomplete: true,
+      }
   return [id, { ...plan, ingredients: { ...plan.ingredients, [id]: ingredient } }]
 }
 

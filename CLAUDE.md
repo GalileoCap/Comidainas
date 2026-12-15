@@ -8,6 +8,10 @@ Planificador personal de comidas: recetario, calendario de cocciones y comidas, 
 
 La UI y los documentos van en español rioplatense. Los identificadores del código van en inglés.
 
+## Autonomía
+
+La sesión sigue sola hasta terminar el trabajo pedido, paso tras paso, sin pedir permiso para el siguiente. Para sólo cuando necesita una decisión del owner que la frena. Una pregunta que no la frena se junta con las otras y va al final.
+
 ## Mapa
 
 - `docs/README.md`: índice de los documentos.

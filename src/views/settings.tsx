@@ -13,7 +13,7 @@ import {
 } from "@/components/controls"
 import { Button } from "@/components/ui/button"
 import type { Day, Weekday } from "@/core/days"
-import { MEAL_NAME, WEEKDAY_LONG, WEEKDAY_SHORT } from "@/core/format"
+import { MEAL_NAME, plural, WEEKDAY_LONG, WEEKDAY_SHORT } from "@/core/format"
 import {
   emptyPlan,
   type Ingredient,
@@ -287,9 +287,14 @@ function IngredientRow({
           días
         </span>
       ) : (
-        <span className={layout.muted}>a gusto</span>
+        <span className={looks.food}>a gusto</span>
       )}
-      <IconButton icon={XIcon} label={`Sacar ${ing.name}`} onClick={onRemove} />
+      <IconButton
+        icon={XIcon}
+        label={`Sacar ${ing.name}`}
+        className={looks.remove}
+        onClick={onRemove}
+      />
     </div>
   )
 }
@@ -300,10 +305,11 @@ function DataBlock({ plan, today }: { readonly plan: Plan; readonly today: Day }
     <>
       <h2 className={layout.section}>Archivo</h2>
       <p className={looks.text}>
-        Todo se guarda en este navegador: hay {plan.recipes.length} recetas,{" "}
-        {Object.keys(plan.ingredients).length} ingredientes y {plan.cookings.length} cocciones.
-        Exportá un archivo para tener una copia o pasarlo a otro dispositivo, e importalo ahí:
-        reemplaza lo que haya, y se puede deshacer.
+        Todo se guarda en este navegador: hay {plural(plan.recipes.length, "receta", "recetas")},{" "}
+        {plural(Object.keys(plan.ingredients).length, "ingrediente", "ingredientes")} y{" "}
+        {plural(plan.cookings.length, "cocción", "cocciones")}. Exportá un archivo para tener una
+        copia o pasarlo a otro dispositivo, e importalo ahí: reemplaza lo que haya, y se puede
+        deshacer.
       </p>
       <div className={looks.acts}>
         <Button variant="outline" onClick={() => downloadPlan(plan, today)}>

@@ -1,5 +1,6 @@
-// The plan the catalogue draws with: three recipes, cooked around today, with a proposal, a meal
-// eaten out, a spice and an incomplete ingredient, so each piece shows its states.
+// The plan the catalogue draws with: three recipes and an order, cooked around today, with a
+// proposal, a meal eaten out, a meal ordered, a spice and an incomplete ingredient, so each piece
+// shows its states.
 import { addDays, type Day } from "@/core/days"
 import {
   cookingId,
@@ -95,6 +96,17 @@ const RECIPES: readonly Recipe[] = [
       step("Hornear", 45, { passive: true }),
     ],
   },
+  {
+    id: recipeId("tequenos"),
+    name: "Tequeños",
+    kind: "order",
+    category: "Para picar",
+    liking: 3,
+    plates: plates(1),
+    keepsDays: 1,
+    ingredients: [],
+    steps: [],
+  },
 ]
 
 export const TARTA = recipeId("tarta")
@@ -123,9 +135,14 @@ export function samplePlan(today: Day): Plan {
       },
     ],
   }
-  return withMeal(base, addDays(today, 1), "dinner", {
+  const out = withMeal(base, addDays(today, 1), "dinner", {
     where: "out",
     diners: diners(2),
     note: "cumpleaños",
+  })
+  return withMeal(out, addDays(today, 2), "dinner", {
+    where: "order",
+    diners: diners(2),
+    recipe: recipeId("tequenos"),
   })
 }

@@ -19,8 +19,11 @@ export const diners = (n: number): Diners => n as Diners
 export type Meal = "lunch" | "dinner"
 export const MEALS: readonly Meal[] = ["lunch", "dinner"]
 
-/** A meal recipe goes to lunches and dinners. A snack is cooked and kept apart from the meals (A13). */
-export type RecipeKind = "meal" | "snack"
+/**
+ * A meal recipe goes to lunches and dinners. A snack is cooked and kept apart from the meals (A13).
+ * An order is a dish bought ready: it is never cooked, and a meal orders it (A25).
+ */
+export type RecipeKind = "meal" | "snack" | "order"
 
 /** 1 a little, 2 normal, 3 a lot. */
 export type Liking = 1 | 2 | 3
@@ -105,6 +108,8 @@ export type MealEntry =
       readonly manual?: true
     }
   | { readonly where: "out"; readonly diners: Diners; readonly note?: string }
+  /** Eaten at home, ordered ready: it needs no plates (A25). */
+  | { readonly where: "order"; readonly diners: Diners; readonly recipe: RecipeId }
 
 export type MealKey = `${string}|${Meal}`
 export const mealKey = (day: Day, meal: Meal): MealKey => `${day}|${meal}`

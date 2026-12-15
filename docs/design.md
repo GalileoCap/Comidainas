@@ -6,15 +6,15 @@ Borrador del 2026-12-14, tercera vuelta. Los goals son `G1` (menos tiempo y deci
 
 | Concepto | Qué es | Ejemplo |
 | --- | --- | --- |
-| Receta | Tipo (comida o snack), categoría, ingredientes con cantidad, pasos, platos que rinde, días que dura en la heladera, cuánto me gusta. | Tarta de zapallo: comida, Tartas, 6 platos, dura 3 días, me gusta mucho. |
-| Tipo de receta | Comida (va a almuerzos y cenas) o snack (desayuno, merienda, postre: se cocina pero no va a las comidas). `A13` (comida o snack). | Torta de naranja: snack. |
+| Receta | Tipo (comida, snack o pedido), categoría, ingredientes con cantidad, pasos, platos que rinde, días que dura en la heladera, cuánto me gusta. | Tarta de zapallo: comida, Tartas, 6 platos, dura 3 días, me gusta mucho. |
+| Tipo de receta | Comida (va a almuerzos y cenas) o snack (desayuno, merienda, postre: se cocina pero no va a las comidas). `A13` (comida o snack). Un pedido se compra hecho: no se cocina, y una comida lo pide (`A25`, platos pedidos). | Torta de naranja: snack. Tequeños: pedido. |
 | Categoría | Clase de equivalencia de recetas (`A5`, recetas con categorías). | Tartas: de espinaca, de choclo, de zapallo. |
 | Paso | Texto, minutos, activo o pasivo, de qué pasos depende, utensilios, hasta cuántos días antes se puede hacer y si puede ser el mismo día (`A11`, pasos con duración, `A12`, utensilios, y `A19`, ventana para adelantar). La receta muestra el tiempo total y el activo, la suma de los pasos que no corren solos. | Hervir huevos: 10 min, pasivo, olla chica, hasta 7 días antes. |
 | Ingrediente | Algo que se compra, con unidad y días que dura fresco desde la compra, o una especia, sin cantidad ni vencimiento y fuera de las compras (`A20`, especias). Luego, datos nutricionales y precios. | Acelga: atado, dura 4 días. Pimentón: especia. |
 | Utensilio | Algo de la cocina que se usa y se lava. Hay uno de cada uno (`A24`). | Olla grande, tabla. |
 | Cocción | Hacer una receta un día, con un multiplicador. Produce una tanda. | Lunes, tarta ×1. |
 | Tanda | Los platos que dejó una cocción, con su vencimiento. | 6 platos de tarta, comibles lunes a miércoles. |
-| Comida | Un almuerzo o una cena: en casa con N personas, o afuera (`A8`, comidas afuera). Arranca en casa con las personas de siempre. | Lunes cena, en casa, 2 personas. |
+| Comida | Un almuerzo o una cena: en casa con N personas, en casa pidiendo un plato (`A25`), o afuera (`A8`, comidas afuera). Arranca en casa con las personas de siempre. | Lunes cena, en casa, 2 personas. |
 | Asignación | Cuántos platos de qué tanda se comen en una comida. | Lunes cena: 2 de tarta. |
 | Día sin cocinar | Un día en que el owner prefiere no cocinar (`A14`). | Jueves: tengo actividades. |
 | Meta semanal | Un mínimo o un máximo por semana sobre una categoría, una receta o una métrica nutricional, con su fuente. | Tartas ≥ 1 (owner). Legumbres ≥ 3 comidas (guía). |
@@ -46,7 +46,7 @@ Todos son funciones puras del documento de datos y la fecha de hoy (`A2`, núcle
 | --- | --- |
 | Platos de una tanda en un día | Los producidos menos los asignados hasta ese día. Comible desde el día de la cocción hasta `cocción + días que dura − 1`. |
 | Avisos del calendario | Una comida en casa con menos platos que personas, un plato de una tanda vencida, una tanda que vence con platos sin asignar, una meta sin cumplir, una cocción en un día sin cocinar. |
-| Repartir platos | Recorre las comidas en orden y sirve la tanda que vence primero, y entre dos que vencen el mismo día, la más chica (`A15`, repartir sin desperdicio). Así se come la mayor cantidad de platos posible. Los snacks no se reparten. Una comida elegida a mano conserva lo que tiene, y si queda vacía vuelve al reparto. Los platos que el owner saca de una comida quedan sin asignar y no van a otra, hasta que pide el reparto automático de esa cocción. |
+| Repartir platos | Recorre las comidas en orden y sirve la tanda que vence primero, y entre dos que vencen el mismo día, la más chica (`A15`, repartir sin desperdicio). Así se come la mayor cantidad de platos posible. Los snacks no se reparten. Una comida elegida a mano conserva lo que tiene, y si queda vacía vuelve al reparto. Los platos que el owner saca de una comida quedan sin asignar y no van a otra, hasta que pide el reparto automático de esa cocción (`A26`). |
 | Idas a comprar | Ver abajo. Incluye los snacks. |
 | Prep | Un paso adelantable va al último día de su ventana, antes de la cocción, en que ya se cocina otra cosa. Sin ninguno, va lo más tarde que deja la ventana (`A19`). |
 | Orden de cocina | Ver abajo. |

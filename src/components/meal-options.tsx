@@ -1,10 +1,10 @@
-// The menu of a meal: which batch it eats, how many eat, at home or out.
-import { CircleDotIcon, UserIcon } from "lucide-react"
+// The menu of a meal: which batch it eats or which dish is ordered, how many eat, at home or out.
+import { BikeIcon, CircleDotIcon, UserIcon } from "lucide-react"
 import { choosable, free, mealAt } from "@/core/batches"
 import type { Day } from "@/core/days"
-import { autoShare, choose, eatHome, eatOut, setDiners } from "@/core/edits"
+import { autoShare, choose, eatHome, eatOut, order, setDiners } from "@/core/edits"
 import { MEAL_NAME, short } from "@/core/format"
-import type { Meal, Plan } from "@/core/model"
+import type { Meal, Plan, RecipeId } from "@/core/model"
 import { act } from "@/effects/store"
 import { MenuItem, MenuLine, MenuSep, MenuTitle } from "./pop-menu"
 import { Dish, Qty, Stepper } from "./quantities"
@@ -26,15 +26,23 @@ export function MealOptions({
       {short(day)}, {MEAL_NAME[meal].toLowerCase()}
     </MenuTitle>
   )
-  if (entry.where === "out") {
+  if (entry.where !== "home") {
     return (
       <>
         {title}
-        <MenuItem onClick={() => act((p) => eatHome(p, day, meal))}>Como en casa</MenuItem>
+        {entry.where === "order" && (
+          <MenuLine quiet>
+            <Ordered plan={plan} recipe={entry.recipe} />
+          </MenuLine>
+        )}
+        <MenuItem onClick={() => act((p) => eatHome(p, day, meal))}>
+          {entry.where === "order" ? "No pedimos" : "Como en casa"}
+        </MenuItem>
       </>
     )
   }
   const batches = choosable(plan, day, meal)
+  const orders = plan.recipes.filter((r) => r.kind === "order")
   return (
     <>
       {title}
@@ -49,6 +57,23 @@ export function MealOptions({
         </MenuItem>
       ))}
       {batches.length === 0 && <MenuLine quiet>No queda nada libre en la heladera</MenuLine>}
+      {orders.length > 0 && (
+        <>
+          <MenuSep />
+          <MenuLine quiet>Pedimos</MenuLine>
+        </>
+      )}
+      {orders.map((r) => (
+        <MenuItem
+          key={r.id}
+          onClick={() => {
+            act((p) => order(p, day, meal, r.id))
+            close()
+          }}
+        >
+          <Ordered plan={plan} recipe={r.id} />
+        </MenuItem>
+      ))}
       <MenuSep />
       <MenuLine>
         <span className="inline-flex items-center gap-2">
@@ -74,5 +99,15 @@ export function MealOptions({
         <MenuItem onClick={() => act((p) => autoShare(p, day, meal))}>Reparto automático</MenuItem>
       )}
     </>
+  )
+}
+
+/** An ordered dish: its name, with the delivery icon. */
+export function Ordered({ plan, recipe }: { readonly plan: Plan; readonly recipe: RecipeId }) {
+  return (
+    <span className="inline-flex min-w-0 items-center gap-2 font-medium">
+      <Dish plan={plan} recipe={recipe} />
+      <BikeIcon className="size-4 shrink-0 text-muted-foreground" aria-label="pedido" />
+    </span>
   )
 }

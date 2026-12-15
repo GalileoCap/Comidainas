@@ -179,7 +179,10 @@ function recipe(v: unknown, at: string): Recipe | Bad {
   if (o instanceof Bad) return o
   const id = str(o["id"], `${at}.id`)
   const name = str(o["name"], `${at}.name`)
-  const kind = o["kind"] === "meal" || o["kind"] === "snack" ? o["kind"] : new Bad(`${at}.kind`)
+  const kind =
+    o["kind"] === "meal" || o["kind"] === "snack" || o["kind"] === "order"
+      ? o["kind"]
+      : new Bad(`${at}.kind`)
   const category = str(o["category"], `${at}.category`)
   const liking = likingOf(o["liking"], `${at}.liking`)
   const yields = positive(o["plates"], `${at}.plates`)
@@ -264,6 +267,10 @@ function mealEntry(v: unknown, at: string): MealEntry | Bad {
     const note = optional(o["note"], `${at}.note`, str)
     if (note instanceof Bad) return note
     return note === undefined ? { where: "out", diners: n } : { where: "out", diners: n, note }
+  }
+  if (o["where"] === "order") {
+    const rid = str(o["recipe"], `${at}.recipe`)
+    return rid instanceof Bad ? rid : { where: "order", diners: n, recipe: recipeId(rid) }
   }
   if (o["where"] !== "home") return new Bad(`${at}.where`)
   const servings = list(o["servings"], `${at}.servings`, serving)
@@ -392,13 +399,14 @@ function planOf(o: Obj): Plan | Bad {
   return references(out)
 }
 
-/** Every cooking names a recipe in the plan, and every serving a cooking. */
+/** Every cooking and every ordered meal names a recipe in the plan, and every serving a cooking. */
 function references(p: Plan): Plan | Bad {
   const recipeIds = new Set(p.recipes.map((r) => r.id))
   const cookingIds = new Set(p.cookings.map((c) => c.id))
   for (const [i, c] of p.cookings.entries())
     if (!recipeIds.has(c.recipe)) return new Bad(`cookings[${i}].recipe`)
   for (const [k, m] of Object.entries(p.meals)) {
+    if (m.where === "order" && !recipeIds.has(m.recipe)) return new Bad(`meals.${k}.recipe`)
     if (m.where !== "home") continue
     for (const [i, s] of m.servings.entries())
       if (!cookingIds.has(s.cooking)) return new Bad(`meals.${k}.servings[${i}]`)

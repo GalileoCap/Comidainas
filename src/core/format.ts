@@ -1,6 +1,6 @@
 // How numbers, days and durations read in Spanish.
 import { addDays, type Day, dayOfMonth, monthOf, weekday } from "./days"
-import type { AheadDays, Ingredient } from "./model"
+import type { AheadDays, Ingredient, RecipeKind } from "./model"
 
 export const WEEKDAY_SHORT = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"] as const
 export const WEEKDAY_LONG = [
@@ -28,6 +28,12 @@ export const MONTHS = [
 ] as const
 export const LIKING = { 1: "poco", 2: "normal", 3: "mucho" } as const
 export const MEAL_NAME = { lunch: "Almuerzo", dinner: "Cena" } as const
+
+export const KIND_NAME: Readonly<Record<RecipeKind, string>> = {
+  meal: "Comida",
+  snack: "Snack",
+  order: "Pedido",
+}
 
 /** "lun 14" */
 export const short = (d: Day): string => `${WEEKDAY_SHORT[weekday(d)]} ${dayOfMonth(d)}`

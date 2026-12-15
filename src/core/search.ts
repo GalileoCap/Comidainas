@@ -42,9 +42,14 @@ export const filterRecipes = (plan: Plan, f: RecipeFilter): readonly Recipe[] =>
       (f.ingredient === null || r.ingredients.some((i) => i.ingredient === f.ingredient)),
   )
 
-/** The group a recipe is listed under: its category, with snacks apart. */
-export const groupOf = (r: Recipe): string =>
-  r.kind === "snack" ? `Snack, ${r.category}` : r.category
+const GROUP_PREFIX: Readonly<Record<Recipe["kind"], string>> = {
+  meal: "",
+  snack: "Snack, ",
+  order: "Pedido, ",
+}
+
+/** The group a recipe is listed under: its category, with snacks and orders apart. */
+export const groupOf = (r: Recipe): string => `${GROUP_PREFIX[r.kind]}${r.category}`
 
 /** Recipes grouped by `groupOf`, groups in alphabetical order. */
 export function grouped(rs: readonly Recipe[]): readonly [string, readonly Recipe[]][] {

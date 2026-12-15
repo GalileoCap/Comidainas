@@ -123,9 +123,12 @@ export function createIngredient(plan: Plan, n: NewIngredient): [IngredientId, P
 
 /**
  * Save a draft as a new recipe or over `id`. New ingredients with a name are created, the ones
- * without a name are dropped, and steps keep only ingredients the recipe has.
+ * without a name are dropped, and steps keep only ingredients the recipe has. An order keeps no
+ * ingredients or steps.
  */
-export function saveRecipe(plan: Plan, draft: Draft, id: RecipeId | null): [RecipeId, Plan] {
+export function saveRecipe(plan: Plan, typed: Draft, id: RecipeId | null): [RecipeId, Plan] {
+  // An order is bought ready: what the form held for cooking it is not kept.
+  const draft = typed.kind === "order" ? { ...typed, ingredients: [], steps: [] } : typed
   let out = plan
   const ingredients: { ingredient: IngredientId; amount: number }[] = []
   const created = new Map<IngredientId, IngredientId>()

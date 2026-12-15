@@ -37,7 +37,7 @@ import { cn } from "@/lib/cn"
 import { cardClass, pillClass } from "../card"
 import { dragFrom, useDrop } from "../drag"
 import { Text } from "../layout"
-import { MealOptions } from "../meal-options"
+import { MealOptions, Ordered } from "../meal-options"
 import { alone, MenuItem, MenuSep, MenuTitle, PopMenu } from "../pop-menu"
 import { Dish, Qty } from "../quantities"
 import { ShoppingList } from "../shopping-list"
@@ -348,10 +348,12 @@ function MealCard({
     >
       <div className="flex justify-between text-small text-muted-foreground">
         <span>{MEAL_NAME[meal]}</span>
-        {entry.where === "home" && <Qty n={entry.diners} icon={UserIcon} title="personas" />}
+        {entry.where !== "out" && <Qty n={entry.diners} icon={UserIcon} title="personas" />}
       </div>
       {entry.where === "out" ? (
         <Text tone="muted">Afuera{entry.note !== undefined && `, ${entry.note}`}</Text>
+      ) : entry.where === "order" ? (
+        <Ordered plan={plan} recipe={entry.recipe} />
       ) : (
         entry.servings.map((s) => {
           const c = cookingById(plan, s.cooking)

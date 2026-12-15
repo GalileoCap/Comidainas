@@ -1,5 +1,5 @@
 // Editar o cargar una receta: pegada como texto o en el formulario, con ingredientes nuevos que se
-// crean en el catálogo y pasos que se reordenan arrastrando.
+// crean en el catálogo y pasos que se reordenan arrastrando. Un pedido no tiene ni ingredientes ni pasos.
 import { useState } from "react"
 import { DraftFields } from "@/components/editor/fields"
 import { IngredientRows } from "@/components/editor/ingredients"
@@ -33,12 +33,16 @@ export function RecipeEditor({
       header={{
         subtitle: existing ? "Editar receta" : "Nueva receta",
         acts: [
-          {
-            label: "Pegar texto",
-            tone: "outline",
-            pressed: pasting,
-            press: () => setPasting(!pasting),
-          },
+          ...(draft.kind === "order"
+            ? []
+            : [
+                {
+                  label: "Pegar texto",
+                  tone: "outline" as const,
+                  pressed: pasting,
+                  press: () => setPasting(!pasting),
+                },
+              ]),
           {
             label: "Cancelar",
             tone: "outline",
@@ -48,7 +52,7 @@ export function RecipeEditor({
         ],
       }}
     >
-      {pasting && (
+      {pasting && draft.kind !== "order" && (
         <Paste
           plan={plan}
           text={text}
@@ -64,12 +68,16 @@ export function RecipeEditor({
         draft={draft}
         onPatch={(patch) => setDraft((d) => ({ ...d, ...patch }))}
       />
-      <Section title="Ingredientes">
-        <IngredientRows plan={plan} draft={draft} onDraft={setDraft} />
-      </Section>
-      <Section title="Pasos">
-        <StepCards plan={plan} draft={draft} onDraft={setDraft} />
-      </Section>
+      {draft.kind !== "order" && (
+        <>
+          <Section title="Ingredientes">
+            <IngredientRows plan={plan} draft={draft} onDraft={setDraft} />
+          </Section>
+          <Section title="Pasos">
+            <StepCards plan={plan} draft={draft} onDraft={setDraft} />
+          </Section>
+        </>
+      )}
     </Page>
   )
 }

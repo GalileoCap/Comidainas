@@ -1,8 +1,8 @@
 // What the exported file promises: it comes back whole, and a broken one is refused with where it breaks.
 import { describe, expect, test } from "vitest"
-import { parseDay } from "./days"
+import { addDays, parseDay } from "./days"
 import { decodeExport, exportPlan } from "./document"
-import { addCooking, eatOut, setDiners } from "./edits"
+import { addCooking, eatOut, order, setDiners } from "./edits"
 import { emptyPlan, ingredientId, type Plan, plates, recipeId } from "./model"
 import { saveRecipe } from "./recipes"
 import { share } from "./share"
@@ -49,8 +49,24 @@ function full(): Plan {
     },
     null,
   )
-  let out = share(addCooking(p, rid, MON.value))
+  const [tequenos, withOrder] = saveRecipe(
+    p,
+    {
+      name: "Tequeños",
+      kind: "order",
+      category: "Para picar",
+      liking: 3,
+      plates: plates(1),
+      keepsDays: 1,
+      ingredients: [],
+      steps: [],
+    },
+    null,
+  )
+  let out = share(addCooking(withOrder, rid, MON.value))
   out = setDiners(eatOut(out, MON.value, "dinner"), MON.value, "lunch", 3)
+  out = order(out, addDays(MON.value, 1), "dinner", tequenos)
+  out = { ...out, cookings: out.cookings.map((c) => ({ ...c, manual: true as const })) }
   return {
     ...out,
     noShopWeekdays: [2],

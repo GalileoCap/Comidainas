@@ -14,6 +14,7 @@ const KINDS: readonly [RecipeKind | "all", string][] = [
   ["all", "Todas"],
   ["meal", "Comidas"],
   ["snack", "Snacks"],
+  ["order", "Pedidos"],
 ]
 const ANY = ""
 const TIMES: readonly Option[] = [

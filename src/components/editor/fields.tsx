@@ -1,20 +1,18 @@
 // The recipe's own data in the editor: its name as a big field, then its kind, category, liking,
-// yield, how long it keeps, and the time its steps take.
+// yield, how long it keeps, and the time its steps take. An order has no yield, keeping or time.
 import { CalendarDaysIcon, CircleDotIcon, ClockIcon } from "lucide-react"
 import type { ReactNode } from "react"
-import { timeText } from "@/core/format"
+import { KIND_NAME, timeText } from "@/core/format"
 import { activeMinutes, recipeMinutes } from "@/core/kitchen"
-import { type Plan, plates } from "@/core/model"
+import { type Plan, plates, type RecipeKind } from "@/core/model"
 import type { Draft } from "@/core/recipes"
 import { Combobox } from "../combobox"
 import { NumberField, type Option, SelectField, TextField } from "../controls"
 import { Labeled } from "../layout"
 import { LikingBadge } from "../liking"
 
-const KINDS: readonly Option[] = [
-  ["meal", "Comida"],
-  ["snack", "Snack"],
-]
+const KINDS: readonly Option[] = (["meal", "snack", "order"] as const).map((k) => [k, KIND_NAME[k]])
+const kindOf = (v: string): RecipeKind => (v === "snack" || v === "order" ? v : "meal")
 
 function FieldLine({ children }: { readonly children: ReactNode }) {
   return (
@@ -52,7 +50,7 @@ export function DraftFields({
             label="Tipo"
             value={draft.kind}
             options={KINDS}
-            onValue={(v) => onPatch({ kind: v === "snack" ? "snack" : "meal" })}
+            onValue={(v) => onPatch({ kind: kindOf(v) })}
           />
         </Labeled>
         <Labeled>
@@ -72,34 +70,36 @@ export function DraftFields({
         </Labeled>
         <LikingBadge liking={draft.liking} onLiking={(liking) => onPatch({ liking })} />
       </FieldLine>
-      <FieldLine>
-        <Labeled>
-          <CircleDotIcon />
-          Rinde
-          <NumberField
-            label="Rinde"
-            value={draft.plates}
-            min={1}
-            onValue={(n) => onPatch({ plates: plates(n) })}
-          />
-          {draft.kind === "snack" ? "porciones" : "platos"}
-        </Labeled>
-        <Labeled>
-          <CalendarDaysIcon />
-          Dura
-          <NumberField
-            label="Dura"
-            value={draft.keepsDays}
-            min={1}
-            onValue={(keepsDays) => onPatch({ keepsDays })}
-          />
-          días
-        </Labeled>
-        <Labeled>
-          <ClockIcon />
-          {timeText(recipeMinutes(draft), activeMinutes(draft.steps))}
-        </Labeled>
-      </FieldLine>
+      {draft.kind !== "order" && (
+        <FieldLine>
+          <Labeled>
+            <CircleDotIcon />
+            Rinde
+            <NumberField
+              label="Rinde"
+              value={draft.plates}
+              min={1}
+              onValue={(n) => onPatch({ plates: plates(n) })}
+            />
+            {draft.kind === "snack" ? "porciones" : "platos"}
+          </Labeled>
+          <Labeled>
+            <CalendarDaysIcon />
+            Dura
+            <NumberField
+              label="Dura"
+              value={draft.keepsDays}
+              min={1}
+              onValue={(keepsDays) => onPatch({ keepsDays })}
+            />
+            días
+          </Labeled>
+          <Labeled>
+            <ClockIcon />
+            {timeText(recipeMinutes(draft), activeMinutes(draft.steps))}
+          </Labeled>
+        </FieldLine>
+      )}
     </div>
   )
 }

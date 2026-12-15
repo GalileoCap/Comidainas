@@ -207,6 +207,10 @@ export const setDiners = (plan: Plan, day: Day, meal: Meal, n: number): Plan =>
 export const eatOut = (plan: Plan, day: Day, meal: Meal): Plan =>
   editMeal(plan, day, meal, (m) => ({ where: "out", diners: m.diners }))
 
+/** Order a dish for a meal, eaten at home. */
+export const order = (plan: Plan, day: Day, meal: Meal, recipe: RecipeId): Plan =>
+  editMeal(plan, day, meal, (m) => ({ where: "order", diners: m.diners, recipe }))
+
 export const eatHome = (plan: Plan, day: Day, meal: Meal): Plan =>
   editMeal(plan, day, meal, (m) => ({ where: "home", diners: m.diners, servings: [] }))
 

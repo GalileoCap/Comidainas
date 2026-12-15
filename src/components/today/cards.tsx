@@ -26,7 +26,7 @@ import { cn } from "@/lib/cn"
 import { CardLabel, cardClass } from "../card"
 import { LinkButton } from "../controls"
 import { Grow, Text } from "../layout"
-import { MealOptions } from "../meal-options"
+import { MealOptions, Ordered } from "../meal-options"
 import { PopMenu } from "../pop-menu"
 import { Dish, Qty } from "../quantities"
 import { ShoppingList } from "../shopping-list"
@@ -69,11 +69,15 @@ export function MealCard({
       <CardLabel icon={UtensilsIcon}>
         {MEAL_NAME[meal]}
         <Grow />
-        {entry.where === "home" && <Qty n={entry.diners} icon={UserIcon} title="personas" />}
+        {entry.where !== "out" && <Qty n={entry.diners} icon={UserIcon} title="personas" />}
       </CardLabel>
       {entry.where === "out" ? (
         <Plate>
           <Text tone="muted">Afuera{entry.note !== undefined && `: ${entry.note}`}</Text>
+        </Plate>
+      ) : entry.where === "order" ? (
+        <Plate>
+          <Ordered plan={plan} recipe={entry.recipe} />
         </Plate>
       ) : (
         entry.servings.map((s) => {

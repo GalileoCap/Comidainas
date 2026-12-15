@@ -33,3 +33,11 @@ Cargar una receta con el editor de texto, planificar una semana con Completar, a
 - La pantalla de Ajustes (personas por comida, días en que no se puede comprar).
 - Mejorar el recomendador: deja la cena del domingo con un plato de menos y tira platos.
 - Archivar los mocks A a F y v1.
+- Metas de variedad en Configuración: el recomendador ya las usa, pero no hay pantalla para cargarlas.
+- Sync entre dispositivos, adelantado de la fase 5. El owner lo dejó para más adelante el 2026-12-15 sin elegir proveedor. Lo que se habló:
+  - Dropbox, en la carpeta de la app: una sesión por dispositivo con un token que se renueva solo, y la puede usar cualquiera. Es la recomendada; falta confirmar en la documentación de Dropbox que el token se renueva sin servidor.
+  - Un repo privado de GitHub con un token fine-grained: la más simple, pero sólo la puede usar alguien que sepa crear un token.
+  - Google Drive y OneDrive: piden volver a iniciar sesión cada hora y cada 24 horas.
+  - Firebase o Supabase: el plan deja de ser un archivo del usuario (`A3`), y en espíritu rompen `C1`.
+  - Directo entre dispositivos por WebRTC: no deja ninguna copia de respaldo.
+  - En cualquiera de las opciones el sync mueve el documento entero y detecta si otro dispositivo lo cambió, así que se puede sumar un segundo proveedor sin rehacer el primero.

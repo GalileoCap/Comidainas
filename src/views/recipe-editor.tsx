@@ -21,7 +21,7 @@ export function RecipeEditor({
 }) {
   const existing = recipe === null ? undefined : recipeById(plan, recipe)
   const [draft, setDraft] = useState<Draft>(() => (existing ? draftOf(existing) : NEW_RECIPE))
-  const [pasting, setPasting] = useState(existing === undefined)
+  const [pasting, setPasting] = useState(false)
   const [text, setText] = useState("")
   const save = (): void => {
     const [id, next] = saveRecipe(plan, draft, existing ? existing.id : null)

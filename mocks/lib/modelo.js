@@ -90,7 +90,7 @@ let S = {
   comidas: {
     "2026-12-14|almuerzo": { tipo: "casa", personas: 1, asign: [["c1", 1]] },
     "2026-12-14|cena": { tipo: "casa", personas: 2, asign: [["c1", 2]] },
-    "2026-12-15|almuerzo": { tipo: "nada", personas: 1, asign: [] },
+    "2026-12-15|almuerzo": { tipo: "casa", personas: 1, asign: [] },
     "2026-12-15|cena": { tipo: "afuera", personas: 2, asign: [], nota: "cumple de Juli" },
   },
 };

@@ -178,3 +178,7 @@ En el teléfono las columnas se apilan dentro de cada día. Probada a 1400 px y 
 - Una comida en casa a la que le faltan platos ya no se ve como un error: el borde es azul y dice "+ Elegir 1 plato".
 - La card de la comida no repite "×2": las personas ya lo dicen, y el origen dice cuántos platos de la cocción usa.
 - El nombre del día lleva a Hoy en ese día. "Prefiero no cocinar este día" está al pie del popover de Cocinar, y el día lo muestra debajo del nombre.
+
+### Sin "Sin planificar"
+
+El owner decidió sacar el estado "Sin planificar": cada comida arranca en casa con las personas de siempre, y la única alternativa es afuera. Lo que dicen las vueltas anteriores sobre "sin planificar" ya no vale para G. Los mocks A a F y v1 lo conservan, porque quedan para archivar. El martes al mediodía de los datos de ejemplo pasó a estar en casa, y el reparto lo cubre con la tarta del lunes.

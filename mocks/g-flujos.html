@@ -207,7 +207,6 @@
   .mc { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px 12px; background: #fff; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
   .mc:hover { border-color: #c7c7cc; }
   .mc.afuera { background: #fafafa; }
-  .mc.nada { border-style: dashed; }
   .mc.falta { border-color: color-mix(in srgb, var(--acc) 35%, white); }
   .mc .elegir { color: var(--acc); font-size: 14px; }
   .mch { display: flex; justify-content: space-between; color: var(--mut); font-size: 13px; }
@@ -560,7 +559,6 @@ function cardComida(d, m, t) {
   let que;
   let falta = false;
   if (cm.tipo === "afuera") que = `<div class="plato mut">Afuera${cm.nota ? ": " + esc(cm.nota) : ""}</div>`;
-  else if (cm.tipo === "nada") que = `<div class="plato mut">Sin planificar</div>`;
   else {
     que = cm.asign.map(([cid, p]) => `<div class="plato">${dish(M.coccion(cid).receta)}${cm.asign.length > 1 ? `&nbsp;<span class="q">×${p}</span>` : ""}</div>`).join("");
     const n = M.cubiertos(cm);
@@ -695,7 +693,6 @@ function vSemana() {
     let body;
     let falta = 0;
     if (cm.tipo === "afuera") body = `<span class="mut">Afuera</span>`;
-    else if (cm.tipo === "nada") body = `<span class="faint">Sin planificar</span>`;
     else {
       falta = cm.personas - M.cubiertos(cm);
       body = cm.asign.map(([cid, p]) => {
@@ -754,11 +751,10 @@ const rinde = (c) => M.esSnack(c) ? `${M.producidos(c)} porciones, snack` : `${M
 const herramientas = (c) => c.propuesta ? `<span class="ptools"><button class="ok" data-act="ok" data-id="${c.id}">Aceptar</button><button data-act="otra" data-id="${c.id}">Otra</button><button data-act="del" data-id="${c.id}">Quitar</button></span>` : "";
 const cocinaDe = (ds) => M.S.cocciones.filter((c) => c.fecha <= ds[6] && ultimoDia(c) >= ds[0]).sort((a, b) => a.fecha.localeCompare(b.fecha));
 
-// Lo que pasa con una comida, en una línea: sus platos, afuera, sin planificar o lo que falta.
+// Lo que pasa con una comida, en una línea: sus platos, afuera o lo que falta.
 function comidaEnLinea(d, m, conOrigen) {
   const cm = M.comida(d, m);
   if (cm.tipo === "afuera") return `<span class="mut">Afuera${cm.nota ? ", " + esc(cm.nota) : ""}</span>`;
-  if (cm.tipo === "nada") return `<span class="faint">Sin planificar</span>`;
   const platos = cm.asign.map(([cid, p]) => {
     const c = M.coccion(cid);
     const origen = conOrigen ? ` <span class="mut">${deCuando(c, d)}, ${p} de ${M.producidos(c)}</span>` : p > 1 ? ` <span class="mut">×${p}</span>` : "";
@@ -788,7 +784,6 @@ function vCocciones(ds) {
     const falta = cm.tipo === "casa" ? cm.personas - M.cubiertos(cm) : 0;
     const quien = cm.tipo === "casa" ? `<span class="q">${cm.personas} ${I("persona")}</span>` : "";
     const cuerpo = cm.tipo === "afuera" ? `<div class="mut">Afuera${cm.nota ? `, ${esc(cm.nota)}` : ""}</div>`
-      : cm.tipo === "nada" ? `<div class="faint">Sin planificar</div>`
       : cm.asign.map(([cid, p]) => {
         const c = M.coccion(cid);
         return `<div class="mcp" style="--c:${color(c.receta)}">${dish(c.receta)}<small>${deCuando(c, d)}, ${p} de ${M.producidos(c)}</small></div>`;
@@ -837,7 +832,7 @@ function vLinea(ds) {
   const avisos = ds.map((d) => `<div class="tlx" style="grid-row:${ultima};grid-column:${col(d)}">${M.MEALS.map(([m]) => {
     const cm = M.comida(d, m);
     const falta = cm.tipo === "casa" ? cm.personas - M.cubiertos(cm) : 0;
-    const txt = cm.tipo === "afuera" ? `<span class="mut">${m} afuera</span>` : cm.tipo === "nada" ? `<span class="faint">${m} sin planificar</span>` : falta > 0 ? `<span class="falta-i">${I("alerta")} ${m} ${falta}</span>` : "";
+    const txt = cm.tipo === "afuera" ? `<span class="mut">${m} afuera</span>` : falta > 0 ? `<span class="falta-i">${I("alerta")} ${m} ${falta}</span>` : "";
     return txt ? `<span class="x1" data-drop="meal:${d}|${m}" data-act="popcomida" data-d="${d}" data-m="${m}">${txt}</span>` : "";
   }).join("")}</div>`).join("");
   return `<div class="tl"><div class="tll cabeza" style="grid-row:1"></div>${cab}${barras}

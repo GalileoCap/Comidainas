@@ -14,7 +14,7 @@ Borrador del 2026-12-14, tercera vuelta. Los goals son `G1` (menos tiempo y deci
 | Utensilio | Algo de la cocina que se usa y se lava, con cuántos hay. | Olla grande ×1, tabla ×2. |
 | Cocción | Hacer una receta un día, con un multiplicador. Produce una tanda. | Lunes, tarta ×1. |
 | Tanda | Los platos que dejó una cocción, con su vencimiento. | 6 platos de tarta, comibles lunes a miércoles. |
-| Comida | Un almuerzo o una cena: en casa con N personas, afuera (`A8`, comidas afuera) o sin planificar. | Lunes cena, en casa, 2 personas. |
+| Comida | Un almuerzo o una cena: en casa con N personas, o afuera (`A8`, comidas afuera). Arranca en casa con las personas de siempre. | Lunes cena, en casa, 2 personas. |
 | Asignación | Cuántos platos de qué tanda se comen en una comida. | Lunes cena: 2 de tarta. |
 | Día sin cocinar | Un día en que el owner prefiere no cocinar (`A14`). | Jueves: tengo actividades. |
 | Meta semanal | Un mínimo o un máximo por semana sobre una categoría, una receta o una métrica nutricional, con su fuente. | Tartas ≥ 1 (owner). Legumbres ≥ 3 comidas (guía). |

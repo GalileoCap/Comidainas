@@ -12,7 +12,7 @@ rule:
   kind: as_expression
   has:
     kind: type_identifier
-    regex: "^(Day|RecipeId|BatchId|IngredientId|Plates|Diners)$"
+    regex: "^(Day|RecipeId|CookingId|IngredientId|Plates|Diners)$"
 ---
 id: tsx-brand-made-at-home
 language: tsx
@@ -28,4 +28,4 @@ rule:
   kind: as_expression
   has:
     kind: type_identifier
-    regex: "^(Day|RecipeId|BatchId|IngredientId|Plates|Diners)$"
+    regex: "^(Day|RecipeId|CookingId|IngredientId|Plates|Diners)$"

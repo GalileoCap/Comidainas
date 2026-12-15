@@ -1,0 +1,162 @@
+// Recipe edits: saving a draft, creating ingredients, and reordering steps.
+import { stepDeps } from "./kitchen"
+import {
+  type Ingredient,
+  type IngredientId,
+  ingredientId,
+  nextId,
+  type Plan,
+  plates,
+  type Recipe,
+  type RecipeId,
+  recipeId,
+  type Step,
+} from "./model"
+
+/** An ingredient a draft names that is not in the catalog yet. */
+export type NewIngredient = {
+  readonly name: string
+  readonly unit: string
+  readonly keepsDays: number
+}
+
+export type DraftIngredient =
+  | { readonly ingredient: IngredientId; readonly amount: number }
+  | { readonly ingredient: null; readonly amount: number; readonly proposed: NewIngredient }
+
+/** A recipe being edited: its ingredients may still be new to the catalog. */
+export type Draft = Omit<Recipe, "id" | "ingredients"> & {
+  readonly ingredients: readonly DraftIngredient[]
+}
+
+/** A recipe saved with a blank name gets this one. */
+export const UNNAMED = "Sin nombre"
+/** A recipe saved with a blank category goes under this one. */
+export const UNCATEGORIZED = "Sin categoría"
+/** The id base of an ingredient whose name has no letter or digit to make one from. */
+const UNSLUGGABLE = "ingrediente"
+
+export const UNITS = ["u", "g", "kg", "ml", "l", "paq", "atado", "lata", "planta", "cda"] as const
+
+/** What a new recipe starts with in the form. */
+export const NEW_RECIPE: Draft = {
+  name: "",
+  kind: "meal",
+  category: "",
+  liking: 2,
+  plates: plates(4),
+  keepsDays: 3,
+  ingredients: [],
+  steps: [],
+}
+
+export const NEW_STEP: Step = {
+  text: "",
+  minutes: 5,
+  passive: false,
+  after: "previous",
+  utensils: [],
+  aheadDays: 0,
+  ingredients: [],
+}
+
+export const NEW_INGREDIENT: NewIngredient = { name: "", unit: "u", keepsDays: 7 }
+
+export const draftOf = (r: Recipe): Draft => ({ ...r, ingredients: r.ingredients })
+
+const capitalized = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
+
+const slug = (s: string): string =>
+  s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "")
+
+/**
+ * Add an ingredient to the catalog, marked incomplete until its nutrition and price are loaded.
+ * One with the same name, ignoring case, is reused. A blank name is refused with null.
+ */
+export function createIngredient(plan: Plan, n: NewIngredient): [IngredientId, Plan] | null {
+  const name = n.name.trim()
+  if (!name) return null
+  const same = Object.entries(plan.ingredients).find(
+    ([, v]) => v.name.toLowerCase() === name.toLowerCase(),
+  )
+  if (same) return [ingredientId(same[0]), plan]
+  const base = slug(name) || UNSLUGGABLE
+  let key = base
+  for (let k = 2; plan.ingredients[ingredientId(key)]; k++) key = `${base}${k}`
+  const id = ingredientId(key)
+  const ingredient: Ingredient = {
+    name: capitalized(name),
+    unit: n.unit,
+    keepsDays: n.keepsDays,
+    incomplete: true,
+  }
+  return [id, { ...plan, ingredients: { ...plan.ingredients, [id]: ingredient } }]
+}
+
+/**
+ * Save a draft as a new recipe or over `id`. New ingredients with a name are created, the ones
+ * without a name are dropped, and steps keep only ingredients the recipe has.
+ */
+export function saveRecipe(plan: Plan, draft: Draft, id: RecipeId | null): [RecipeId, Plan] {
+  let out = plan
+  const ingredients: { ingredient: IngredientId; amount: number }[] = []
+  for (const i of draft.ingredients) {
+    if (i.ingredient !== null) {
+      ingredients.push({ ingredient: i.ingredient, amount: i.amount })
+      continue
+    }
+    const made = createIngredient(out, i.proposed)
+    if (!made) continue
+    out = made[1]
+    ingredients.push({ ingredient: made[0], amount: i.amount })
+  }
+  const has = new Set(ingredients.map((i) => i.ingredient))
+  const steps = draft.steps.map((s) => ({
+    ...s,
+    ingredients: s.ingredients.filter((x) => has.has(x)),
+  }))
+  const body = {
+    ...draft,
+    name: draft.name.trim() || UNNAMED,
+    category: draft.category.trim() || UNCATEGORIZED,
+    ingredients,
+    steps,
+  }
+  if (id !== null)
+    return [id, { ...out, recipes: out.recipes.map((r) => (r.id === id ? { ...body, id } : r)) }]
+  const [fresh, next] = nextId(out, "r")
+  const rid = recipeId(fresh)
+  return [rid, { ...next, recipes: [...next.recipes, { ...body, id: rid }] }]
+}
+
+/**
+ * Steps in a new order, given as the old indices. A removed step hands its dependencies to the
+ * steps that waited for it, and a dependency left pointing at a later step is dropped.
+ */
+export function reorderSteps(steps: readonly Step[], order: readonly number[]): readonly Step[] {
+  const position = new Map(order.map((old, k) => [old, k]))
+  const expand = (j: number): readonly number[] => {
+    const at = position.get(j)
+    return at === undefined ? stepDeps(steps, j).flatMap(expand) : [at]
+  }
+  return order.flatMap((old, k) => {
+    const s = steps[old]
+    if (!s) return []
+    const after = [...new Set(stepDeps(steps, old).flatMap(expand))]
+      .filter((j) => j < k)
+      .toSorted((a, b) => a - b)
+    return [{ ...s, after }]
+  })
+}
+
+/** The recipe's ingredients that exist in the catalog, with their names. */
+export const knownIngredients = (plan: Plan, d: Draft): readonly [IngredientId, string][] =>
+  d.ingredients.flatMap((i) => {
+    if (i.ingredient === null) return []
+    const known = plan.ingredients[i.ingredient]
+    return known ? [[i.ingredient, known.name] as [IngredientId, string]] : []
+  })

@@ -1,0 +1,164 @@
+// The plan document's types, and the makers of its units. docs/design.md names each concept.
+import type { Day, Weekday } from "./days"
+
+export type RecipeId = string & { readonly __brand: "RecipeId" }
+export type CookingId = string & { readonly __brand: "CookingId" }
+export type IngredientId = string & { readonly __brand: "IngredientId" }
+/** A count of plates: what a batch yields or a meal receives. */
+export type Plates = number & { readonly __brand: "Plates" }
+/** A count of people at a meal. */
+export type Diners = number & { readonly __brand: "Diners" }
+
+export const recipeId = (s: string): RecipeId => s as RecipeId
+export const cookingId = (s: string): CookingId => s as CookingId
+export const ingredientId = (s: string): IngredientId => s as IngredientId
+/** A whole, non-negative count. The decoder and the forms check what comes from outside. */
+export const plates = (n: number): Plates => n as Plates
+export const diners = (n: number): Diners => n as Diners
+
+export type Meal = "lunch" | "dinner"
+export const MEALS: readonly Meal[] = ["lunch", "dinner"]
+
+/** A meal recipe goes to lunches and dinners. A snack is cooked and kept apart from the meals (A13). */
+export type RecipeKind = "meal" | "snack"
+
+/** 1 a little, 2 normal, 3 a lot. */
+export type Liking = 1 | 2 | 3
+
+export type Ingredient = {
+  readonly name: string
+  readonly unit: string
+  /** Days it keeps fresh from the day it is bought. */
+  readonly keepsDays: number
+  /** Created from a recipe, with its nutrition and price still to load. */
+  readonly incomplete?: true
+}
+
+export type Step = {
+  readonly text: string
+  readonly minutes: number
+  /** Runs on its own (boiling, baking, soaking) and leaves the cook free. */
+  readonly passive: boolean
+  /** The steps it waits for, by index: the one before it, or a list (empty runs in parallel). */
+  readonly after: "previous" | readonly number[]
+  readonly utensils: readonly string[]
+  /** How many days before the cooking it can be done. */
+  readonly aheadDays: number
+  /** The recipe's ingredients it uses: doing it ahead brings their purchase forward. */
+  readonly ingredients: readonly IngredientId[]
+}
+
+export type RecipeIngredient = { readonly ingredient: IngredientId; readonly amount: number }
+
+export type Recipe = {
+  readonly id: RecipeId
+  readonly name: string
+  readonly kind: RecipeKind
+  readonly category: string
+  readonly liking: Liking
+  readonly plates: Plates
+  /** Days it keeps in the fridge, counting the cooking day as day 1. */
+  readonly keepsDays: number
+  readonly ingredients: readonly RecipeIngredient[]
+  readonly steps: readonly Step[]
+}
+
+/** A recipe cooked on a day, times `mult`. It leaves one batch. */
+export type Cooking = {
+  readonly id: CookingId
+  readonly recipe: RecipeId
+  readonly day: Day
+  readonly mult: number
+  /** Set while the cooking is the recommender's proposal, with its reasons. */
+  readonly proposal?: { readonly reasons: readonly string[] }
+}
+
+export type Serving = { readonly cooking: CookingId; readonly plates: Plates }
+
+export type MealEntry =
+  | {
+      readonly where: "home"
+      readonly diners: Diners
+      readonly servings: readonly Serving[]
+      /** Chosen by hand: the automatic share leaves it alone. */
+      readonly manual?: true
+    }
+  | { readonly where: "out"; readonly diners: Diners; readonly note?: string }
+
+export type MealKey = `${string}|${Meal}`
+export const mealKey = (day: Day, meal: Meal): MealKey => `${day}|${meal}`
+
+/** The day a meal key names. */
+export const dayOfKey = (key: string): Day => key.slice(0, 10) as Day
+
+/** A weekly minimum or maximum over a category or a recipe, with its source. */
+export type Goal = {
+  readonly counts: "category" | "recipe"
+  readonly which: string
+  readonly min?: number
+  readonly max?: number
+  readonly source: "owner" | "guide"
+}
+
+export type Plan = {
+  readonly version: 1
+  /** The last number given to a new id. */
+  readonly seq: number
+  readonly noShopWeekdays: readonly Weekday[]
+  readonly noCookDays: readonly Day[]
+  readonly diners: Readonly<Record<Meal, Diners>>
+  /** How many of each kitchen utensil there are. */
+  readonly utensils: Readonly<Record<string, number>>
+  readonly ingredients: Readonly<Record<IngredientId, Ingredient>>
+  readonly recipes: readonly Recipe[]
+  readonly goals: readonly Goal[]
+  readonly cookings: readonly Cooking[]
+  /** Only the meals that differ from the default: at home with the usual diners and nothing served. */
+  readonly meals: Readonly<Record<MealKey, MealEntry>>
+  /** Shopping items ticked, as `day|ingredient`. */
+  readonly bought: readonly string[]
+}
+
+export const DEFAULT_DINERS: Readonly<Record<Meal, Diners>> = {
+  lunch: diners(1),
+  dinner: diners(2),
+}
+
+export const DEFAULT_UTENSILS: Readonly<Record<string, number>> = {
+  "olla grande": 1,
+  "olla chica": 1,
+  sartén: 1,
+  tabla: 1,
+  cuchillo: 2,
+  bowl: 2,
+  "fuente de horno": 1,
+  colador: 1,
+  molde: 1,
+}
+
+/** The plan the app starts with: no recipes (A18). */
+export const emptyPlan = (): Plan => ({
+  version: 1,
+  seq: 0,
+  noShopWeekdays: [],
+  noCookDays: [],
+  diners: DEFAULT_DINERS,
+  utensils: DEFAULT_UTENSILS,
+  ingredients: {},
+  recipes: [],
+  goals: [],
+  cookings: [],
+  meals: {},
+  bought: [],
+})
+
+/** A new id, and the plan that has given it. */
+export function nextId(plan: Plan, prefix: string): [string, Plan] {
+  const seq = plan.seq + 1
+  return [`${prefix}${seq}`, { ...plan, seq }]
+}
+
+export const withMeal = (plan: Plan, day: Day, meal: Meal, entry: MealEntry): Plan => ({
+  ...plan,
+  meals: { ...plan.meals, [mealKey(day, meal)]: entry },
+})

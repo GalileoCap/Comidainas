@@ -1,0 +1,155 @@
+// The recommender (A4): fill the week's holes with cookings, one at a time, best score first.
+
+import { batches, holes, lost, missingPlates } from "./batches"
+import { type Day, diffDays } from "./days"
+import { removeCooking } from "./edits"
+import { countsToward, weekGoals } from "./goals"
+import { type Cooking, type CookingId, cookingId, nextId, type Plan, type Recipe } from "./model"
+import { share } from "./share"
+
+export type Score = { readonly score: number; readonly reasons: readonly string[] }
+
+/** The weights of the score, kept together so they can be tuned. */
+export const WEIGHTS = {
+  platePlaced: 3,
+  plateLost: 4,
+  goalHelped: 8,
+  goalOverMax: 20,
+  liking: 2,
+  noCookDay: 10,
+  repeatedRecipe: 6,
+  sameCategory: 2,
+} as const
+
+/** Multipliers the recommender tries for each recipe. */
+export const MULTS = [1, 2] as const
+
+/** A cooking this close to another of the same recipe, in days, counts as a repeat. */
+const REPEAT_WINDOW = 7
+
+/** At most this many cookings proposed per run, one per meal slot of the week. */
+const MAX_ROUNDS = 14
+
+const SIMULATED = cookingId("simulated")
+
+const totalLost = (plan: Plan): number => batches(plan).reduce((n, b) => n + lost(plan, b), 0)
+
+/** Score a recipe cooked on `day` times `mult` by sharing all plates out again with it added. */
+export function score(
+  plan: Plan,
+  week: readonly Day[],
+  recipe: Recipe,
+  day: Day,
+  mult: number,
+): Score | null {
+  const before = missingPlates(holes(plan, week))
+  const lostBefore = totalLost(plan)
+  const sim = share({
+    ...plan,
+    cookings: [...plan.cookings, { id: SIMULATED, recipe: recipe.id, day, mult }],
+  })
+  const placed = before - missingPlates(holes(sim, week))
+  if (placed === 0) return null
+  const wasted = totalLost(sim) - lostBefore
+  const reasons = [`cubre ${placed} plato${placed > 1 ? "s" : ""}`]
+  let s = WEIGHTS.platePlaced * placed - WEIGHTS.plateLost * Math.max(0, wasted)
+  if (wasted > 0) reasons.push(`se tirarían ${wasted}`)
+  for (const g of weekGoals(plan, week)) {
+    if (!countsToward(g, recipe)) continue
+    if (g.min !== undefined && g.count < g.min) {
+      s += WEIGHTS.goalHelped
+      reasons.push(`cumple ${g.which} ≥ ${g.min}`)
+    }
+    if (g.max !== undefined && g.count >= g.max) s -= WEIGHTS.goalOverMax
+  }
+  s += WEIGHTS.liking * recipe.liking
+  if (recipe.liking === 3) reasons.push("te gusta mucho")
+  if (plan.noCookDays.includes(day)) s -= WEIGHTS.noCookDay
+  const near = batches(plan).filter((b) => Math.abs(diffDays(b.cooking.day, day)) < REPEAT_WINDOW)
+  const repeats = near.filter((b) => b.recipe.id === recipe.id).length
+  if (repeats > 0) {
+    s -= WEIGHTS.repeatedRecipe * repeats
+    reasons.push("repetida esta semana")
+  }
+  s -= WEIGHTS.sameCategory * near.filter((b) => b.recipe.category === recipe.category).length
+  return { score: s, reasons }
+}
+
+type Candidate = Score & { readonly recipe: Recipe; readonly day: Day; readonly mult: number }
+
+function best(
+  plan: Plan,
+  week: readonly Day[],
+  days: readonly Day[],
+  skip: (c: Candidate) => boolean,
+): Candidate | null {
+  let top: Candidate | null = null
+  for (const day of days) {
+    for (const recipe of plan.recipes.filter((r) => r.kind === "meal")) {
+      for (const mult of MULTS) {
+        const s = score(plan, week, recipe, day, mult)
+        if (!s) continue
+        const c = { ...s, recipe, day, mult }
+        if (!skip(c) && (!top || c.score > top.score)) top = c
+      }
+    }
+  }
+  return top
+}
+
+function addProposal(plan: Plan, c: Candidate): Plan {
+  const [id, next] = nextId(plan, "c")
+  const cooking: Cooking = {
+    id: cookingId(id),
+    recipe: c.recipe.id,
+    day: c.day,
+    mult: c.mult,
+    proposal: { reasons: c.reasons },
+  }
+  return share({ ...next, cookings: [...next.cookings, cooking] })
+}
+
+/** Propose cookings for the week's days after `today` until no hole is left or nothing scores above zero. */
+export function propose(plan: Plan, week: readonly Day[], today: Day): Plan {
+  let out = share(plan)
+  const days = week.filter((d) => d > today)
+  for (let round = 0; round < MAX_ROUNDS && holes(out, week).length > 0; round++) {
+    const c = best(out, week, days, () => false)
+    if (!c || c.score <= 0) break
+    out = addProposal(out, c)
+  }
+  return out
+}
+
+/** A proposal's recipe and multiplier, as the seen list of `another` records it. */
+export const proposalKey = (c: Pick<Cooking, "recipe" | "mult">): string => `${c.recipe}×${c.mult}`
+
+/**
+ * Replace a proposal with the next best for the same day, skipping those already seen there.
+ * Returns the plan without it, and no replacement, when every candidate has been seen.
+ */
+export function another(
+  plan: Plan,
+  week: readonly Day[],
+  id: CookingId,
+  seen: readonly string[],
+): { readonly plan: Plan; readonly replaced: string | null } {
+  const old = plan.cookings.find((c) => c.id === id)
+  if (!old) return { plan, replaced: null }
+  const without = share(removeCooking(plan, id))
+  const c = best(without, week, [old.day], (x) =>
+    seen.includes(proposalKey({ recipe: x.recipe.id, mult: x.mult })),
+  )
+  if (!c) return { plan: without, replaced: null }
+  return {
+    plan: addProposal(without, c),
+    replaced: proposalKey({ recipe: c.recipe.id, mult: c.mult }),
+  }
+}
+
+/** Whether proposing would add anything to the week. */
+export const canPropose = (plan: Plan, week: readonly Day[], today: Day): boolean =>
+  holes(share(plan), week).length > 0 &&
+  propose(plan, week, today).cookings.some(
+    (c) => c.proposal !== undefined && !plan.cookings.some((p) => p.id === c.id),
+  )

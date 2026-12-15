@@ -220,7 +220,7 @@ Para lo que no es ast-grep, `lint/planted/` tiene raíces mínimas y `scripts/ch
 
 `core/result.ts` define `Result<T, E> = { ok: true; value: T } | { ok: false; error: E }`, con `ok`, `err` y un par de combinadores. `E` es una unión de literales por función, por ejemplo `Result<Batch, 'unknown-recipe' | 'zero-plates'>`, así que el typechecker sostiene la lista. neverthrow (lo que usa generic-app) agrega peso sin ganar nada a esta escala. Importar el JSON es puro: `decodeDocument(raw: unknown): Result<Plan, DecodeError>` en `core/document.ts`, con migraciones por versión. Solo leer el archivo y llamar a `JSON.parse` dentro de un `try` vive en `effects/file.ts`, y el `try` devuelve un `Result`.
 
-Unidades: `Day` es una fecha de calendario `YYYY-MM-DD` sin zona horaria, que es lo que pide `design.md`. También `RecipeId`, `BatchId`, `IngredientId`, `Plates` y `Diners`. Lo que dura una receta o un ingrediente es una duración, y `CODE.md` dice que queda como entero.
+Unidades: `Day` es una fecha de calendario `YYYY-MM-DD` sin zona horaria, que es lo que pide `design.md`. También `RecipeId`, `CookingId` (la tanda sale de una cocción), `IngredientId`, `Plates` y `Diners`. Lo que dura una receta o un ingrediente es una duración, y `CODE.md` dice que queda como entero.
 
 ## Lo que falta del lado del kit
 

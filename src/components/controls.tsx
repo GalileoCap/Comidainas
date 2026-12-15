@@ -1,7 +1,7 @@
 // The native controls the screens use, each wrapped once so a screen never writes one itself.
 
 import type { LucideIcon } from "lucide-react"
-import { type ComponentProps, type ReactNode, useId } from "react"
+import { type ComponentProps, type ReactNode, useId, useState } from "react"
 import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea"
@@ -72,7 +72,10 @@ export function Chip({
   )
 }
 
-/** A number typed in, at least `min`, whole unless `decimals`. A blank or partial entry is not passed on. */
+/**
+ * A number typed in, at least `min`, whole unless `decimals`. While focused it shows what is typed,
+ * blank or partial, and passes on each valid number. On leaving it shows the last one passed on.
+ */
 export function NumberField({
   value,
   onValue,
@@ -88,18 +91,22 @@ export function NumberField({
   readonly decimals?: boolean
   readonly className?: string
 }) {
+  const [typed, setTyped] = useState<string | null>(null)
   return (
     <Input
       type="number"
       inputMode={decimals ? "decimal" : "numeric"}
       step={decimals ? "any" : 1}
       min={min}
-      value={value}
+      value={typed ?? value}
       aria-label={label}
       className={cn("h-8 w-16 px-2 tabular-nums", className)}
+      onFocus={(e) => setTyped(e.currentTarget.value)}
+      onBlur={() => setTyped(null)}
       onChange={(e) => {
+        setTyped(e.currentTarget.value)
         const n = e.currentTarget.valueAsNumber
-        if (Number.isFinite(n) && n >= min) onValue(n)
+        if (Number.isFinite(n) && n >= min && (decimals || Number.isInteger(n))) onValue(n)
       }}
     />
   )

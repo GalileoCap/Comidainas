@@ -55,8 +55,8 @@ export function stepsOfDay(plan: Plan, day: Day): readonly Task[] {
 
 const NO_AHEAD = 0
 
-/** A recipe's own steps as tasks, to time the recipe alone. */
-export const recipeTasks = (recipe: Recipe): readonly Task[] =>
+/** A recipe's own steps as tasks, to time the recipe alone. A draft in the form times the same way. */
+export const recipeTasks = (recipe: Pick<Recipe, "name" | "steps">): readonly Task[] =>
   recipe.steps.map((step, i) => ({
     ...step,
     id: String(i),
@@ -131,8 +131,10 @@ export function schedule(
 
 const NONE = 0
 
-export const recipeMinutes = (recipe: Recipe, utensils: Readonly<Record<string, number>>): number =>
-  schedule(recipeTasks(recipe), utensils).total
+export const recipeMinutes = (
+  recipe: Pick<Recipe, "name" | "steps">,
+  utensils: Readonly<Record<string, number>>,
+): number => schedule(recipeTasks(recipe), utensils).total
 
 export const dayMinutes = (plan: Plan, day: Day): number =>
   schedule(stepsOfDay(plan, day), plan.utensils).total

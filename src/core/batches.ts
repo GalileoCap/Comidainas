@@ -50,6 +50,12 @@ export const batches = (plan: Plan): readonly Batch[] =>
     return b ? [b] : []
   })
 
+/** The plan as decided: without the recommender's proposals. */
+export const withoutProposals = (plan: Plan): Plan => ({
+  ...plan,
+  cookings: plan.cookings.filter((c) => c.proposal === undefined),
+})
+
 export const lastDay = (b: Batch): Day => addDays(b.expires, -1)
 
 export const edible = (b: Batch, day: Day): boolean => b.cooking.day <= day && day < b.expires
@@ -120,3 +126,32 @@ export function destinations(
   }
   return out
 }
+
+/**
+ * The batches a meal can take by hand: confirmed meal batches edible that day, with free plates
+ * or already served there.
+ */
+export function choosable(plan: Plan, day: Day, meal: Meal): readonly Batch[] {
+  const entry = mealAt(plan, day, meal)
+  const has = (b: Batch): boolean =>
+    entry.where === "home" && entry.servings.some((s) => s.cooking === b.cooking.id)
+  return batches(plan).filter(
+    (b) =>
+      !b.snack &&
+      b.cooking.proposal === undefined &&
+      edible(b, day) &&
+      (free(plan, b) > 0 || has(b)),
+  )
+}
+
+/** A batch in the fridge at the end of a day, with the plates left (null for a snack). */
+export type InFridge = { readonly batch: Batch; readonly left: number | null }
+
+/** What is in the fridge when the day ends: confirmed batches still edible, with plates left. */
+export const fridge = (plan: Plan, day: Day): readonly InFridge[] =>
+  batches(plan)
+    .filter((b) => b.cooking.proposal === undefined && edible(b, day))
+    .map((batch) => ({
+      batch,
+      left: batch.snack ? null : batch.produced - assigned(plan, batch.cooking.id, day),
+    }))

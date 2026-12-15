@@ -1,6 +1,6 @@
 // The fewest trips to the shop that buy every ingredient fresh enough (A6).
 
-import { batches } from "./batches"
+import { batches, withoutProposals } from "./batches"
 import { addDays, type Day, weekday } from "./days"
 import type { CookingId, IngredientId, Plan } from "./model"
 
@@ -94,3 +94,9 @@ export function shopping(plan: Plan, today: Day): Shopping {
 }
 
 export const boughtKey = (day: Day, ingredient: IngredientId): string => `${day}|${ingredient}`
+
+const NO_ITEMS: readonly ShoppingItem[] = []
+
+/** What to buy on `day` for the cookings decided so far, none when it is not a trip. */
+export const tripOn = (plan: Plan, day: Day, today: Day): readonly ShoppingItem[] =>
+  shopping(withoutProposals(plan), today).trips.get(day) ?? NO_ITEMS

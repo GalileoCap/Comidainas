@@ -59,3 +59,7 @@ export const amount = (n: number): string =>
 /** "1 plato", "3 platos" */
 export const plural = (n: number, one: string, many: string): string =>
   `${n} ${n === 1 ? one : many}`
+
+/** Where a plate eaten on `day` comes from: "de hoy", "de ayer", "del lun 14". */
+export const madeWhen = (cooked: Day, day: Day): string =>
+  cooked === day ? "de hoy" : addDays(cooked, 1) === day ? "de ayer" : `del ${short(cooked)}`

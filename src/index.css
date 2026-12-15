@@ -6,6 +6,13 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-good: var(--good);
+  --color-cook: var(--cook);
+  --color-cook-line: var(--cook-line);
+  --color-cook-ink: var(--cook-ink);
+  --color-primary-soft: var(--primary-soft);
   --font-heading: var(--font-sans);
   --font-sans: "Geist Variable", sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
@@ -55,8 +62,15 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
+  --primary: #0a66d8;
+  --primary-foreground: #ffffff;
+  --primary-soft: #eaf2fd;
+  --bad: #c9182b;
+  --bad-soft: #fdecee;
+  --good: #2d8a4e;
+  --cook: #f7f5f0;
+  --cook-line: #ebe5d8;
+  --cook-ink: #8a6d3b;
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
@@ -122,7 +136,7 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-[15px] text-foreground;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {

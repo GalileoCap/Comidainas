@@ -6,7 +6,8 @@ import { VitePWA } from "vite-plugin-pwa"
 import { defineConfig } from "vitest/config"
 
 export default defineConfig({
-  base: "/comidainas/",
+  // Served at the root of its own domain, comidainas.smplworks.net.
+  base: "/",
   plugins: [
     // Writes the class-merging tables that src/lib/cn.ts loads, fitted to the classes in src.
     cn({ content: ["src/**/*.{ts,tsx}"], out: "generated/cn-tables.ts" }),

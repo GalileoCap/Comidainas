@@ -50,11 +50,20 @@ export const batches = (plan: Plan): readonly Batch[] =>
     return b ? [b] : []
   })
 
-/** The plan as decided: without the recommender's proposals. */
-export const withoutProposals = (plan: Plan): Plan => ({
-  ...plan,
-  cookings: plan.cookings.filter((c) => c.proposal === undefined),
-})
+/** The plan as decided: without the recommender's proposals and the plates they serve. */
+export function withoutProposals(plan: Plan): Plan {
+  const proposed = new Set(plan.cookings.filter((c) => c.proposal).map((c) => c.id))
+  if (proposed.size === 0) return plan
+  const meals = Object.fromEntries(
+    Object.entries(plan.meals).map(([k, m]) => [
+      k,
+      m.where === "home"
+        ? { ...m, servings: m.servings.filter((s) => !proposed.has(s.cooking)) }
+        : m,
+    ]),
+  )
+  return { ...plan, cookings: plan.cookings.filter((c) => !proposed.has(c.id)), meals }
+}
 
 export const lastDay = (b: Batch): Day => addDays(b.expires, -1)
 

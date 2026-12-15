@@ -100,3 +100,7 @@ const NO_ITEMS: readonly ShoppingItem[] = []
 /** What to buy on `day` for the cookings decided so far, none when it is not a trip. */
 export const tripOn = (plan: Plan, day: Day, today: Day): readonly ShoppingItem[] =>
   shopping(withoutProposals(plan), today).trips.get(day) ?? NO_ITEMS
+
+/** How many of a trip's items are ticked. */
+export const boughtCount = (plan: Plan, day: Day, items: readonly ShoppingItem[]): number =>
+  items.filter((i) => plan.bought.includes(boughtKey(day, i.ingredient))).length

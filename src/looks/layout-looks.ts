@@ -1,0 +1,14 @@
+// What every screen shares: the page, its title row and the notice under it.
+export const layout = {
+  shell: "grid h-dvh grid-rows-[1fr_auto] md:grid-cols-[210px_1fr] md:grid-rows-none",
+  main: "min-w-0 overflow-auto",
+  page: "mx-auto max-w-[920px] px-4.5 pt-7 pb-10 md:px-8 md:pt-11 md:pb-20",
+  head: "flex flex-wrap items-baseline gap-2.5",
+  title: "text-[30px] leading-tight font-bold tracking-tight",
+  muted: "text-muted-foreground",
+  faint: "text-muted-foreground/60",
+  grow: "flex-1",
+  banner: "mt-4.5 flex flex-wrap items-center gap-2 rounded-xl bg-primary-soft px-4 py-3",
+  problem: "flex flex-wrap items-center gap-2 bg-bad-soft px-4 py-2 text-bad",
+  section: "mt-7 mb-1.5 flex items-center gap-2 font-semibold",
+} as const

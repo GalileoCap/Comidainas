@@ -71,24 +71,27 @@ export function Chip({
   )
 }
 
-/** A whole number typed in, at least `min`. A blank or partial entry is not passed on. */
+/** A number typed in, at least `min`, whole unless `decimals`. A blank or partial entry is not passed on. */
 export function NumberField({
   value,
   onValue,
   min,
   label,
+  decimals,
   className,
 }: {
   readonly value: number
   readonly onValue: (n: number) => void
   readonly min: number
   readonly label: string
+  readonly decimals?: boolean
   readonly className?: string
 }) {
   return (
     <Input
       type="number"
-      inputMode="numeric"
+      inputMode={decimals ? "decimal" : "numeric"}
+      step={decimals ? "any" : 1}
       min={min}
       value={value}
       aria-label={label}

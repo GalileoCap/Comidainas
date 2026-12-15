@@ -1,0 +1,86 @@
+// The screens, with undo and redo: a sidebar on the computer, a bar at the bottom on the phone.
+import { cn } from "cn"
+import {
+  CalendarDaysIcon,
+  CookingPotIcon,
+  DatabaseIcon,
+  type LucideIcon,
+  Redo2Icon,
+  Undo2Icon,
+  UtensilsIcon,
+} from "lucide-react"
+import { type Route, routeHash } from "@/core/route"
+import { redo, undo } from "@/effects/store"
+import { IconButton } from "./controls"
+
+type Item = {
+  readonly to: Route
+  readonly text: string
+  readonly icon: LucideIcon
+  readonly here: (r: Route) => boolean
+}
+
+const ITEMS: readonly Item[] = [
+  {
+    to: { screen: "today", day: null },
+    text: "Hoy",
+    icon: CalendarDaysIcon,
+    here: (r) => r.screen === "today",
+  },
+  {
+    to: { screen: "week", start: null },
+    text: "Semana",
+    icon: UtensilsIcon,
+    here: (r) => r.screen === "week",
+  },
+  {
+    to: { screen: "recipes", recipe: null },
+    text: "Recetas",
+    icon: CookingPotIcon,
+    here: (r) => r.screen === "recipes" || r.screen === "recipe-edit",
+  },
+  { to: { screen: "data" }, text: "Datos", icon: DatabaseIcon, here: (r) => r.screen === "data" },
+]
+
+export function Nav({
+  route,
+  holes,
+  canUndo,
+  canRedo,
+}: {
+  readonly route: Route
+  /** Meals from today to the end of the week with fewer plates than diners. */
+  readonly holes: number
+  readonly canUndo: boolean
+  readonly canRedo: boolean
+}) {
+  return (
+    <nav className="order-2 flex items-center justify-around border-t bg-muted p-1.5 md:order-none md:block md:border-t-0 md:border-r md:px-3 md:py-6">
+      <div className="hidden px-3 pb-5 text-base font-bold text-primary md:block">Comidainas</div>
+      {ITEMS.map((it) => {
+        const Icon = it.icon
+        return (
+          <a
+            key={it.text}
+            href={routeHash(it.to)}
+            aria-current={it.here(route) ? "page" : undefined}
+            className={cn(
+              "flex items-center gap-2.5 rounded-lg px-3 py-2 max-md:flex-col max-md:gap-0.5 max-md:text-xs md:mb-0.5",
+              it.here(route) ? "bg-black/8 font-semibold" : "hover:bg-black/5",
+            )}
+          >
+            <Icon className="size-4" />
+            {it.text}
+            {it.text === "Semana" && holes > 0 && (
+              <span className="text-xs font-medium text-bad md:ml-auto">{holes}</span>
+            )}
+          </a>
+        )
+      })}
+      <div className="flex gap-0.5 md:px-1.5 md:pt-4">
+        <IconButton icon={Undo2Icon} label="Deshacer (⌘Z)" disabled={!canUndo} onClick={undo} />
+        <IconButton icon={Redo2Icon} label="Rehacer (⇧⌘Z)" disabled={!canRedo} onClick={redo} />
+      </div>
+    </nav>
+  )
+}

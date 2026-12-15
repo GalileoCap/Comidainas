@@ -1,4 +1,5 @@
 // The alarm's sound, and keeping the screen on while cooking.
+import { useSyncExternalStore } from "react"
 import { err, ok, type Result } from "@/core/result"
 
 /** A short tone: the pitch, and how long it lasts. */
@@ -6,6 +7,9 @@ const BEEP_HZ = 880
 const BEEP_SECONDS = 0.25
 
 let context: AudioContext | null = null
+/** Set once a beep fails, so the screen can say the alarms are silent. */
+let silent = false
+const listeners = new Set<() => void>()
 
 /**
  * Play a short tone. A browser without audio, or one that has not let the page play sound yet,
@@ -23,9 +27,24 @@ export function beep(): Result<null, "no-audio"> {
     osc.stop(context.currentTime + BEEP_SECONDS)
     return ok(null)
   } catch {
+    if (!silent) {
+      silent = true
+      for (const l of listeners) l()
+    }
     return err("no-audio")
   }
 }
+
+const subscribe = (l: () => void): (() => void) => {
+  listeners.add(l)
+  return () => listeners.delete(l)
+}
+
+/**
+ * Whether a beep has failed in this tab.
+ * @effects reads the sound state
+ */
+export const useSilent = (): boolean => useSyncExternalStore(subscribe, () => silent)
 
 /**
  * Keep the screen on until the returned function is called. A browser without the Wake Lock API

@@ -31,6 +31,7 @@ const confirmed = (c: Cooking): Cooking => ({
   recipe: c.recipe,
   day: c.day,
   mult: c.mult,
+  ...(c.manual && { manual: c.manual }),
 })
 
 export function addCooking(plan: Plan, recipe: RecipeId, day: Day): Plan {
@@ -103,14 +104,23 @@ const editMeal = (plan: Plan, day: Day, meal: Meal, f: (m: MealEntry) => MealEnt
 
 /**
  * Choose a batch for a meal by hand: it takes the free plates it needs without taking any from
- * other meals, and the meal leaves the automatic share. Choosing it again removes it.
+ * other meals, and the meal leaves the automatic share. Choosing it again removes it, and the
+ * plates it frees stay free: the automatic share sends them to no other meal.
  */
 export function choose(plan: Plan, day: Day, meal: Meal, id: CookingId, free: number): Plan {
+  const entry = mealAt(plan, day, meal)
+  if (entry.where === "home" && entry.servings.some((s) => s.cooking === id)) {
+    const servings = entry.servings.filter((s) => s.cooking !== id)
+    const left: MealEntry = { where: "home", diners: entry.diners, servings }
+    return withMeal(
+      mapCooking(plan, id, (c) => ({ ...c, manual: true })),
+      day,
+      meal,
+      servings.length > 0 ? { ...left, manual: true } : left,
+    )
+  }
   return editMeal(plan, day, meal, (m) => {
     if (m.where !== "home") return m
-    if (m.servings.some((s) => s.cooking === id)) {
-      return { ...m, manual: true, servings: m.servings.filter((s) => s.cooking !== id) }
-    }
     const take = Math.min(m.diners, free)
     let room = m.diners - take
     const others = m.servings.flatMap((s) => {
@@ -199,6 +209,16 @@ export const eatOut = (plan: Plan, day: Day, meal: Meal): Plan =>
 
 export const eatHome = (plan: Plan, day: Day, meal: Meal): Plan =>
   editMeal(plan, day, meal, (m) => ({ where: "home", diners: m.diners, servings: [] }))
+
+/** Give a cooking's free plates back to the automatic share. */
+export const shareCooking = (plan: Plan, id: CookingId): Plan =>
+  mapCooking(plan, id, (c) => ({
+    id: c.id,
+    recipe: c.recipe,
+    day: c.day,
+    mult: c.mult,
+    ...(c.proposal && { proposal: c.proposal }),
+  }))
 
 /** Give a meal back to the automatic share. */
 export const autoShare = (plan: Plan, day: Day, meal: Meal): Plan =>

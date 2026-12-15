@@ -234,7 +234,14 @@ function cooking(v: unknown, at: string): Cooking | Bad {
   if (d instanceof Bad) return d
   if (mult instanceof Bad) return mult
   if (proposal instanceof Bad) return proposal
-  const base = { id: cookingId(id), recipe: recipeId(rid), day: d, mult }
+  if (o["manual"] !== undefined && o["manual"] !== true) return new Bad(`${at}.manual`)
+  const base = {
+    id: cookingId(id),
+    recipe: recipeId(rid),
+    day: d,
+    mult,
+    ...(o["manual"] === true && { manual: true as const }),
+  }
   return proposal ? { ...base, proposal } : base
 }
 

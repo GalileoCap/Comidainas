@@ -17,15 +17,17 @@ function span(bs: readonly Batch[]): readonly Day[] {
 
 /**
  * Fill every meal at home that lacks plates, in meal order, from the batches edible that day.
- * Meals chosen by hand keep what they have. Snacks are not shared out.
+ * Meals chosen by hand keep what they have, and one left empty is filled like any other. Snacks
+ * and cookings the owner took plates out of are not shared out.
  */
 export function share(plan: Plan): Plan {
-  const bs = batches(plan).filter((b) => !b.snack)
+  const bs = batches(plan).filter((b) => !b.snack && !b.cooking.manual)
   let out = plan
   for (const day of span(bs)) {
     for (const meal of MEALS) {
-      const entry = mealAt(out, day, meal)
-      if (entry.where !== "home" || entry.manual) continue
+      const held = mealAt(out, day, meal)
+      if (held.where !== "home" || (held.manual && held.servings.length > 0)) continue
+      const entry = { where: held.where, diners: held.diners, servings: held.servings }
       let need = entry.diners - covered(entry)
       if (need <= 0) continue
       const servings: Serving[] = [...entry.servings]

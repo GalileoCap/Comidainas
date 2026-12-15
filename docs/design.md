@@ -46,7 +46,7 @@ Todos son funciones puras del documento de datos y la fecha de hoy (`A2`, núcle
 | --- | --- |
 | Platos de una tanda en un día | Los producidos menos los asignados hasta ese día. Comible desde el día de la cocción hasta `cocción + días que dura − 1`. |
 | Avisos del calendario | Una comida en casa con menos platos que personas, un plato de una tanda vencida, una tanda que vence con platos sin asignar, una meta sin cumplir, una cocción en un día sin cocinar. |
-| Repartir platos | Recorre las comidas en orden y sirve la tanda que vence primero, y entre dos que vencen el mismo día, la más chica (`A15`, repartir sin desperdicio). Así se come la mayor cantidad de platos posible. Los snacks no se reparten. |
+| Repartir platos | Recorre las comidas en orden y sirve la tanda que vence primero, y entre dos que vencen el mismo día, la más chica (`A15`, repartir sin desperdicio). Así se come la mayor cantidad de platos posible. Los snacks no se reparten. Una comida elegida a mano conserva lo que tiene, y si queda vacía vuelve al reparto. Los platos que el owner saca de una comida quedan sin asignar y no van a otra, hasta que pide el reparto automático de esa cocción. |
 | Idas a comprar | Ver abajo. Incluye los snacks. |
 | Prep | Un paso adelantable va al último día de su ventana, antes de la cocción, en que ya se cocina otra cosa. Sin ninguno, va lo más tarde que deja la ventana (`A19`). |
 | Orden de cocina | Ver abajo. |

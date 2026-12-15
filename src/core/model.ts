@@ -90,6 +90,8 @@ export type Cooking = {
   readonly mult: number
   /** Set while the cooking is the recommender's proposal, with its reasons. */
   readonly proposal?: { readonly reasons: readonly string[] }
+  /** The owner took its plates out of a meal: the automatic share leaves its free plates alone. */
+  readonly manual?: true
 }
 
 export type Serving = { readonly cooking: CookingId; readonly plates: Plates }

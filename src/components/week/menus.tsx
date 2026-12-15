@@ -3,7 +3,7 @@ import { CalendarDaysIcon, CircleDotIcon, Trash2Icon } from "lucide-react"
 import { Fragment, useState } from "react"
 import { type Batch, free, lastDay, lost } from "@/core/batches"
 import type { Day } from "@/core/days"
-import { accept, addCooking, removeCooking, setMult, setNoCook } from "@/core/edits"
+import { accept, addCooking, removeCooking, setMult, setNoCook, shareCooking } from "@/core/edits"
 import { hm, relative, short } from "@/core/format"
 import { recipeMinutes } from "@/core/kitchen"
 import { type Cooking, type Plan, recipeId } from "@/core/model"
@@ -98,6 +98,9 @@ export function CookingMenu({
             Otra
           </MenuItem>
         </>
+      )}
+      {c.manual && !batch.snack && left > 0 && (
+        <MenuItem onClick={() => act((p) => shareCooking(p, c.id))}>Reparto automático</MenuItem>
       )}
       <MenuItem
         onClick={() => {

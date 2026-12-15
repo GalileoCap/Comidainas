@@ -152,3 +152,15 @@ El owner concluyó que el problema no son las celdas sino la idea de la tabla, y
 | Agenda | Un día debajo del otro, como Hoy. El día de cocción dice qué se cocina y lo que rinde, y cada comida dice de dónde viene ("del lun 14, 2 de 6"). | Igual, en una columna. |
 
 Probadas en el navegador a 1400 px y en teléfono, con propuestas, Aceptar desde una card y una cocción arrastrada en la línea de tiempo.
+
+### Segunda vuelta de Cocciones
+
+El owner eligió seguir con Cocciones, pero la información separada en dos bloques (las cocciones arriba y los días abajo) queda rara, y no se lee qué día se hace cada cosa. Ahora es una sola lista de días con tres columnas:
+
+| Columna | Qué muestra |
+| --- | --- |
+| El día | El nombre, si es hoy, y el tiempo total en la cocina o "no cocinás". |
+| Qué hacés | La ida a comprar si toca ese día, la card de cada cocción con lo que rinde y a qué comidas va cada plato, y el botón para cocinar ese día, que también recibe recetas arrastradas. Un día que preferís no cocinar lo dice en el botón. |
+| Qué comés | El almuerzo y la cena, cada plato con la cocción de donde sale ("del lun 14, 2 de 6"), o afuera, sin planificar o lo que falta. |
+
+En el teléfono las columnas se apilan dentro de cada día. Probada a 1400 px y en teléfono, con Completar y Aceptar desde una card.

@@ -172,32 +172,38 @@
   .ptools .ok { color: #fff; background: var(--acc); border-color: var(--acc); font-weight: 500; }
   .ml { display: inline; margin-right: 14px; }
   .ml > .mut { margin-left: 4px; }
-  .ccs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
-  .cc { border: 1px solid var(--line); border-top: 5px solid var(--c); border-radius: 14px; padding: 14px 18px 16px; background: #fff; cursor: pointer; }
-  .cc:hover { border-color: #c7c7cc; border-top-color: var(--c); }
-  .cc.prop { border-style: dashed; border-top-style: solid; background: #fcfdff; }
+  .sds { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .sd { display: grid; grid-template-columns: 130px minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; padding: 16px 20px; border-top: 1px solid var(--line); align-items: start; }
+  .sd:first-child { border-top: 0; }
+  .sd.cab { padding: 10px 20px; background: #fafafa; color: var(--mut); font-size: 13px; }
+  .sd.hoy { background: color-mix(in srgb, var(--acc) 4%, white); box-shadow: inset 4px 0 0 var(--acc); }
+  .sd.hoy .sdd b { color: var(--acc); }
+  .sd.pasado { opacity: .5; }
+  .sdd { display: flex; flex-direction: column; cursor: pointer; }
+  .sdd b { font-size: 17px; }
+  .sdd small { color: var(--mut); font-size: 13px; }
+  .sdh { display: flex; flex-direction: column; gap: 10px; min-height: 28px; }
+  .cc { border: 1px solid var(--line); border-left: 5px solid var(--c); border-radius: 12px; padding: 10px 14px 12px; background: #fff; cursor: pointer; }
+  .cc:hover { border-color: #c7c7cc; border-left-color: var(--c); }
+  .cc.prop { border-style: dashed; border-left-style: solid; background: #fcfdff; }
   .cc.prop .ccn { color: var(--acc); }
-  .cch { display: flex; justify-content: space-between; color: var(--mut); font-size: 13px; }
-  .ccn { font-size: 19px; font-weight: 600; margin: 4px 0 2px; }
-  .ccs { color: var(--mut); font-size: 13px; }
-  .vas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .ccn { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; }
+  .ccn .q { margin-left: auto; font-weight: 400; }
+  .ccs { color: var(--mut); font-size: 13px; margin-top: 2px; }
+  .vas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
   .va { background: color-mix(in srgb, var(--c) 12%, white); border-radius: 99px; padding: 3px 11px; font-size: 13px; }
   .va:hover { background: color-mix(in srgb, var(--c) 24%, white); }
-  .ccl { margin-top: 10px; font-size: 13px; display: flex; gap: 4px; align-items: center; }
-  .cc .why { margin-top: 10px; font-size: 13px; color: var(--mut); }
-  .addc { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 14px; }
-  .dz { border: 1px dashed #c7c7cc; background: #fff; border-radius: 8px; padding: 5px 12px; cursor: pointer; color: var(--mut); }
+  .ccl { font-size: 13px; display: inline-flex; gap: 4px; align-items: center; }
+  .cc .why { margin-top: 8px; font-size: 13px; color: var(--mut); }
+  .sdc { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+  .sdc .q { color: var(--mut); }
+  .dz { align-self: flex-start; border: 1px dashed #c7c7cc; background: #fff; border-radius: 8px; padding: 4px 12px; cursor: pointer; color: var(--mut); font-size: 13px; }
   .dz:hover { color: var(--ink); border-color: var(--acc); }
-  .dz.no { text-decoration: line-through; color: var(--faint); }
-  .crs { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
-  .cr { display: flex; align-items: baseline; gap: 18px; padding: 10px 18px; border-top: 1px solid var(--line); flex-wrap: wrap; }
-  .cr:first-child { border-top: 0; }
-  .cr.hoy .crd { color: var(--acc); }
-  .cr.pasado { opacity: .5; }
-  .crd { width: 110px; font-weight: 600; cursor: pointer; }
-  .crm { flex: 1; min-width: 230px; cursor: pointer; border-radius: 8px; padding: 2px 6px; margin: -2px -6px; }
-  .crm:hover { background: #f5f5f7; }
-  .crl, .agl { color: var(--mut); font-size: 13px; margin-right: 10px; }
+  .dz.otra { border-color: transparent; padding: 0 4px; margin-top: -4px; }
+  .sdm { display: flex; flex-direction: column; gap: 6px; }
+  .sdm > div { cursor: pointer; border-radius: 8px; padding: 4px 8px; margin: -4px -8px; }
+  .sdm > div:hover { background: #f5f5f7; }
+  .agl { color: var(--mut); font-size: 13px; margin-right: 10px; }
   .tl { display: grid; grid-template-columns: 220px repeat(7, minmax(0, 1fr)); row-gap: 10px; column-gap: 0; align-items: center; }
   .tlh { padding: 8px 10px; border-left: 1px solid var(--line); display: flex; gap: 6px; align-items: center; cursor: pointer; align-self: stretch; }
   .tlh.hoy b { color: var(--acc); }
@@ -351,7 +357,9 @@
     .rotulos { display: none; }
     .solo-compu { display: none; }
     .solo-tel { display: block; }
-    .crd { width: 100%; }
+    .sd { grid-template-columns: 1fr; gap: 12px; padding: 14px 16px; }
+    .sd.cab { display: none; }
+    .sdd { flex-direction: row; gap: 8px; align-items: baseline; }
     .agl { width: auto; }
     .agc .ptools { margin-left: 0; }
     .agd { padding: 4px 14px 8px; }
@@ -740,27 +748,35 @@ function comidaEnLinea(d, m, conOrigen) {
   return platos + (falta > 0 ? `<span class="falta-i">${I("alerta")} falta${falta > 1 ? "n" : ""} ${falta}</span>` : "");
 }
 
-// Dirección 1: las cocciones son lo principal, y las comidas se leen como su destino.
+// Dirección 1: un día por fila, con lo que hacés (comprar, cocinar y a dónde va cada plato) al lado de lo que comés.
 function vCocciones(ds) {
-  const cs = M.S.cocciones.filter((c) => ds.includes(c.fecha)).sort((a, b) => a.fecha.localeCompare(b.fecha));
+  const idas = M.idasAComprar().porIda;
   const card = (c) => {
     const lost = M.perdidos(c);
     const libres = M.esSnack(c) ? 0 : M.libres(c);
-    const destinos = M.esSnack(c) ? `<span class="mut">No va a las comidas.</span>`
-      : comidasDe(c).map(([d, m, p]) => `<span class="va" data-act="popcomida" data-d="${d}" data-m="${m}">${corto(d)}, ${m}${p > 1 ? ` <b>×${p}</b>` : ""}</span>`).join("") || `<span class="faint">Todavía no va a ninguna comida.</span>`;
-    return `<div class="cc ${c.propuesta ? "prop" : ""}" style="--c:${color(c.receta)}" draggable="true" data-drag="coc:${c.id}" data-act="popcoc" data-id="${c.id}" title="${c.propuesta ? esc(c.razones.join(", ")) : ""}">
-      <div class="cch"><span>${LARGO[M.weekday(c.fecha)]} ${Number(c.fecha.slice(8))}</span><span class="q">${M.hm(minutos(M.receta(c.receta)))} ${I("reloj")}</span></div>
-      <div class="ccn">${esc(M.receta(c.receta).nombre)}${c.mult > 1 ? ` ×${c.mult}` : ""}</div>
+    const destinos = M.esSnack(c) ? `<span class="mut">Snack, no va a las comidas</span>`
+      : comidasDe(c).map(([d, m, p]) => `<span class="va" data-act="popcomida" data-d="${d}" data-m="${m}">${d === c.fecha ? "hoy" : corto(d)}, ${m}${p > 1 ? ` <b>×${p}</b>` : ""}</span>`).join("") || `<span class="faint">Todavía no va a ninguna comida</span>`;
+    const resto = lost ? `<span class="ccl bad">${I("tacho")} se tiran ${lost}</span>` : libres > 0 ? `<span class="ccl mut">${libres} sin asignar</span>` : "";
+    return `<div class="cc ${c.propuesta ? "prop" : ""}" style="--c:${color(c.receta)}" draggable="true" data-drag="coc:${c.id}" data-act="popcoc" data-id="${c.id}">
+      <div class="ccn">${esc(M.receta(c.receta).nombre)}${c.mult > 1 ? ` ×${c.mult}` : ""}<span class="q">${M.hm(minutos(M.receta(c.receta)))} ${I("reloj")}</span></div>
       <div class="ccs">${rinde(c)}</div>
-      <div class="vas">${destinos}</div>
-      ${lost ? `<div class="ccl bad">${I("tacho")} se tiran ${lost}</div>` : libres > 0 ? `<div class="ccl mut">${libres} sin asignar</div>` : ""}
+      <div class="vas">${destinos}${resto}</div>
       ${c.propuesta ? `<div class="why">${esc(c.razones.join(", "))}</div>${herramientas(c)}` : ""}</div>`;
   };
-  const agregar = `<div class="addc"><span class="mut">Cocinar otro día:</span>${ds.map((d) => `<button class="dz ${M.S.sinCocinar.includes(d) ? "no" : ""}" data-drop="cook:${d}" data-act="popadd" data-d="${d}" title="${M.S.sinCocinar.includes(d) ? "Preferís no cocinar" : "Agregar una cocción"}">${M.NAMES[M.weekday(d)]} ${Number(d.slice(8))}</button>`).join("")}</div>`;
-  const filas = ds.map((d) => `<div class="cr ${d === HOY ? "hoy" : ""} ${d < HOY ? "pasado" : ""}"><span class="crd" data-act="popdia" data-d="${d}">${LARGO[M.weekday(d)]} ${Number(d.slice(8))}</span>
-    ${M.MEALS.map(([m, t]) => `<span class="crm" data-drop="meal:${d}|${m}" data-act="popcomida" data-d="${d}" data-m="${m}"><span class="crl">${t}</span>${comidaEnLinea(d, m, false)}</span>`).join("")}</div>`).join("");
-  return `<h3 class="sec first">${I("olla")} Esta semana cocinás</h3><div class="ccs-grid">${cs.map(card).join("")}</div>${agregar}
-    <h3 class="sec">${I("comer")} Qué comés cada día</h3><div class="crs">${filas}</div>`;
+  const filas = ds.map((d) => {
+    const cs = M.S.cocciones.filter((c) => c.fecha === d);
+    const no = M.S.sinCocinar.includes(d);
+    const t = M.ordenarCocina(M.pasosDelDia(d)).total;
+    const compra = idas[d] ? `<div class="sdc" title="${esc(Object.values(idas[d]).map((it) => nombreIng(it.ing)).join(", "))}">${I("carro")} Comprás <span class="q">${Object.keys(idas[d]).length} cosas, abajo en Compras</span></div>` : "";
+    const sumar = cs.length ? `<button class="dz otra" data-act="popadd" data-d="${d}">+ Cocinar otra</button>`
+      : `<button class="dz" data-act="popadd" data-d="${d}">${no ? "Preferís no cocinar" : "+ Cocinar"}</button>`;
+    const sub = t ? `${M.hm(t)} en la cocina` : no ? "no cocinás" : "";
+    return `<div class="sd ${d === HOY ? "hoy" : ""} ${d < HOY ? "pasado" : ""}">
+      <div class="sdd" data-act="popdia" data-d="${d}"><b>${LARGO[M.weekday(d)]} ${Number(d.slice(8))}</b><small>${[d === HOY ? "hoy" : "", sub].filter(Boolean).join(", ")}</small></div>
+      <div class="sdh" data-drop="cook:${d}">${compra}${cs.map(card).join("")}${sumar}</div>
+      <div class="sdm">${M.MEALS.map(([m, tt]) => `<div data-drop="meal:${d}|${m}" data-act="popcomida" data-d="${d}" data-m="${m}"><span class="agl">${tt}</span>${comidaEnLinea(d, m, true)}</div>`).join("")}</div></div>`;
+  }).join("");
+  return `<div class="sds"><div class="sd cab"><span></span><span>Qué hacés</span><span>Qué comés</span></div>${filas}</div>`;
 }
 
 // Dirección 2: una barra por cocción, del día que se cocina al último día que se come.

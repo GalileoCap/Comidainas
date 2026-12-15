@@ -121,11 +121,11 @@ export function propose(plan: Plan, week: readonly Day[], today: Day): Plan {
   return out
 }
 
-/** A proposal's recipe and multiplier, as the seen list of `another` records it. */
-export const proposalKey = (c: Pick<Cooking, "recipe" | "mult">): string => `${c.recipe}×${c.mult}`
+/** What the seen list of `another` records: the recipe, since the same one doubled is not another. */
+export const proposalKey = (c: Pick<Cooking, "recipe">): string => c.recipe
 
 /**
- * Replace a proposal with the next best for the same day, skipping those already seen there.
+ * Replace a proposal with the next best for the same day, skipping recipes already seen there.
  * Returns the plan without it, and no replacement, when every candidate has been seen.
  */
 export function another(
@@ -138,12 +138,12 @@ export function another(
   if (!old) return { plan, replaced: null }
   const without = share(removeCooking(plan, id))
   const c = best(without, week, [old.day], (x) =>
-    seen.includes(proposalKey({ recipe: x.recipe.id, mult: x.mult })),
+    seen.includes(proposalKey({ recipe: x.recipe.id })),
   )
   if (!c) return { plan: without, replaced: null }
   return {
     plan: addProposal(without, c),
-    replaced: proposalKey({ recipe: c.recipe.id, mult: c.mult }),
+    replaced: proposalKey({ recipe: c.recipe.id }),
   }
 }
 

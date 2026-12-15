@@ -245,10 +245,6 @@
   .agx { flex: 1; min-width: 0; }
   .agc .ptools { flex-basis: 100%; margin: 4px 0 0 96px; }
   h3.sec { font-size: 15px; margin: 32px 0 10px; display: flex; gap: 6px; align-items: center; }
-  .idas { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
-  .ida { border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
-  .ida ul { margin: 4px 0 0; padding: 0; list-style: none; color: var(--mut); columns: 2; column-gap: 18px; font-size: 14px; line-height: 1.8; }
-  .ida li { break-inside: avoid; }
 
   .cajon { position: fixed; right: 0; top: 0; bottom: 0; width: 320px; background: #fff; border-left: 1px solid var(--line); padding: 22px; overflow: auto; box-shadow: -8px 0 24px rgba(0, 0, 0, .05); z-index: 5; }
   .cajon .top { display: flex; align-items: center; margin-bottom: 10px; }
@@ -727,8 +723,6 @@ function vSemana() {
       <div class="dh" data-act="popdia" data-d="${d}"><b>${LARGO[M.weekday(d)]} ${Number(d.slice(8))}</b>${idas[d] ? `<span class="q" title="Ida a comprar">${I("carro")}</span>` : ""}</div>
       ${zonaCocinar(d)}${M.MEALS.map(([m, tt]) => zonaComida(d, m, tt)).join("")}${datos ? zonaHeladera(d) : ""}</div>`).join("");
   const metas = `<span class="metas" title="Metas de la semana">${M.metasDeLaSemana().map((mt) => `<span class="mcard ${mt.ok ? "ok" : "no"}">${mt.ok ? I("check") : I("alerta")}${esc(mt.cual)}<b>${mt.n}/${mt.min}</b></span>`).join("")}</span>`;
-  const idasSemana = Object.entries(idas).filter(([d]) => ds.includes(d));
-  const compras = `<h3 class="sec">${I("carro")} Compras</h3><div class="idas">${idasSemana.map(([d, items]) => `<div class="ida"><b>${LARGO[M.weekday(d)]} ${Number(d.slice(8))}</b> <span class="mut">${Object.keys(items).length} cosas</span><ul>${Object.values(items).map((it) => `<li>${M.fmt(it.cant)} ${M.S.ingredientes[it.ing].unidad} ${esc(nombreIng(it.ing))}</li>`).join("")}</ul></div>`).join("") || `<p class="mut">Nada que comprar.</p>`}</div>`;
   return `<div class="wk"><div class="wkhead"><h1>Semana</h1><span class="mut">${Number(ds[0].slice(8))} al ${Number(ds[6].slice(8))} de ${MESES[Number(ds[6].slice(5, 7)) - 1]}</span>
       <button class="nav" data-act="sem" data-v="-7">‹</button><button class="nav" data-act="sem" data-v="7">›</button>${metas}<span class="grow"></span>
       ${estado}${principal}<button class="btn ${cajon ? "on" : ""}" data-act="cajon">${I("olla")} Recetas</button></div>
@@ -737,7 +731,7 @@ function vSemana() {
     ${vistaSemana === "cocciones" ? vCocciones(ds)
     : vistaSemana === "linea" ? `<div class="solo-compu">${vLinea(ds)}</div><div class="solo-tel">${vAgenda(ds)}</div>`
     : vistaSemana === "agenda" ? vAgenda(ds)
-    : `<div class="dias c-${celdas}">${celdas === "lista" ? "" : `<div class="rotulos"><span></span><span>${I("olla")}Cocinar</span><span>${I("comer")}Almuerzo</span><span>${I("comer")}Cena</span>${datos ? `<span>${I("heladera")}Queda</span>` : ""}</div>`}${dias}</div>`}${compras}</div>`;
+    : `<div class="dias c-${celdas}">${celdas === "lista" ? "" : `<div class="rotulos"><span></span><span>${I("olla")}Cocinar</span><span>${I("comer")}Almuerzo</span><span>${I("comer")}Cena</span>${datos ? `<span>${I("heladera")}Queda</span>` : ""}</div>`}${dias}</div>`}</div>`;
 }
 
 // Las tres alternativas a la tabla, de docs/research/planificadores.md. Comparten estas piezas.

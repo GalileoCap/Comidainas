@@ -182,3 +182,7 @@ En el teléfono las columnas se apilan dentro de cada día. Probada a 1400 px y 
 ### Sin "Sin planificar"
 
 El owner decidió sacar el estado "Sin planificar": cada comida arranca en casa con las personas de siempre, y la única alternativa es afuera. Lo que dicen las vueltas anteriores sobre "sin planificar" ya no vale para G. Los mocks A a F y v1 lo conservan, porque quedan para archivar. El martes al mediodía de los datos de ejemplo pasó a estar en casa, y el reparto lo cubre con la tarta del lunes.
+
+### Sin la sección Compras
+
+El owner sacó la lista de compras de abajo de la Semana: repetía lo que ya abren las pastillas del carrito en cada día. Con esto el owner dio el mock por suficiente para implementar.

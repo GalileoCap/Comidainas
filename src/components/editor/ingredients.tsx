@@ -13,7 +13,6 @@ import {
   UNITS,
 } from "@/core/recipes"
 import { act, notify } from "@/effects/store"
-import { Tag } from "../card"
 import { Combobox } from "../combobox"
 import {
   IconButton,
@@ -136,9 +135,6 @@ export function IngredientRows({
                   placeholder={row.ingredient === null ? row.proposed.name || NEW_NAME : ""}
                   className="min-w-0 flex-1"
                 />
-                {ing?.incomplete && (
-                  <Tag title="Falta cargar su nutrición y su precio">incompleto</Tag>
-                )}
               </span>
               <IconButton icon={XIcon} label="Borrar" onClick={() => remove(i)} />
             </div>

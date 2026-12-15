@@ -2,13 +2,13 @@
 import { TriangleAlertIcon, UtensilsIcon } from "lucide-react"
 import type { Entry } from "@/catalogue/entry"
 import { NOTHING } from "@/catalogue/use-sample"
-import { Banner, Card, CardLabel, StepNumber, Tag } from "./card"
-import { Grid, Row } from "./layout"
+import { Banner, Card, CardLabel, StepNumber } from "./card"
+import { Grid } from "./layout"
 
 export const entry: Entry = {
   tier: "standard",
   name: "Tarjetas y avisos",
-  use: "Toda superficie sobre la página es una Card: `big` en Hoy, chica en la Semana y el editor. El tono dice de qué se trata. Un componente que además abre un menú usa cardClass en vez de Card. Banner pide algo con sus acciones; Tag pega una palabra a un nombre; StepNumber numera un paso.",
+  use: "Toda superficie sobre la página es una Card: `big` en Hoy, chica en la Semana y el editor. El tono dice de qué se trata. Un componente que además abre un menú usa cardClass en vez de Card. Banner pide algo con sus acciones, y StepNumber numera un paso.",
   variants: [
     {
       name: "Tonos",
@@ -47,17 +47,9 @@ export const entry: Entry = {
       ),
     },
     {
-      name: "Marcas",
-      about:
-        "Un ingrediente sin completar, y el número de un paso en el vino; en una receta toma su color (ver Receta para leer).",
-      draw: () => (
-        <Row gap="md">
-          <span>
-            Banana<Tag title="Falta cargar su nutrición y su precio">incompleto</Tag>
-          </span>
-          <StepNumber n={1} />
-        </Row>
-      ),
+      name: "Número de paso",
+      about: "En el vino. En una receta toma su color (ver Receta para leer).",
+      draw: () => <StepNumber n={1} />,
     },
   ],
 }

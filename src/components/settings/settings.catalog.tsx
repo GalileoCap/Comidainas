@@ -33,7 +33,7 @@ export const entry: Entry = {
     },
     {
       name: "Ingredientes",
-      about: "Con una especia y uno incompleto.",
+      about: "Con una especia.",
       draw: () => <Kitchen part="ingredients" />,
     },
     { name: "Archivo", about: "Exportar e importar.", draw: File },

@@ -15,7 +15,6 @@ import {
   setUsualDiners,
 } from "@/core/settings"
 import { act, notify } from "@/effects/store"
-import { Tag } from "../card"
 import {
   CommitField,
   IconButton,
@@ -178,7 +177,6 @@ function IngredientRow({
           aria-label={`Nombre de ${ing.name}`}
           className="min-w-0 flex-1 border-transparent bg-transparent px-1.5 shadow-none hover:border-input"
         />
-        {ing.incomplete && <Tag title="Falta cargar su nutrición y su precio">incompleto</Tag>}
       </span>
       <SelectField
         label={`Tipo de ${ing.name}`}

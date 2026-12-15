@@ -122,18 +122,6 @@ export const pillClass = ({ done }: { readonly done?: boolean }): string =>
     done && "text-muted-foreground",
   )
 
-/** A word stuck to a name, such as an ingredient still incomplete. */
-export function Tag({ title, children }: { readonly title: string; readonly children: ReactNode }) {
-  return (
-    <span
-      title={title}
-      className="ml-1.5 rounded-sm bg-cook-line px-1.25 text-xs whitespace-nowrap text-cook-ink"
-    >
-      {children}
-    </span>
-  )
-}
-
 /** A number in a circle: a step's place, in its recipe's color when `tinted`, else the wine. */
 export function StepNumber({ n, tinted }: { readonly n: number; readonly tinted?: boolean }) {
   return (

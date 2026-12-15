@@ -8,7 +8,7 @@ import { activeMinutes, recipeMinutes, stepDeps } from "@/core/kitchen"
 import type { Plan, Recipe, Step } from "@/core/model"
 import { go } from "@/effects/location"
 import { cn } from "@/lib/cn"
-import { StepNumber, Tag } from "../card"
+import { StepNumber } from "../card"
 import { PageHead, Section, Text } from "../layout"
 import { tint } from "../tint"
 
@@ -94,12 +94,7 @@ export function RecipeRead({ plan, recipe: r }: { readonly plan: Plan; readonly 
                 return (
                   <Ruled key={i.ingredient}>
                     <b className="font-semibold tabular-nums">{quantity(ing, i.amount)}</b>
-                    <span>
-                      {ing ? ing.name : i.ingredient}
-                      {ing?.incomplete && (
-                        <Tag title="Falta cargar su nutrición y su precio">incompleto</Tag>
-                      )}
-                    </span>
+                    <span>{ing ? ing.name : i.ingredient}</span>
                   </Ruled>
                 )
               })}

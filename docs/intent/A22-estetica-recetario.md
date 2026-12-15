@@ -2,7 +2,7 @@
 id: A22
 from: [O4]
 source: owner
-status: decided 2026-12-14
+status: validated 2026-12-15
 kind: design
 implemented_by: [src/index.css, src/components/nav.tsx, src/components/layout.tsx, public/icon.svg]
 proven_by: [unproven]

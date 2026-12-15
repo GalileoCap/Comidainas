@@ -2,7 +2,7 @@
 id: A23
 from: [O4]
 source: owner
-status: decided 2026-12-14
+status: validated 2026-12-15
 kind: design
 implemented_by: [src/components, src/catalogue, src/index.css, lint/ast-grep/rules/tsx-view-composes.yml, scripts/catalogue.ts, docs/research/estandarizacion-lane2.md]
 proven_by: [unproven]

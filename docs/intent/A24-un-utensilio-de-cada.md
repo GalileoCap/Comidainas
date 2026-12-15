@@ -2,7 +2,7 @@
 id: A24
 from: [O10]
 source: owner
-status: decided 2026-12-15
+status: validated 2026-12-15
 kind: behaviour
 implemented_by: [src/core/model.ts, src/core/kitchen.ts, src/core/document.ts, src/components/settings/kitchen.tsx]
 proven_by: [unproven]

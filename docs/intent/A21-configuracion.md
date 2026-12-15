@@ -2,7 +2,7 @@
 id: A21
 from: [O1, O7, O10]
 source: owner
-status: decided 2026-12-14
+status: validated 2026-12-15
 kind: behaviour
 implemented_by: [src/views/settings.tsx, src/core/settings.ts, src/effects/theme.ts]
 proven_by: [unproven]

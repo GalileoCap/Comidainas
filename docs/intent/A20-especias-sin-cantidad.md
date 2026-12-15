@@ -2,7 +2,7 @@
 id: A20
 from: [O2]
 source: owner
-status: decided 2026-12-14
+status: validated 2026-12-15
 kind: behaviour
 implemented_by: [src/core/model.ts, src/core/shopping.ts]
 proven_by: [src/core/shopping.test.ts]

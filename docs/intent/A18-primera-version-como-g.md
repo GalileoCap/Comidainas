@@ -2,7 +2,7 @@
 id: A18
 from: [O4, O1, O2, O3, O9]
 source: owner
-status: decided 2026-12-14
+status: validated 2026-12-15
 kind: behaviour
 implemented_by: [docs/implementacion.md]
 proven_by: [unproven]

@@ -10,7 +10,7 @@ Hecho el 2026-12-14: `main` está en `GalileoCap/Comidainas` y el workflow `page
 
 ### Forzar HTTPS
 
-Sin HTTPS el service worker no se registra, así que la app no anda offline (`C1`). GitHub emite el certificado del dominio solo, en hasta una hora después de publicar. Cuando `https://comidainas.smplworks.net/` abra sin error de certificado, marcar Enforce HTTPS en Settings, Pages.
+Hecho el 2026-12-15: el certificado ya estaba emitido y el owner marcó Enforce HTTPS.
 
 ### Publicar en cada push
 

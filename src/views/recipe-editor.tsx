@@ -74,7 +74,12 @@ export function RecipeEditor({
       <div className={looks.head}>
         <span className={layout.muted}>{existing ? "Editar receta" : "Nueva receta"}</span>
         <span className={layout.grow} />
-        <Button variant="outline" aria-pressed={pasting} onClick={() => setPasting(!pasting)}>
+        <Button
+          variant="outline"
+          aria-pressed={pasting}
+          className={layout.pressed}
+          onClick={() => setPasting(!pasting)}
+        >
           Pegar texto
         </Button>
         <Button variant="outline" onClick={leave}>

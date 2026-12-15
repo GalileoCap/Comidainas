@@ -6,6 +6,21 @@
       "runtimeExecutable": "/usr/bin/python3",
       "runtimeArgs": ["-m", "http.server", "8731", "--directory", "mocks"],
       "port": 8731
+    },
+    {
+      "name": "app",
+      "runtimeExecutable": "nix",
+      "runtimeArgs": [
+        "develop",
+        "--command",
+        "pnpm",
+        "exec",
+        "vite",
+        "--port",
+        "5174",
+        "--strictPort"
+      ],
+      "port": 5174
     }
   ]
 }

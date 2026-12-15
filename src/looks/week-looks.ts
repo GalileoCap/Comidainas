@@ -20,7 +20,7 @@ export const week = {
   cooks: "flex min-h-7 flex-col gap-2.5",
   over: "rounded-lg outline-2 -outline-offset-2 outline-primary",
   cook: "rounded-xl border border-l-[5px] border-l-(--c) bg-background px-3.5 pt-2.5 pb-3 hover:border-foreground/25 hover:border-l-(--c)",
-  proposal: "border-dashed border-l-solid bg-[#fcfdff]",
+  proposal: "border-dashed [border-left-style:solid] bg-[#fcfdff]",
   cookName: "flex items-center gap-2 text-base font-semibold",
   cookNameProposal: "text-primary",
   cookTime: "ml-auto font-normal",

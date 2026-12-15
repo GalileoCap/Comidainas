@@ -66,9 +66,14 @@ export function WeekView({
     const before = seen[c.day]
     const list = before === undefined ? [proposalKey(c)] : before
     const next = another(plan, days, c.id, list)
+    if (next.replaced === null) {
+      // Nothing new to offer: the proposal stays, and the next "Otra" starts over.
+      notify("No hay otra receta para ese día")
+      setSeen({ ...seen, [c.day]: [] })
+      return
+    }
     act(() => next.plan)
-    if (next.replaced === null) notify("No hay otra receta para ese día")
-    setSeen({ ...seen, [c.day]: next.replaced === null ? [] : [...list, next.replaced] })
+    setSeen({ ...seen, [c.day]: [...list, next.replaced] })
   }
 
   return (
@@ -132,7 +137,7 @@ export function WeekView({
         <Button
           variant="outline"
           aria-pressed={drawer}
-          className={looks.drawerButton}
+          className={cn(looks.drawerButton, layout.pressed)}
           onClick={() => setDrawer(!drawer)}
         >
           <CookingPotIcon />

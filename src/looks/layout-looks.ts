@@ -14,5 +14,7 @@ export const layout = {
   iconText: "inline-flex items-center gap-1.5 [&>svg]:size-4",
   /** A small gray line under something. */
   note: "text-[13px] text-muted-foreground",
+  /** An outline button that stays on while what it opens is open. */
+  pressed: "aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary",
   section: "mt-7 mb-1.5 flex items-center gap-2 font-semibold",
 } as const

@@ -341,7 +341,8 @@ function MealCard({
                   proposal={b.cooking.proposal !== undefined}
                 />
                 <small className={looks.plateFrom}>
-                  {madeWhen(b.cooking.day, day)}, {s.plates} de {b.produced}
+                  {b.cooking.day === day ? "recién hecha" : madeWhen(b.cooking.day, day)},{" "}
+                  {s.plates} de {b.produced}
                 </small>
               </div>
             )

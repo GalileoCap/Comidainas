@@ -30,6 +30,7 @@ function full(): Plan {
         { ingredient: ingredientId("huevo"), amount: 4 },
         {
           ingredient: null,
+          key: ingredientId("+2"),
           amount: 2,
           proposed: { name: "acelga", spice: false, unit: "atado", keepsDays: 4 },
         },

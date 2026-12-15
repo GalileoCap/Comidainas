@@ -4,6 +4,7 @@ import { DownloadIcon, UploadIcon, XIcon } from "lucide-react"
 import { useState } from "react"
 import {
   Chip,
+  CommitField,
   FilePicker,
   IconButton,
   NumberField,
@@ -26,6 +27,7 @@ import { NEW_INGREDIENT, UNITS } from "@/core/recipes"
 import {
   removeIngredient,
   removeUtensil,
+  renameIngredient,
   setIngredient,
   setUsualDiners,
   setUtensil,
@@ -200,6 +202,12 @@ function Ingredients({ plan }: { readonly plan: Plan }) {
   const entries = Object.entries(plan.ingredients).toSorted(([, a], [, b]) =>
     a.name.localeCompare(b.name, "es"),
   )
+  const rename = (id: IngredientId, name: string): void => {
+    const r = renameIngredient(plan, id, name)
+    if (r.ok) act(() => r.value)
+    else
+      notify(r.error === "blank" ? "El nombre no puede quedar vacío" : `Ya hay un ${name.trim()}`)
+  }
   const remove = (id: IngredientId, name: string): void => {
     const r = removeIngredient(plan, id)
     if (r.ok) act(() => r.value, `${name} salió del catálogo`)
@@ -220,6 +228,7 @@ function Ingredients({ plan }: { readonly plan: Plan }) {
             key={key}
             ingredient={ing}
             onIngredient={(next) => act((p) => setIngredient(p, id, next))}
+            onRename={(name) => rename(id, name)}
             onRemove={() => remove(id, ing.name)}
           />
         )
@@ -231,10 +240,12 @@ function Ingredients({ plan }: { readonly plan: Plan }) {
 function IngredientRow({
   ingredient: ing,
   onIngredient,
+  onRename,
   onRemove,
 }: {
   readonly ingredient: Ingredient
   readonly onIngredient: (i: Ingredient) => void
+  readonly onRename: (name: string) => void
   readonly onRemove: () => void
 }) {
   const mark = ing.incomplete ? { incomplete: true as const } : {}
@@ -244,7 +255,12 @@ function IngredientRow({
   return (
     <div className={looks.ingredient}>
       <span className={looks.ingredientName}>
-        {ing.name}
+        <CommitField
+          value={ing.name}
+          onCommit={onRename}
+          aria-label={`Nombre de ${ing.name}`}
+          className={looks.nameField}
+        />
         {ing.incomplete && (
           <span className={readLooks.incomplete} title="Falta cargar su nutrición y su precio">
             incompleto

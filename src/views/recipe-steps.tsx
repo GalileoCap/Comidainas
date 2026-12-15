@@ -15,7 +15,7 @@ import { dragFrom, useDrop } from "@/components/drag"
 import { MultiSelect } from "@/components/multi-select"
 import { stepDeps } from "@/core/kitchen"
 import type { AheadDays, IngredientId, Plan, Step } from "@/core/model"
-import { type Draft, knownIngredients, NEW_STEP, reorderSteps } from "@/core/recipes"
+import { type Draft, draftIngredients, NEW_STEP, reorderSteps } from "@/core/recipes"
 import { cn } from "@/lib/cn"
 import { editor as looks } from "@/looks/editor-looks"
 import { layout } from "@/looks/layout-looks"
@@ -43,7 +43,7 @@ export function StepCards({
     o.splice(to, 0, from)
     setSteps(reorderSteps(steps, o))
   }
-  const ingredients = knownIngredients(plan, draft)
+  const ingredients = draftIngredients(plan, draft)
   const utensils: readonly Option[] = Object.keys(plan.utensils).map((u) => [u, u])
   return (
     <>

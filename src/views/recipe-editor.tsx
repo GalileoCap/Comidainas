@@ -22,8 +22,11 @@ import {
   type Draft,
   type DraftIngredient,
   draftOf,
+  freshKey,
   NEW_INGREDIENT,
+  NEW_NAME,
   NEW_RECIPE,
+  rowKey,
   saveRecipe,
   UNITS,
 } from "@/core/recipes"
@@ -47,8 +50,6 @@ const UNIT_OPTIONS: readonly Option[] = [...UNITS.map((u): Option => [u, u]), [S
 const NEW = "+"
 /** The select's value of a row whose ingredient is still new. */
 const UNSAVED = ""
-/** What the select shows for a new ingredient with no name yet. */
-const NEW_NAME = "Nuevo ingrediente"
 
 const isLiking = (n: number): n is Liking => n === 1 || n === 2 || n === 3
 
@@ -252,32 +253,25 @@ function Ingredients({
   const catalog: readonly Option[] = Object.entries(plan.ingredients)
     .map(([id, ing]): Option => [id, ing.name])
     .toSorted((a, b) => a[1].localeCompare(b[1], "es"))
+  /** Put a row in place, and carry the steps that used the old row over to the new one. */
   const setRow = (i: number, row: DraftIngredient): void => {
-    const old = draft.ingredients[i]?.ingredient
-    const known = new Set(
-      draft.ingredients.flatMap((x, k) =>
-        k === i
-          ? row.ingredient === null
-            ? []
-            : [row.ingredient]
-          : x.ingredient === null
-            ? []
-            : [x.ingredient],
-      ),
-    )
+    const prev = draft.ingredients[i]
+    const old = prev === undefined ? undefined : rowKey(prev)
+    const now = rowKey(row)
+    const rows = draft.ingredients.map((x, k) => (k === i ? row : x))
+    const known = new Set(rows.map(rowKey))
     onDraft({
       ...draft,
-      ingredients: draft.ingredients.map((x, k) => (k === i ? row : x)),
+      ingredients: rows,
       steps: draft.steps.map((s) => ({
         ...s,
-        ingredients: s.ingredients
-          .map((x) => (x === old && row.ingredient !== null ? row.ingredient : x))
-          .filter((x) => known.has(x)),
+        ingredients: s.ingredients.map((x) => (x === old ? now : x)).filter((x) => known.has(x)),
       })),
     })
   }
   const remove = (i: number): void => {
-    const gone = draft.ingredients[i]?.ingredient
+    const row = draft.ingredients[i]
+    const gone = row === undefined ? undefined : rowKey(row)
     onDraft({
       ...draft,
       ingredients: draft.ingredients.filter((_, k) => k !== i),
@@ -287,14 +281,18 @@ function Ingredients({
       })),
     })
   }
+  const fresh = (amount: number): DraftIngredient => ({
+    ingredient: null,
+    key: freshKey(draft.ingredients),
+    amount,
+    proposed: NEW_INGREDIENT,
+  })
   const add = (): void => {
     const unused = Object.keys(plan.ingredients).find(
       (id) => !draft.ingredients.some((x) => x.ingredient === id),
     )
     const row: DraftIngredient =
-      unused === undefined
-        ? { ingredient: null, amount: 1, proposed: NEW_INGREDIENT }
-        : { ingredient: ingredientId(unused), amount: 1 }
+      unused === undefined ? fresh(1) : { ingredient: ingredientId(unused), amount: 1 }
     onDraft({ ...draft, ingredients: [...draft.ingredients, row] })
   }
   const create = (i: number): void => {
@@ -316,9 +314,7 @@ function Ingredients({
           if (v === UNSAVED) return
           setRow(
             i,
-            v === NEW
-              ? { ingredient: null, amount: row.amount, proposed: NEW_INGREDIENT }
-              : { ingredient: ingredientId(v), amount: row.amount },
+            v === NEW ? fresh(row.amount) : { ingredient: ingredientId(v), amount: row.amount },
           )
         }
         const spice = row.ingredient === null ? row.proposed.spice : ing?.kind === "spice"

@@ -1,9 +1,10 @@
 // A recipe pasted as text, read into a draft. A step's data goes after "|" or a comma.
-import { ingredientId, type Plan, plates, type Step, TO_TASTE } from "./model"
+import { type IngredientId, ingredientId, type Plan, plates, type Step, TO_TASTE } from "./model"
 import {
   capitalized,
   type Draft,
   type DraftIngredient,
+  freshKey,
   NEW_INGREDIENT,
   NEW_RECIPE,
   NEW_STEP,
@@ -77,7 +78,12 @@ function readStep(body: string, n: number, plan: Plan, warnings: string[]): Step
 /** A line with no quantity that says "a gusto", or names a spice in the catalog, is a spice. */
 const TO_TASTE_WORDS = /\s*,?\s*a gusto$/
 
-function readSpice(line: string, plan: Plan, warnings: string[]): DraftIngredient | null {
+function readSpice(
+  line: string,
+  plan: Plan,
+  warnings: string[],
+  key: IngredientId,
+): DraftIngredient | null {
   const name = line.replace(TO_TASTE_WORDS, "").trim()
   const lower = name.toLowerCase()
   const hit = Object.entries(plan.ingredients).find(([, v]) => v.name.toLowerCase() === lower)
@@ -88,13 +94,18 @@ function readSpice(line: string, plan: Plan, warnings: string[]): DraftIngredien
   }
   warnings.push(`"${lower}" es nuevo`)
   const proposed = { ...NEW_INGREDIENT, name: capitalized(name), spice: true }
-  return { ingredient: null, amount: TO_TASTE, proposed }
+  return { ingredient: null, key, amount: TO_TASTE, proposed }
 }
 
-function readIngredient(line: string, plan: Plan, warnings: string[]): DraftIngredient | null {
+function readIngredient(
+  line: string,
+  plan: Plan,
+  warnings: string[],
+  key: IngredientId,
+): DraftIngredient | null {
   const bare = line.replace(/^[-*•]\s*/, "")
   const m = bare.match(/^([\d.,/]+)\s+(.*)$/)
-  if (!m?.[1] || m[2] === undefined) return readSpice(bare, plan, warnings)
+  if (!m?.[1] || m[2] === undefined) return readSpice(bare, plan, warnings, key)
   const amount = Number(m[1].replace(",", "."))
   const lower = m[2].toLowerCase()
   const unit = lower.match(UNIT)?.[1]
@@ -112,7 +123,7 @@ function readIngredient(line: string, plan: Plan, warnings: string[]): DraftIngr
     unit: unit === undefined ? UNNAMED_UNIT : (UNIT_NAMES[unit] ?? unit),
     keepsDays: NEW_KEEPS_DAYS,
   }
-  return { ingredient: null, amount, proposed }
+  return { ingredient: null, key, amount, proposed }
 }
 
 /**
@@ -132,7 +143,7 @@ export function readRecipe(text: string, plan: Plan): Reading {
     const step = line.match(STEP_LINE)
     if (step?.[2] !== undefined) steps.push(readStep(step[2], steps.length + 1, plan, warnings))
     else {
-      const i = readIngredient(line, plan, warnings)
+      const i = readIngredient(line, plan, warnings, freshKey(ingredients))
       if (i) ingredients.push(i)
     }
   }

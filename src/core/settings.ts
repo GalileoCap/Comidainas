@@ -42,6 +42,24 @@ export const setIngredient = (plan: Plan, id: IngredientId, ingredient: Ingredie
   ingredients: { ...plan.ingredients, [id]: ingredient },
 })
 
+export type RenameRefusal = "blank" | "taken"
+
+/** Give an ingredient another name. A blank one, or one another ingredient has, is refused. */
+export function renameIngredient(
+  plan: Plan,
+  id: IngredientId,
+  name: string,
+): Result<Plan, RenameRefusal> {
+  const clean = name.trim()
+  const ing = plan.ingredients[id]
+  if (!clean || ing === undefined) return err("blank")
+  const lower = clean.toLowerCase()
+  const taken = Object.entries(plan.ingredients).some(
+    ([k, v]) => k !== id && v.name.toLowerCase() === lower,
+  )
+  return taken ? err("taken") : ok(setIngredient(plan, id, { ...ing, name: clean }))
+}
+
 /** Remove an ingredient no recipe uses. One in use is refused with the recipes that use it. */
 export function removeIngredient(plan: Plan, id: IngredientId): Result<Plan, readonly string[]> {
   const uses = plan.recipes.filter((r) => r.ingredients.some((i) => i.ingredient === id))

@@ -25,7 +25,25 @@ export type NewIngredient = {
 
 export type DraftIngredient =
   | { readonly ingredient: IngredientId; readonly amount: number }
-  | { readonly ingredient: null; readonly amount: number; readonly proposed: NewIngredient }
+  | {
+      readonly ingredient: null
+      /** Stands for the ingredient in the draft's steps until saving creates it. */
+      readonly key: IngredientId
+      readonly amount: number
+      readonly proposed: NewIngredient
+    }
+
+/** What a draft's steps call a row: its ingredient, or the key of one still new. */
+export const rowKey = (row: DraftIngredient): IngredientId =>
+  row.ingredient === null ? row.key : row.ingredient
+
+/** A key no row of the draft has. Catalog ids are letters and digits, so "+" never clashes. */
+export const freshKey = (rows: readonly DraftIngredient[]): IngredientId => {
+  const used = new Set<string>(rows.map(rowKey))
+  let n = rows.length + 1
+  while (used.has(`+${n}`)) n++
+  return ingredientId(`+${n}`)
+}
 
 /** A recipe being edited: its ingredients may still be new to the catalog. */
 export type Draft = Omit<Recipe, "id" | "ingredients"> & {
@@ -110,6 +128,7 @@ export function createIngredient(plan: Plan, n: NewIngredient): [IngredientId, P
 export function saveRecipe(plan: Plan, draft: Draft, id: RecipeId | null): [RecipeId, Plan] {
   let out = plan
   const ingredients: { ingredient: IngredientId; amount: number }[] = []
+  const created = new Map<IngredientId, IngredientId>()
   for (const i of draft.ingredients) {
     if (i.ingredient !== null) {
       ingredients.push({ ingredient: i.ingredient, amount: i.amount })
@@ -118,12 +137,13 @@ export function saveRecipe(plan: Plan, draft: Draft, id: RecipeId | null): [Reci
     const made = createIngredient(out, i.proposed)
     if (!made) continue
     out = made[1]
+    created.set(i.key, made[0])
     ingredients.push({ ingredient: made[0], amount: i.amount })
   }
   const has = new Set(ingredients.map((i) => i.ingredient))
   const steps = draft.steps.map((s) => ({
     ...s,
-    ingredients: s.ingredients.filter((x) => has.has(x)),
+    ingredients: s.ingredients.map((x) => created.get(x) ?? x).filter((x) => has.has(x)),
   }))
   const body = {
     ...draft,
@@ -159,10 +179,13 @@ export function reorderSteps(steps: readonly Step[], order: readonly number[]): 
   })
 }
 
-/** The recipe's ingredients that exist in the catalog, with their names. */
-export const knownIngredients = (plan: Plan, d: Draft): readonly [IngredientId, string][] =>
-  d.ingredients.flatMap((i) => {
-    if (i.ingredient === null) return []
+/** What a new ingredient with no name yet is called where it is listed. */
+export const NEW_NAME = "Nuevo ingrediente"
+
+/** The recipe's ingredients a step can use, with their names, the new ones included. */
+export const draftIngredients = (plan: Plan, d: Draft): readonly [IngredientId, string][] =>
+  d.ingredients.flatMap((i): [IngredientId, string][] => {
+    if (i.ingredient === null) return [[i.key, i.proposed.name.trim() || NEW_NAME]]
     const known = plan.ingredients[i.ingredient]
-    return known ? [[i.ingredient, known.name] as [IngredientId, string]] : []
+    return known ? [[i.ingredient, known.name]] : []
   })

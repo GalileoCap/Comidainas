@@ -1,7 +1,7 @@
 // The native controls the screens use, each wrapped once so a screen never writes one itself.
 
 import type { LucideIcon } from "lucide-react"
-import { type ComponentProps, type ReactNode, useId, useState } from "react"
+import { type ComponentProps, type ReactNode, useId, useRef, useState } from "react"
 import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea"
@@ -108,6 +108,46 @@ export function NumberField({
         const n = e.currentTarget.valueAsNumber
         if (Number.isFinite(n) && n >= min && (decimals || Number.isInteger(n))) onValue(n)
       }}
+    />
+  )
+}
+
+/**
+ * A line of text passed on once, when the field is left or on Enter, so typing a name is one
+ * change to undo. Escape puts back the value it had.
+ */
+export function CommitField({
+  value,
+  onCommit,
+  className,
+  ...props
+}: Omit<ComponentProps<"input">, "value" | "onChange" | "onBlur" | "onFocus" | "onKeyDown"> & {
+  readonly value: string
+  readonly onCommit: (s: string) => void
+}) {
+  const [typed, setTyped] = useState<string | null>(null)
+  // Escape blurs the field in the same event, before the cleared text reaches the blur handler.
+  const cancelled = useRef(false)
+  const commit = (): void => {
+    if (!cancelled.current && typed !== null && typed !== value) onCommit(typed)
+    cancelled.current = false
+    setTyped(null)
+  }
+  return (
+    <Input
+      value={typed ?? value}
+      className={cn("h-8", className)}
+      onFocus={() => setTyped(value)}
+      onChange={(e) => setTyped(e.currentTarget.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") e.currentTarget.blur()
+        if (e.key === "Escape") {
+          cancelled.current = true
+          e.currentTarget.blur()
+        }
+      }}
+      {...props}
     />
   )
 }

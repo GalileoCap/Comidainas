@@ -24,4 +24,4 @@ El owner pidió reemplazar Datos por Configuración, con el tema y las personas 
 
 ## Consequences
 
-Un archivo exportado antes tiene una sola cantidad de personas para almuerzo y otra para cena, y se lee igual para todos los días. Un utensilio o un ingrediente que usa alguna receta no se puede sacar: el aviso dice quién lo usa. Renombrar un ingrediente todavía no se puede.
+Un archivo exportado antes tiene una sola cantidad de personas para almuerzo y otra para cena, y se lee igual para todos los días. Un utensilio o un ingrediente que usa alguna receta no se puede sacar: el aviso dice quién lo usa. Un ingrediente se renombra en Configuración, y un nombre repetido se rechaza.

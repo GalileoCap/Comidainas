@@ -35,7 +35,7 @@ const UNTIMED_MINUTES = 5
 
 const STEP_LINE = /^(\d+)[.)]\s+(.*)$/
 const STEP_DATA =
-  /\s*\|\s*|,\s+(?=\d+\s*min|solo|después|en paralelo|(hasta )?\d+ (días?|semanas?|meses|mes) antes)/
+  /\s*\|\s*|,\s+(?=\d+\s*min|solo|después|en paralelo|(?:hasta )?\d+ (?:días?|semanas?|meses|mes) antes)/
 /** The days in a week or a month, as a step's ahead window can be written. */
 const unitDays = (unit: string): number =>
   unit.startsWith("s") ? 7 : unit.startsWith("m") ? 30 : 1

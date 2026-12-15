@@ -164,3 +164,10 @@ El owner eligió seguir con Cocciones, pero la información separada en dos bloq
 | Qué comés | El almuerzo y la cena, cada plato con la cocción de donde sale ("del lun 14, 2 de 6"), o afuera, sin planificar o lo que falta. |
 
 En el teléfono las columnas se apilan dentro de cada día. Probada a 1400 px y en teléfono, con Completar y Aceptar desde una card.
+
+### Tercera vuelta de Cocciones
+
+- Sin el encabezado de columnas: el contenido ya dice qué es.
+- El almuerzo y la cena son dos cards por día, con las personas, cada plato con su origen en un renglón aparte, y el fondo marca afuera, sin planificar o lo que falta. En el teléfono quedan lado a lado.
+- El popover de Cocinar enfoca el buscador al abrirse, deja fijos el título y los filtros, agrupa las recetas por categoría en una lista que scrollea, y muestra minutos y platos de cada una. Enter elige la primera. Si abajo no entra, se abre hacia arriba.
+- Hoy: el bloque Cocinar se rompía porque la clase `.coc` de la línea de tiempo también lo alcanzaba. Ahora la de la línea de tiempo es `.tlcoc`.

@@ -175,7 +175,6 @@
   .sds { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
   .sd { display: grid; grid-template-columns: 130px minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; padding: 16px 20px; border-top: 1px solid var(--line); align-items: start; }
   .sd:first-child { border-top: 0; }
-  .sd.cab { padding: 10px 20px; background: #fafafa; color: var(--mut); font-size: 13px; }
   .sd.hoy { background: color-mix(in srgb, var(--acc) 4%, white); box-shadow: inset 4px 0 0 var(--acc); }
   .sd.hoy .sdd b { color: var(--acc); }
   .sd.pasado { opacity: .5; }
@@ -200,9 +199,16 @@
   .dz { align-self: flex-start; border: 1px dashed #c7c7cc; background: #fff; border-radius: 8px; padding: 4px 12px; cursor: pointer; color: var(--mut); font-size: 13px; }
   .dz:hover { color: var(--ink); border-color: var(--acc); }
   .dz.otra { border-color: transparent; padding: 0 4px; margin-top: -4px; }
-  .sdm { display: flex; flex-direction: column; gap: 6px; }
-  .sdm > div { cursor: pointer; border-radius: 8px; padding: 4px 8px; margin: -4px -8px; }
-  .sdm > div:hover { background: #f5f5f7; }
+  .sdm { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .mc { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px 12px; background: #fff; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
+  .mc:hover { border-color: #c7c7cc; }
+  .mc.afuera { background: #fafafa; }
+  .mc.nada { border-style: dashed; }
+  .mc.falta { border-color: #f1c2c8; background: var(--bad-bg); }
+  .mch { display: flex; justify-content: space-between; color: var(--mut); font-size: 13px; }
+  .mcp { display: flex; flex-wrap: wrap; align-items: center; font-weight: 500; }
+  .mcp .x { margin-left: 6px; color: var(--mut); font-weight: 400; }
+  .mcp small { flex-basis: 100%; color: var(--mut); font-weight: 400; font-size: 13px; padding-left: 14px; }
   .agl { color: var(--mut); font-size: 13px; margin-right: 10px; }
   .tl { display: grid; grid-template-columns: 220px repeat(7, minmax(0, 1fr)); row-gap: 10px; column-gap: 0; align-items: center; }
   .tlh { padding: 8px 10px; border-left: 1px solid var(--line); display: flex; gap: 6px; align-items: center; cursor: pointer; align-self: stretch; }
@@ -216,7 +222,7 @@
   .bar.prop { background: repeating-linear-gradient(135deg, #fff, #fff 6px, color-mix(in srgb, var(--c) 10%, white) 6px, color-mix(in srgb, var(--c) 10%, white) 12px); outline: 1.5px dashed color-mix(in srgb, var(--c) 55%, white); outline-offset: -1.5px; }
   .seg { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 6px 8px; min-width: 0; }
   .seg + .seg { border-left: 1px dashed color-mix(in srgb, var(--c) 30%, white); }
-  .coc { color: color-mix(in srgb, var(--c) 70%, black); display: inline-flex; }
+  .tlcoc { color: color-mix(in srgb, var(--c) 70%, black); display: inline-flex; }
   .mk { background: #fff; border-radius: 99px; padding: 1px 8px; font-size: 12px; color: color-mix(in srgb, var(--c) 60%, black); white-space: nowrap; }
   .mk:hover { box-shadow: 0 0 0 1.5px var(--c); }
   .tlfin { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: inline-flex; gap: 2px; align-items: center; font-size: 12px; background: #fff; border-radius: 99px; padding: 1px 8px; }
@@ -253,6 +259,10 @@
   .pop .o.on { color: var(--acc); background: var(--acc-bg); }
   .pop .sep { border-top: 1px solid var(--line); margin: 8px 0; }
   .pop .line { display: flex; align-items: center; justify-content: space-between; padding: 7px 8px; }
+  .pop.add { display: flex; flex-direction: column; max-height: min(560px, 80vh); padding: 0; overflow: hidden; }
+  .pop .pfijo { padding: 16px 16px 10px; border-bottom: 1px solid var(--line); }
+  .pop .plista { overflow: auto; padding: 6px 10px 10px; }
+  .pop .cat { font-size: 12px; color: var(--mut); padding: 10px 8px 2px; }
   .pop .why { font-size: 13px; color: var(--mut); padding: 0 6px 6px; }
 
   .cook { position: fixed; inset: 0; z-index: 20; display: grid; grid-template-columns: 1fr 320px; grid-template-rows: auto 1fr; background: #fff; }
@@ -358,7 +368,6 @@
     .solo-compu { display: none; }
     .solo-tel { display: block; }
     .sd { grid-template-columns: 1fr; gap: 12px; padding: 14px 16px; }
-    .sd.cab { display: none; }
     .sdd { flex-direction: row; gap: 8px; align-items: baseline; }
     .agl { width: auto; }
     .agc .ptools { margin-left: 0; }
@@ -367,7 +376,7 @@
     .ent .tools { display: flex; position: static; box-shadow: none; border: 0; padding: 2px 0 0; }
     .zm .plus { visibility: visible; }
     [data-act=cajon] { display: none; }
-    .pop { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; border-radius: 14px 14px 0 0; padding: 16px 16px 28px; }
+    .pop { left: 0 !important; right: 0; top: auto !important; bottom: 0 !important; width: auto; border-radius: 14px 14px 0 0; padding: 16px 16px 28px; }
     .recs { grid-template-columns: 1fr; height: auto; }
     .recs.leyendo .list, .recs:not(.leyendo) .read { display: none; }
     .volver { display: inline-block; margin: 14px 16px 0; }
@@ -474,6 +483,7 @@ function render() {
   $("#layer").innerHTML = (cocina ? vCocina() : "") + (pop ? vPop() : "") + (cajon && vista === "semana" ? vCajon() : "")
     + (toastMsg ? `<div class="toast">${esc(toastMsg.msg)}${toastMsg.conDeshacer ? `<button class="lnk" data-act="deshacer">Deshacer</button>` : ""}</div>` : "");
   if (cocina) document.querySelector(".st.cur")?.scrollIntoView({ block: "center" });
+  if (pop?.foco) { delete pop.foco; document.querySelector(".pop input[data-in=q]")?.focus(); }
 }
 
 // Filtro de recetas: buscador, tipo y, a pedido, tiempo, rinde e ingrediente. Se usa en Recetas, en el cajón y al elegir qué cocinar.
@@ -763,6 +773,18 @@ function vCocciones(ds) {
       <div class="vas">${destinos}${resto}</div>
       ${c.propuesta ? `<div class="why">${esc(c.razones.join(", "))}</div>${herramientas(c)}` : ""}</div>`;
   };
+  const comidaCard = (d, m, tt) => {
+    const cm = M.comida(d, m);
+    const falta = cm.tipo === "casa" ? cm.personas - M.cubiertos(cm) : 0;
+    const quien = cm.tipo === "casa" ? `<span class="q">${cm.personas} ${I("persona")}</span>` : "";
+    const cuerpo = cm.tipo === "afuera" ? `<div class="mut">Afuera${cm.nota ? `, ${esc(cm.nota)}` : ""}</div>`
+      : cm.tipo === "nada" ? `<div class="faint">Sin planificar</div>`
+      : cm.asign.map(([cid, p]) => {
+        const c = M.coccion(cid);
+        return `<div class="mcp" style="--c:${color(c.receta)}">${dish(c.receta)}${p > 1 ? `<span class="x">×${p}</span>` : ""}<small>${deCuando(c, d)}, ${p} de ${M.producidos(c)}</small></div>`;
+      }).join("") + (falta > 0 ? `<div class="falta-i">${I("alerta")} falta${falta > 1 ? "n" : ""} ${falta}</div>` : "");
+    return `<div class="mc ${cm.tipo} ${falta > 0 ? "falta" : ""}" data-drop="meal:${d}|${m}" data-act="popcomida" data-d="${d}" data-m="${m}"><div class="mch"><span>${tt}</span>${quien}</div>${cuerpo}</div>`;
+  };
   const filas = ds.map((d) => {
     const cs = M.S.cocciones.filter((c) => c.fecha === d);
     const no = M.S.sinCocinar.includes(d);
@@ -774,9 +796,9 @@ function vCocciones(ds) {
     return `<div class="sd ${d === HOY ? "hoy" : ""} ${d < HOY ? "pasado" : ""}">
       <div class="sdd" data-act="popdia" data-d="${d}"><b>${LARGO[M.weekday(d)]} ${Number(d.slice(8))}</b><small>${[d === HOY ? "hoy" : "", sub].filter(Boolean).join(", ")}</small></div>
       <div class="sdh" data-drop="cook:${d}">${compra}${cs.map(card).join("")}${sumar}</div>
-      <div class="sdm">${M.MEALS.map(([m, tt]) => `<div data-drop="meal:${d}|${m}" data-act="popcomida" data-d="${d}" data-m="${m}"><span class="agl">${tt}</span>${comidaEnLinea(d, m, true)}</div>`).join("")}</div></div>`;
+      <div class="sdm">${M.MEALS.map(([m, tt]) => comidaCard(d, m, tt)).join("")}</div></div>`;
   }).join("");
-  return `<div class="sds"><div class="sd cab"><span></span><span>Qué hacés</span><span>Qué comés</span></div>${filas}</div>`;
+  return `<div class="sds">${filas}</div>`;
 }
 
 // Dirección 2: una barra por cocción, del día que se cocina al último día que se come.
@@ -793,7 +815,7 @@ function vLinea(ds) {
     const segs = [...Array(dias)].map((_, k) => {
       const d = M.addDays(desde, k);
       const marcas = comidas.filter(([x]) => x === d).map(([, m, p]) => `<span class="mk" data-act="popcomida" data-d="${d}" data-m="${m}" title="${corto(d)}, ${m}">${m === "almuerzo" ? "alm" : "cena"}${p > 1 ? ` ${p}` : ""}</span>`).join("");
-      return `<span class="seg">${d === c.fecha ? `<span class="coc" title="Se cocina">${I("olla")}</span>` : ""}${marcas}</span>`;
+      return `<span class="seg">${d === c.fecha ? `<span class="tlcoc" title="Se cocina">${I("olla")}</span>` : ""}${marcas}</span>`;
     }).join("");
     const lost = M.perdidos(c);
     const fin = lost ? `<span class="tlfin bad" title="Se tiran ${lost}">${I("tacho")}${lost}</span>` : M.libres(c) > 0 && !M.esSnack(c) ? `<span class="tlfin mut">${M.libres(c)} libres</span>` : "";
@@ -833,6 +855,13 @@ function vCajon() {
     ${filtrar("cajon").map((r) => `<div class="r" draggable="true" data-drag="rec:${r.id}"><span class="grow" style="display:flex;align-items:center">${dish(r.id)}</span>${cant(r.platos, "plato", "platos")}</div>`).join("")}</div>`;
 }
 
+// Debajo de lo que se clickeó, o arriba cuando abajo no entra.
+function posPop() {
+  const x = Math.min(pop.x, innerWidth - 330);
+  const abajo = innerHeight - pop.y;
+  return abajo >= 360 ? `left:${x}px;top:${pop.y}px` : `left:${x}px;bottom:${innerHeight - pop.top + 4}px`;
+}
+
 function vPop() {
   let body = "";
   if (pop.k === "comida") {
@@ -845,7 +874,12 @@ function vPop() {
     } else body += `<button class="o" data-act="encasa" data-d="${pop.d}" data-m="${pop.m}">Como en casa</button>`;
   }
   if (pop.k === "add") {
-    body = `<div class="t">Cocinar el ${corto(pop.d)}</div>${vFiltro("add")}${filtrar("add").map((r) => `<button class="o" data-act="nueva" data-d="${pop.d}" data-id="${r.id}"><span style="display:flex;align-items:center">${dish(r.id)}</span>${cant(r.platos, "plato", "platos")}</button>`).join("") || `<div class="line mut">Ninguna receta</div>`}`;
+    const rs = filtrar("add");
+    const cats = [...new Set(rs.map((r) => (r.tipo === "snack" ? "Snack, " : "") + r.categoria))].sort();
+    const opcion = (r) => `<button class="o" data-act="nueva" data-d="${pop.d}" data-id="${r.id}"><span style="display:flex;align-items:center">${dish(r.id)}</span><span class="q">${M.hm(minutos(r))} · ${cant(r.platos, "plato", "platos")}</span></button>`;
+    const lista = cats.map((cat) => `<div class="cat">${esc(cat)}</div>${rs.filter((r) => (r.tipo === "snack" ? "Snack, " : "") + r.categoria === cat).map(opcion).join("")}`).join("");
+    body = `<div class="pfijo"><div class="t">Cocinar el ${corto(pop.d)}</div>${vFiltro("add")}</div><div class="plista">${lista || `<div class="line mut">Ninguna receta</div>`}</div>`;
+    return `<div class="pop add" data-stop="1" style="${posPop()}">${body}</div>`;
   }
   if (pop.k === "coc") {
     const c = M.coccion(pop.id);
@@ -865,9 +899,7 @@ function vPop() {
       <button class="o" data-act="toggleno" data-d="${pop.d}">${no ? "Puedo cocinar" : "Prefiero no cocinar"}</button>
       <button class="o" data-act="irdia" data-d="${pop.d}">Ver en Hoy</button>${t ? `<button class="o" data-act="cocinar" data-d="${pop.d}">Cocinar <span class="q">${I("reloj")} ${M.hm(t)}</span></button>` : ""}`;
   }
-  const x = Math.min(pop.x, innerWidth - 300);
-  const y = Math.min(pop.y, innerHeight - 360);
-  return `<div class="pop" data-stop="1" style="left:${x}px;top:${y}px">${body}</div>`;
+  return `<div class="pop" data-stop="1" style="${posPop()}">${body}</div>`;
 }
 
 // Recetas: verla, y editarla en un formulario.
@@ -1145,7 +1177,7 @@ document.addEventListener("click", (e) => {
   const S = M.S;
   const antes = JSON.stringify(S);
   const enPop = !!t.closest(".pop");
-  const abrirPop = (k, extra) => { const b = t.getBoundingClientRect(); pop = { k, x: b.left, y: b.bottom + 4, ...extra }; };
+  const abrirPop = (k, extra) => { const b = t.getBoundingClientRect(); pop = { k, x: b.left, y: b.bottom + 4, top: b.top, ...extra }; };
   if (a === "deshacer") { deshacer(); toastMsg = null; pop = null; }
   if (a === "rehacer") { rehacer(); pop = null; }
   if (a === "vista") { vista = v; pop = null; editor = null; leyendo = false; }
@@ -1184,7 +1216,7 @@ document.addEventListener("click", (e) => {
   if (a === "celdas") celdas = v;
   if (a === "vsem") vistaSemana = v;
   if (a === "popcomida") abrirPop("comida", { d, m });
-  if (a === "popadd") abrirPop("add", { d });
+  if (a === "popadd") { filtros.add.q = ""; abrirPop("add", { d, foco: true }); }
   if (a === "popcoc") abrirPop("coc", { id });
   if (a === "popdia") abrirPop("dia", { d });
   if (a === "nueva") { S.cocciones.push({ id: M.newId(), receta: id, fecha: d, mult: 1 }); pop = null; }
@@ -1245,6 +1277,7 @@ document.addEventListener("change", (e) => {
 });
 
 document.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && pop?.k === "add" && e.target.dataset.in === "q") { document.querySelector(".pop .plista .o")?.click(); return; }
   if (e.target.matches?.("input, textarea, select")) return;
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
     e.preventDefault();

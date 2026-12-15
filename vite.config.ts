@@ -1,12 +1,15 @@
 import { fileURLToPath } from "node:url"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
+import { cn } from "cn/vite"
 import { VitePWA } from "vite-plugin-pwa"
 import { defineConfig } from "vitest/config"
 
 export default defineConfig({
   base: "/comidainas/",
   plugins: [
+    // Writes the class-merging tables that src/lib/cn.ts loads, fitted to the classes in src.
+    cn({ content: ["src/**/*.{ts,tsx}"], out: "generated/cn-tables.ts" }),
     react(),
     tailwindcss(),
     // The service worker precaches the whole build, so the app opens with no network (C1).

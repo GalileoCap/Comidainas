@@ -1,0 +1,27 @@
+// Recetas: la lista a la izquierda y la receta abierta a la derecha; en el teléfono, una o la otra.
+export const recipes = {
+  shell: "md:grid md:h-full md:grid-cols-[300px_1fr]",
+  list: "px-4 py-6 md:overflow-auto md:border-r",
+  listReading: "max-md:hidden",
+  read: "md:overflow-auto",
+  readIdle: "max-md:hidden",
+  newButton: "mb-3 w-full",
+  group: "mx-3 mt-5 mb-1.5 text-[12.5px] text-muted-foreground",
+  item: "block rounded-lg px-3 py-2.25 hover:bg-muted",
+  itemOn: "bg-muted font-medium",
+  empty: "px-2.5 text-muted-foreground",
+  back: "mx-4 mt-3.5 md:hidden",
+  hero: "border-t-[6px] border-(--c) bg-linear-to-b from-[color-mix(in_srgb,var(--c)_12%,white)] to-background px-4 pt-5 pb-3.5 md:px-13 md:pt-11 md:pb-7",
+  title: "mt-1 mb-3.5 text-[32px] leading-tight font-bold tracking-tight",
+  stats: "flex flex-wrap gap-5.5 text-muted-foreground [&_b]:font-semibold [&_b]:text-foreground",
+  body: "grid gap-0 px-4 pb-10 md:grid-cols-[270px_1fr] md:gap-12 md:px-13 md:pt-4 md:pb-15",
+  ingredient: "grid grid-cols-[80px_1fr] border-b py-2.25 [&>b]:font-semibold [&>b]:tabular-nums",
+  incomplete: "ml-1.5 rounded-sm bg-[#f4ecdc] px-1.25 text-[11px] whitespace-nowrap text-cook-ink",
+  step: "grid grid-cols-[30px_1fr_auto] gap-3.5 border-b py-3.5",
+  number:
+    "grid size-6 place-items-center rounded-full bg-[color-mix(in_srgb,var(--c)_18%,white)] text-xs font-semibold text-[color-mix(in_srgb,var(--c)_70%,black)]",
+  stepNote: "block text-muted-foreground",
+  tag: "inline-flex items-center gap-1 text-xs whitespace-nowrap text-muted-foreground [&>svg]:size-3.5",
+  tagAlone: "text-cook-ink",
+  idle: "px-13 pt-11 text-muted-foreground",
+} as const

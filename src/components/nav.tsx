@@ -1,5 +1,5 @@
 // The screens, with undo and redo: a sidebar on the computer, a bar at the bottom on the phone.
-import { cn } from "cn"
+
 import {
   CalendarDaysIcon,
   CookingPotIcon,
@@ -11,6 +11,7 @@ import {
 } from "lucide-react"
 import { type Route, routeHash } from "@/core/route"
 import { redo, undo } from "@/effects/store"
+import { cn } from "@/lib/cn"
 import { IconButton } from "./controls"
 
 type Item = {

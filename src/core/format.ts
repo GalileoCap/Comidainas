@@ -63,3 +63,9 @@ export const plural = (n: number, one: string, many: string): string =>
 /** Where a plate eaten on `day` comes from: "de hoy", "de ayer", "del lun 14". */
 export const madeWhen = (cooked: Day, day: Day): string =>
   cooked === day ? "de hoy" : addDays(cooked, 1) === day ? "de ayer" : `del ${short(cooked)}`
+
+/** "14 al 20 de diciembre", or "29 de diciembre al 4 de enero" across months. */
+export const span = (from: Day, to: Day): string =>
+  monthOf(from) === monthOf(to)
+    ? `${dayOfMonth(from)} al ${dateLine(to)}`
+    : `${dateLine(from)} al ${dateLine(to)}`

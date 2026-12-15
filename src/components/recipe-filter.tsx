@@ -1,11 +1,12 @@
 // Finding a recipe: a search over names, categories and ingredients, the kind, and on request the
 // time, the yield and an ingredient. Used in Recetas, the drawer of the week and "+ Cocinar",
 // whose menu focuses the search box as it opens.
-import { cn } from "cn"
+
 import { ListFilterIcon, SearchIcon } from "lucide-react"
 import { useState } from "react"
 import type { Plan, RecipeKind } from "@/core/model"
 import { type RecipeFilter, usedIngredients } from "@/core/search"
+import { cn } from "@/lib/cn"
 import { Chip, type Option, PlainButton, SelectField, TextField } from "./controls"
 
 const KINDS: readonly [RecipeKind | "all", string][] = [

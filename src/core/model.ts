@@ -91,6 +91,12 @@ export const mealKey = (day: Day, meal: Meal): MealKey => `${day}|${meal}`
 /** The day a meal key names. */
 export const dayOfKey = (key: string): Day => key.slice(0, 10) as Day
 
+/** The meal a meal key names, or null when the key names none. */
+export const mealOfKey = (key: string): Meal | null => {
+  const m = key.slice(11)
+  return m === "lunch" || m === "dinner" ? m : null
+}
+
 /** A weekly minimum or maximum over a category or a recipe, with its source. */
 export type Goal = {
   readonly counts: "category" | "recipe"

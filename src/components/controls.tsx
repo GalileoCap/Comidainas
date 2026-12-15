@@ -1,10 +1,11 @@
 // The native controls the screens use, each wrapped once so a screen never writes one itself.
-import { cn } from "cn"
+
 import type { LucideIcon } from "lucide-react"
-import type { ComponentProps, ReactNode } from "react"
+import { type ComponentProps, type ReactNode, useId } from "react"
 import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea"
+import { cn } from "@/lib/cn"
 
 /** A button with no look of its own: a card, a row or a link that acts. */
 export function PlainButton({ className, ...props }: ComponentProps<"button">) {
@@ -104,22 +105,36 @@ export function NumberField({
   )
 }
 
+/** A line of text. `suggestions` are offered as it is typed, and any other text is taken too. */
 export function TextField({
   value,
   onValue,
+  suggestions,
   className,
   ...props
-}: Omit<ComponentProps<"input">, "value" | "onChange"> & {
+}: Omit<ComponentProps<"input">, "value" | "onChange" | "list"> & {
   readonly value: string
   readonly onValue: (s: string) => void
+  readonly suggestions?: readonly string[]
 }) {
+  const list = useId()
   return (
-    <Input
-      value={value}
-      className={cn("h-8", className)}
-      onChange={(e) => onValue(e.currentTarget.value)}
-      {...props}
-    />
+    <>
+      <Input
+        value={value}
+        list={suggestions && list}
+        className={cn("h-8", className)}
+        onChange={(e) => onValue(e.currentTarget.value)}
+        {...props}
+      />
+      {suggestions && (
+        <datalist id={list}>
+          {suggestions.map((s) => (
+            <option key={s} value={s} aria-label={s} />
+          ))}
+        </datalist>
+      )}
+    </>
   )
 }
 
@@ -184,7 +199,7 @@ export function FilePicker({
   readonly children: ReactNode
 }) {
   return (
-    <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border bg-background px-3 text-sm font-medium hover:bg-muted">
+    <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border bg-background px-2.5 text-sm font-medium hover:bg-muted [&>svg]:size-4">
       {children}
       <input
         type="file"

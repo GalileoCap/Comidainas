@@ -1,8 +1,9 @@
 // A card, a row or a chip that opens a menu about itself. The anchor is a div acting as a button,
 // so it can hold buttons of its own and receive drops.
-import { cn } from "cn"
+
 import { type ComponentProps, type MouseEvent, type ReactNode, useState } from "react"
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
+import { cn } from "@/lib/cn"
 import { PlainButton } from "./controls"
 
 /** A click handler for a button inside an anchor, so the click does not also open the menu. */
@@ -40,10 +41,15 @@ export function PopMenu({
           aria-haspopup="dialog"
           aria-expanded={open}
           className={cn("cursor-pointer", className)}
-          onClick={() => setOpen(!open)}
+          onClick={(e) => {
+            // A menu inside another's anchor opens alone.
+            e.stopPropagation()
+            setOpen(!open)
+          }}
           onKeyDown={(e) => {
             if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return
             e.preventDefault()
+            e.stopPropagation()
             setOpen(!open)
           }}
           {...rest}

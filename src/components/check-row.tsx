@@ -1,7 +1,8 @@
 // A row to tick: a shopping item, something to have ready before cooking, an option of a list.
-import { cn } from "cn"
+
 import type { ReactNode } from "react"
 import { Checkbox } from "@/components/ui/checkbox"
+import { cn } from "@/lib/cn"
 
 export function CheckRow({
   checked,

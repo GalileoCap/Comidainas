@@ -1,6 +1,6 @@
 // Cooking mode: first getting ingredients and utensils ready, then one step at a time with a clock,
 // alarms for the steps that run alone, and reminders of the cook's own.
-import { cn } from "cn"
+
 import { BellIcon, XIcon } from "lucide-react"
 import { useEffect, useState } from "react"
 import { CheckRow } from "@/components/check-row"
@@ -24,6 +24,7 @@ import type { Plan } from "@/core/model"
 import { nowMs, useSecondClock } from "@/effects/clock"
 import { useKeys } from "@/effects/keys"
 import { beep, keepAwake, useSilent } from "@/effects/sound"
+import { cn } from "@/lib/cn"
 import { cooking as looks } from "@/looks/cooking-looks"
 import { layout } from "@/looks/layout-looks"
 

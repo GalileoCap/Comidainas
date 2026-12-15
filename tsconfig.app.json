@@ -26,5 +26,5 @@
     "allowUnusedLabels": false,
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src"]
+  "include": ["src", "generated"]
 }

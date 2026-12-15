@@ -1,8 +1,9 @@
 // A dish with its recipe's color, and a count with the icon of what it counts.
-import { cn } from "cn"
+
 import { type LucideIcon, MinusIcon, PlusIcon } from "lucide-react"
 import { recipeById } from "@/core/batches"
 import type { Plan, RecipeId } from "@/core/model"
+import { cn } from "@/lib/cn"
 import { tint } from "@/looks/palette"
 import { PlainButton } from "./controls"
 

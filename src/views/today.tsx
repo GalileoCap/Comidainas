@@ -1,5 +1,5 @@
 // Hoy: what to eat, cook and buy on a day, and the fridge at its end, without leaving the screen.
-import { cn } from "cn"
+
 import {
   CalendarDaysIcon,
   CheckIcon,
@@ -39,6 +39,7 @@ import { propose } from "@/core/recommend"
 import { boughtCount, tripOn } from "@/core/shopping"
 import { go } from "@/effects/location"
 import { act, notify } from "@/effects/store"
+import { cn } from "@/lib/cn"
 import { layout } from "@/looks/layout-looks"
 import { today as looks } from "@/looks/today-looks"
 

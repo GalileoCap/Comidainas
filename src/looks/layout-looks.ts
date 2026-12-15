@@ -10,5 +10,9 @@ export const layout = {
   grow: "flex-1",
   banner: "mt-4.5 flex flex-wrap items-center gap-2 rounded-xl bg-primary-soft px-4 py-3",
   problem: "flex flex-wrap items-center gap-2 bg-bad-soft px-4 py-2 text-bad",
+  /** A word or a number after its icon. */
+  iconText: "inline-flex items-center gap-1.5 [&>svg]:size-4",
+  /** A small gray line under something. */
+  note: "text-[13px] text-muted-foreground",
   section: "mt-7 mb-1.5 flex items-center gap-2 font-semibold",
 } as const

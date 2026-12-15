@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!mocks", "!docs", "!pnpm-lock.yaml"]
+    "includes": ["**", "!mocks", "!docs", "!pnpm-lock.yaml", "!generated"]
   },
   "formatter": {
     "enabled": true,

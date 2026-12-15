@@ -2,3 +2,4 @@ local-scratch/
 node_modules/
 dist/
 CLAUDE.local.md
+.direnv/

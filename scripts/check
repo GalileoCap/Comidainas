@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Every gate, at zero warnings. Each gate that is not ast-grep also runs on a
+# planted case under lint/planted and fails the check if it lets it through.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+command -v ast-grep >/dev/null || exec nix develop --command "$0" "$@"
+
+# refuses NAME MESSAGE COMMAND...: the gate fails on its planted case, saying MESSAGE.
+refuses() {
+  local name=$1 message=$2 out
+  shift 2
+  if out=$("$@" 2>&1); then
+    echo "check: the gate '$name' let its planted case through" >&2
+    exit 1
+  fi
+  if [[ $out != *"$message"* ]]; then
+    echo "check: the gate '$name' failed its planted case without saying '$message':" >&2
+    echo "$out" >&2
+    exit 1
+  fi
+}
+
+step() { echo "== $*"; }
+
+step ast-grep
+ast-grep test --skip-snapshot-tests >/dev/null
+ast-grep scan --error src
+
+step biome
+pnpm exec biome check .
+
+step tsc
+pnpm exec tsc -b
+
+step oxlint
+pnpm exec oxlint --deny-warnings src vite.config.ts
+refuses "length" "max-lines" pnpm exec oxlint --deny-warnings lint/planted/length/long.ts
+
+step looks
+session-codeintel looks .
+refuses "looks" "written in 2 places" session-codeintel looks lint/planted/looks
+
+step budget
+pnpm exec vite build --logLevel error
+scripts/budget dist 120
+refuses "budget" "over 1000" scripts/budget dist 1
+
+step session-kit
+session-suppressions check
+session-docs check
+session-intent check

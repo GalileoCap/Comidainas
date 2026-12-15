@@ -1,0 +1,9 @@
+id: ts-fallback-named
+valid:
+  - "const n = x ?? DEFAULT_DINERS"
+  - "const n = a ?? b"
+  - "const ok = a || b"
+invalid:
+  - "const n = x ?? 0"
+  - "const s = name || ''"
+  - "const l = xs ?? []"

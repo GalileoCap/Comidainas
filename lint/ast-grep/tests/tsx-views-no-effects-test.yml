@@ -1,0 +1,8 @@
+id: tsx-views-no-effects
+valid:
+  - "const n = props.today"
+  - "const o = { fetch: 1 }; const f = o.fetch"
+invalid:
+  - "const v = localStorage.getItem('k')"
+  - "const d = new Date()"
+  - "setTimeout(f, 10)"

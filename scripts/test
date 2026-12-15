@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# The tests: vitest, with .test.ts in node and .test.tsx in happy-dom.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+command -v ast-grep >/dev/null || exec nix develop --command "$0" "$@"
+pnpm exec vitest run "$@"

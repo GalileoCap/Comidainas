@@ -1,0 +1,5 @@
+id: tsx-try-in-effects
+valid:
+  - "const r = parse(s)"
+invalid:
+  - "try { f() } catch { g() }"

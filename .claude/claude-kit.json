@@ -1,0 +1,26 @@
+{
+  "test_commands": ["scripts/test", "scripts/check"],
+  "iterate": { "static": ["scripts/check"] },
+  "tells": { "readers": ["typescript"] },
+  "suppressions": { "skip": ["local-scratch", "node_modules", "dist", "mocks"] },
+  "layers": {
+    "rules": "lint/ast-grep/rules",
+    "tests": "lint/ast-grep/tests",
+    "typescript": {
+      "core": "src/core",
+      "effects": "src/effects",
+      "outside": [
+        "react",
+        "radix-ui",
+        "lucide-react",
+        "idb-keyval",
+        "@/effects",
+        "@/components",
+        "@/views",
+        "@/looks",
+        "@/lib"
+      ]
+    }
+  },
+  "looks": { "src": "src", "skip": ["src/components/ui"], "allowed": [] }
+}

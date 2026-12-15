@@ -1,0 +1,14 @@
+id: tsx-class-no-template
+language: tsx
+severity: error
+message: >-
+  Join classes with `cn(...)`, not a template: the looks gate cannot read a class string built from pieces.
+files:
+  - src/**
+rule:
+  kind: template_string
+  has: { kind: template_substitution }
+  inside:
+    stopBy: end
+    kind: jsx_attribute
+    has: { kind: property_identifier, regex: "(^className$)|(ClassName$)" }

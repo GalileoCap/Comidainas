@@ -1,0 +1,7 @@
+id: ts-brand-made-at-home
+valid:
+  - "const d: Day = parseDay(s)"
+  - "const n = x as number"
+invalid:
+  - "const d = s as Day"
+  - "const p = 2 as Plates"

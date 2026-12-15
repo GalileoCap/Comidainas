@@ -1,0 +1,31 @@
+id: ts-brand-made-at-home
+language: typescript
+severity: error
+message: >-
+  A unit is made only by the module that checks it (`src/core/model.ts`, `src/core/days.ts`). Call its maker instead of casting.
+files:
+  - src/**
+ignores:
+  - src/core/model.ts
+  - src/core/days.ts
+rule:
+  kind: as_expression
+  has:
+    kind: type_identifier
+    regex: "^(Day|RecipeId|BatchId|IngredientId|Plates|Diners)$"
+---
+id: tsx-brand-made-at-home
+language: tsx
+severity: error
+message: >-
+  A unit is made only by the module that checks it (`src/core/model.ts`, `src/core/days.ts`). Call its maker instead of casting.
+files:
+  - src/**
+ignores:
+  - src/core/model.ts
+  - src/core/days.ts
+rule:
+  kind: as_expression
+  has:
+    kind: type_identifier
+    regex: "^(Day|RecipeId|BatchId|IngredientId|Plates|Diners)$"

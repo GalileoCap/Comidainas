@@ -1,0 +1,43 @@
+id: ts-fallback-named
+language: typescript
+severity: error
+message: >-
+  A literal fallback hides a default. Name the default as a constant or a parameter, or let the absence travel in the type.
+files:
+  - src/**
+ignores:
+  - src/components/ui/**
+rule:
+  kind: binary_expression
+  all:
+    - has: { field: operator, regex: '^(\?\?|\|\|)$' }
+    - has:
+        field: right
+        any:
+          - kind: string
+          - kind: template_string
+          - kind: number
+          - kind: array
+          - kind: object
+---
+id: tsx-fallback-named
+language: tsx
+severity: error
+message: >-
+  A literal fallback hides a default. Name the default as a constant or a parameter, or let the absence travel in the type.
+files:
+  - src/**
+ignores:
+  - src/components/ui/**
+rule:
+  kind: binary_expression
+  all:
+    - has: { field: operator, regex: '^(\?\?|\|\|)$' }
+    - has:
+        field: right
+        any:
+          - kind: string
+          - kind: template_string
+          - kind: number
+          - kind: array
+          - kind: object

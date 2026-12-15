@@ -1,0 +1,18 @@
+id: tsx-view-classes-from-looks
+language: tsx
+severity: error
+message: >-
+  A screen takes its classes from `src/looks` or a component, so a look gets one name and one place.
+files:
+  - src/views/**
+rule:
+  any:
+    - kind: string
+    - kind: template_string
+  inside:
+    stopBy: end
+    any:
+      - kind: jsx_attribute
+        has: { kind: property_identifier, regex: "(^className$)|(ClassName$)" }
+      - kind: call_expression
+        has: { field: function, regex: "^cn$" }

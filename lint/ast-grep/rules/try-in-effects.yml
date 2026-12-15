@@ -1,0 +1,23 @@
+id: ts-try-in-effects
+language: typescript
+severity: error
+message: >-
+  A `try` lives in `src/effects`, where it turns the failure into a `Result`.
+files:
+  - src/**
+ignores:
+  - src/effects/**
+rule:
+  kind: try_statement
+---
+id: tsx-try-in-effects
+language: tsx
+severity: error
+message: >-
+  A `try` lives in `src/effects`, where it turns the failure into a `Result`.
+files:
+  - src/**
+ignores:
+  - src/effects/**
+rule:
+  kind: try_statement

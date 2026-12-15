@@ -1,0 +1,31 @@
+id: ts-date-through-days
+language: typescript
+severity: error
+message: >-
+  Dates go through `src/core/days.ts` (pure) or `src/effects/clock.ts` (today). `Day` is a calendar date with no time zone.
+files:
+  - src/**
+ignores:
+  - src/core/days.ts
+  - src/effects/clock.ts
+rule:
+  any:
+    - pattern: new Date($$$ARGS)
+    - pattern: Intl.DateTimeFormat
+    - pattern: $D.toLocaleDateString($$$ARGS)
+---
+id: tsx-date-through-days
+language: tsx
+severity: error
+message: >-
+  Dates go through `src/core/days.ts` (pure) or `src/effects/clock.ts` (today). `Day` is a calendar date with no time zone.
+files:
+  - src/**
+ignores:
+  - src/core/days.ts
+  - src/effects/clock.ts
+rule:
+  any:
+    - pattern: new Date($$$ARGS)
+    - pattern: Intl.DateTimeFormat
+    - pattern: $D.toLocaleDateString($$$ARGS)

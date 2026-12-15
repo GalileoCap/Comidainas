@@ -1,0 +1,4 @@
+id: tsx-core-ts-only
+valid: []
+invalid:
+  - "export const a = 1"

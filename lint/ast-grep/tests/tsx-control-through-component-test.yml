@@ -1,0 +1,6 @@
+id: tsx-control-through-component
+valid:
+  - "const a = <Button onClick={go}>Ir</Button>"
+invalid:
+  - "const a = <button onClick={go}>Ir</button>"
+  - "const a = <input value={v} />"

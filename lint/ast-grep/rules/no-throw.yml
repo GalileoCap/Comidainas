@@ -1,0 +1,23 @@
+id: ts-no-throw
+language: typescript
+severity: error
+message: >-
+  Return a `Result` with the error in its list instead of throwing. Only `src/main.tsx` may unwind.
+files:
+  - src/**
+ignores:
+  - src/main.tsx
+rule:
+  kind: throw_statement
+---
+id: tsx-no-throw
+language: tsx
+severity: error
+message: >-
+  Return a `Result` with the error in its list instead of throwing. Only `src/main.tsx` may unwind.
+files:
+  - src/**
+ignores:
+  - src/main.tsx
+rule:
+  kind: throw_statement

@@ -1,0 +1,33 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "import", "unicorn", "oxc"],
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "ignorePatterns": ["dist", "mocks"],
+  "rules": {
+    "max-lines": ["error", { "max": 500, "skipBlankLines": true, "skipComments": true }],
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-explicit-any": "error",
+    "import/no-cycle": "error",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "no-alert": "error",
+    // The automatic JSX runtime (jsx: react-jsx) needs no React in scope.
+    "react/react-in-jsx-scope": "off",
+    // A stylesheet is imported for its side effect.
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "idb-keyval",
+            "message": "IndexedDB se lee y escribe sólo en src/effects/storage.ts."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    { "files": ["src/effects/storage.ts"], "rules": { "no-restricted-imports": "off" } }
+  ]
+}

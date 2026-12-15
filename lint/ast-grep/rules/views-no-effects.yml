@@ -1,0 +1,37 @@
+id: ts-views-no-effects
+language: typescript
+severity: error
+message: >-
+  A view or a component reads no clock, storage, network or timer: it gets the value from `src/effects` through its props or the store.
+files:
+  - src/views/**
+  - src/components/**
+ignores:
+  - src/components/ui/**
+rule:
+  any:
+    - pattern: Date.now()
+    - pattern: Math.random()
+    - pattern: new Date($$$ARGS)
+    - all:
+        - kind: identifier
+        - regex: "^(fetch|localStorage|sessionStorage|indexedDB|navigator|setTimeout|setInterval)$"
+---
+id: tsx-views-no-effects
+language: tsx
+severity: error
+message: >-
+  A view or a component reads no clock, storage, network or timer: it gets the value from `src/effects` through its props or the store.
+files:
+  - src/views/**
+  - src/components/**
+ignores:
+  - src/components/ui/**
+rule:
+  any:
+    - pattern: Date.now()
+    - pattern: Math.random()
+    - pattern: new Date($$$ARGS)
+    - all:
+        - kind: identifier
+        - regex: "^(fetch|localStorage|sessionStorage|indexedDB|navigator|setTimeout|setInterval)$"

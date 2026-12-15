@@ -1,0 +1,5 @@
+id: tsx-class-no-template
+valid:
+  - "const a = <p className={cn(text.hint, on && text.on)} />"
+invalid:
+  - "const a = <p className={`p-2 ${size}`} />"

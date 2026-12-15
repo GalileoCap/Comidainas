@@ -1,0 +1,9 @@
+id: tsx-core-ts-only
+language: tsx
+severity: error
+message: >-
+  `src/core` is plain TypeScript: a `.tsx` file there would draw, and the layer rules read only `.ts`.
+files:
+  - src/core/**
+rule:
+  kind: program

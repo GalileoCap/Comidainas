@@ -1,0 +1,5 @@
+id: tsx-class-name-not-class
+valid:
+  - "const a = <p className={text.hint} />"
+invalid:
+  - 'const a = <p class="a b" />'

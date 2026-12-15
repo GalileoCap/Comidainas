@@ -1,0 +1,12 @@
+id: tsx-class-name-not-class
+language: tsx
+severity: error
+message: >-
+  Write `className`: the looks gate reads `className` and not `class`.
+files:
+  - src/**
+rule:
+  kind: property_identifier
+  regex: "^class$"
+  inside:
+    kind: jsx_attribute

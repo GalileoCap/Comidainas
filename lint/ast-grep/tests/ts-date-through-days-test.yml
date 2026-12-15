@@ -1,0 +1,8 @@
+id: ts-date-through-days
+valid:
+  - "const d = addDays(today, 1)"
+invalid:
+  - "const d = new Date()"
+  - "const d = new Date(2026, 0, 1)"
+  - "const f = new Intl.DateTimeFormat('es-AR')"
+  - "const s = d.toLocaleDateString('es-AR')"

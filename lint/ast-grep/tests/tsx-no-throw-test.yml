@@ -1,0 +1,5 @@
+id: tsx-no-throw
+valid:
+  - "function f(): Result<number, 'expired'> { return err('expired') }"
+invalid:
+  - "function f(): number { throw new Error('x') }"

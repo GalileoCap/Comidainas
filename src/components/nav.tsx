@@ -62,7 +62,14 @@ export function Nav({
 }) {
   return (
     <nav className="order-2 flex items-center justify-around border-t bg-muted p-1.5 md:order-none md:block md:border-t-0 md:border-r md:px-3 md:py-6">
-      <div className="hidden px-3 pb-5 text-base font-bold text-primary md:block">Comidainas</div>
+      <div className="hidden items-center gap-2 px-2 pb-5 font-heading text-lg font-semibold text-primary md:flex">
+        {/* The favicon as a mask, so the seal takes the theme's wine. */}
+        <span
+          aria-hidden
+          className="size-8 bg-primary [mask:url(/icon.svg)_center/contain_no-repeat]"
+        />
+        Comidainas
+      </div>
       {ITEMS.map((it) => {
         const Icon = it.icon
         return (
@@ -72,7 +79,7 @@ export function Nav({
             aria-current={it.here(route) ? "page" : undefined}
             className={cn(
               "flex items-center gap-2.5 rounded-lg px-3 py-2 max-md:flex-col max-md:gap-0.5 max-md:text-xs md:mb-0.5",
-              it.here(route) ? "bg-foreground/8 font-semibold" : "hover:bg-foreground/5",
+              it.here(route) ? "bg-primary-soft font-semibold text-primary" : "hover:bg-accent",
             )}
           >
             <Icon className="size-4" />

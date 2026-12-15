@@ -4,7 +4,7 @@ export const layout = {
   main: "min-w-0 overflow-auto",
   page: "mx-auto max-w-[920px] px-4.5 pt-7 pb-10 md:px-8 md:pt-11 md:pb-20",
   head: "flex flex-wrap items-baseline gap-2.5",
-  title: "text-[30px] leading-tight font-bold tracking-tight",
+  title: "font-heading text-[32px] leading-tight font-semibold",
   muted: "text-muted-foreground",
   faint: "text-muted-foreground/60",
   grow: "flex-1",
@@ -16,5 +16,5 @@ export const layout = {
   note: "text-[13px] text-muted-foreground",
   /** An outline button that stays on while what it opens is open. */
   pressed: "aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary",
-  section: "mt-7 mb-1.5 flex items-center gap-2 font-semibold",
+  section: "mt-7 mb-1.5 flex items-center gap-2 font-heading text-[19px] font-semibold",
 } as const

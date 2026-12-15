@@ -12,7 +12,7 @@ export const recipes = {
   empty: "px-2.5 text-muted-foreground",
   back: "mx-4 mt-3.5 md:hidden",
   hero: "border-t-[6px] border-(--c) bg-linear-to-b from-[color-mix(in_srgb,var(--c)_12%,var(--background))] to-background px-4 pt-5 pb-3.5 md:px-13 md:pt-11 md:pb-7",
-  title: "mt-1 mb-3.5 text-[32px] leading-tight font-bold tracking-tight",
+  title: "mt-1 mb-3.5 font-heading text-[34px] leading-tight font-semibold",
   stats: "flex flex-wrap gap-5.5 text-muted-foreground [&_b]:font-semibold [&_b]:text-foreground",
   body: "grid gap-0 px-4 pb-10 @3xl:grid-cols-[270px_1fr] @3xl:gap-12 md:px-13 md:pt-4 md:pb-15",
   ingredient: "grid grid-cols-[80px_1fr] border-b py-2.25 [&>b]:font-semibold [&>b]:tabular-nums",

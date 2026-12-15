@@ -5,7 +5,7 @@ export const editor = {
   pasteList:
     "my-1.5 list-disc pl-4.5 text-muted-foreground [&_code]:rounded-sm [&_code]:bg-background [&_code]:px-1.25",
   pasteActs: "mt-3 flex flex-wrap items-center gap-3.5",
-  name: "h-auto rounded-none border-0 border-b px-0 py-1 text-[26px] font-bold shadow-none focus-visible:ring-0 md:text-[26px]",
+  name: "h-auto rounded-none border-0 border-b px-0 py-1 font-heading text-[26px] font-semibold shadow-none focus-visible:ring-0 md:text-[26px]",
   fields: "mt-3.5 mb-1.5 flex flex-wrap items-center gap-x-4.5 gap-y-2 text-muted-foreground",
   category: "w-36",
   row: "grid grid-cols-[60px_44px_1fr_32px] items-center gap-2.5 py-1.5 md:grid-cols-[74px_58px_1fr_32px]",

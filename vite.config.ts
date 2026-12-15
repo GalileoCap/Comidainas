@@ -17,15 +17,15 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       injectRegister: false,
-      includeAssets: ["icon.svg"],
+      includeAssets: ["icon.svg", "apple-touch-icon.png"],
       manifest: {
         name: "Comidainas",
         short_name: "Comidainas",
         lang: "es-AR",
         start_url: ".",
         display: "standalone",
-        theme_color: "#0a66d8",
-        background_color: "#ffffff",
+        theme_color: "#b03a34",
+        background_color: "#faf2e0",
         icons: [{ src: "icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
       },
       workbox: { globPatterns: ["**/*.{js,css,html,svg,woff2}"] },

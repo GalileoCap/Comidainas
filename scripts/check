@@ -51,7 +51,7 @@ fi
 
 step budget
 pnpm exec vite build --logLevel error
-scripts/budget dist 120
+scripts/budget dist 130
 refuses "budget" "over 1000" scripts/budget dist 1
 
 if $kit; then

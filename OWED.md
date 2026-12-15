@@ -4,9 +4,14 @@
 
 ### Activar GitHub Pages
 
-El workflow `.github/workflows/pages.yml` está escrito y apagado: corre sólo a mano. Publicar es del owner (`docs/implementacion.md`, paso 6). Para activarlo:
+Hecho el 2026-12-14: `main` está en `GalileoCap/Comidainas` y el workflow `pages` publicó en `comidainas.smplworks.net`.
 
-1. La app se sirve en la raíz de `comidainas.smplworks.net` (`base: "/"` en `vite.config.ts`). En Settings, Pages, elegir "GitHub Actions" como fuente, poner ese dominio en Custom domain y marcar Enforce HTTPS cuando GitHub lo permita. Con Actions no hace falta un archivo `CNAME`.
-2. El DNS de `comidainas.smplworks.net` es un `CNAME` al `<usuario>.github.io` de la cuenta dueña del repositorio.
-3. Pushear `main` y correr el workflow `pages` desde la pestaña Actions.
-4. Para publicar en cada push a `main`, agregar `push: { branches: [main] }` bajo `on:` en el workflow.
+## Después de la primera publicación
+
+### Forzar HTTPS
+
+Sin HTTPS el service worker no se registra, así que la app no anda offline (`C1`). GitHub emite el certificado del dominio solo, en hasta una hora después de publicar. Cuando `https://comidainas.smplworks.net/` abra sin error de certificado, marcar Enforce HTTPS en Settings, Pages.
+
+### Publicar en cada push
+
+El workflow corre sólo a mano, desde la pestaña Actions. Para publicar en cada push a `main`, agregar `push: { branches: [main] }` bajo `on:` en `.github/workflows/pages.yml`.

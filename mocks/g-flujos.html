@@ -178,7 +178,7 @@
   .sd.hoy { background: color-mix(in srgb, var(--acc) 4%, white); box-shadow: inset 4px 0 0 var(--acc); }
   .sd.hoy .sdd b { color: var(--acc); }
   .sd.pasado { opacity: .5; }
-  .sdd { display: flex; flex-direction: column; cursor: pointer; }
+  .sdd { display: flex; flex-direction: column; }
   .sdd b { font-size: 17px; }
   .sdd small { color: var(--mut); font-size: 13px; }
   .sdh { display: flex; flex-direction: column; gap: 10px; min-height: 28px; }
@@ -194,8 +194,12 @@
   .va:hover { background: color-mix(in srgb, var(--c) 24%, white); }
   .ccl { font-size: 13px; display: inline-flex; gap: 4px; align-items: center; }
   .cc .why { margin-top: 8px; font-size: 13px; color: var(--mut); }
-  .sdc { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+  .sdc { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; margin-top: 10px; border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 3px 11px; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .sdc:hover { border-color: var(--acc); }
   .sdc .q { color: var(--mut); }
+  .sdc.hecho { color: var(--mut); }
+  .sdd b { cursor: pointer; }
+  .sdd b:hover { color: var(--acc); }
   .dz { align-self: flex-start; border: 1px dashed #c7c7cc; background: #fff; border-radius: 8px; padding: 4px 12px; cursor: pointer; color: var(--mut); font-size: 13px; }
   .dz:hover { color: var(--ink); border-color: var(--acc); }
   .dz.otra { border-color: transparent; padding: 0 4px; margin-top: -4px; }
@@ -204,10 +208,10 @@
   .mc:hover { border-color: #c7c7cc; }
   .mc.afuera { background: #fafafa; }
   .mc.nada { border-style: dashed; }
-  .mc.falta { border-color: #f1c2c8; background: var(--bad-bg); }
+  .mc.falta { border-color: color-mix(in srgb, var(--acc) 35%, white); }
+  .mc .elegir { color: var(--acc); font-size: 14px; }
   .mch { display: flex; justify-content: space-between; color: var(--mut); font-size: 13px; }
   .mcp { display: flex; flex-wrap: wrap; align-items: center; font-weight: 500; }
-  .mcp .x { margin-left: 6px; color: var(--mut); font-weight: 400; }
   .mcp small { flex-basis: 100%; color: var(--mut); font-weight: 400; font-size: 13px; padding-left: 14px; }
   .agl { color: var(--mut); font-size: 13px; margin-right: 10px; }
   .tl { display: grid; grid-template-columns: 220px repeat(7, minmax(0, 1fr)); row-gap: 10px; column-gap: 0; align-items: center; }
@@ -262,6 +266,9 @@
   .pop.add { display: flex; flex-direction: column; max-height: min(560px, 80vh); padding: 0; overflow: hidden; }
   .pop .pfijo { padding: 16px 16px 10px; border-bottom: 1px solid var(--line); }
   .pop .plista { overflow: auto; padding: 6px 10px 10px; }
+  .pop .ppie { border-top: 1px solid var(--line); padding: 6px 10px; }
+  .pop .ppie .o { color: var(--mut); }
+  .pop .check { padding: 6px 8px; }
   .pop .cat { font-size: 12px; color: var(--mut); padding: 10px 8px 2px; }
   .pop .why { font-size: 13px; color: var(--mut); padding: 0 6px 6px; }
 
@@ -507,6 +514,13 @@ const filtrar = (scope) => {
     && (!f.tiempo || minutos(r) <= f.tiempo) && (!f.platos || r.platos >= f.platos) && (!f.ing || r.ingredientes.some(([k]) => k === f.ing)));
 };
 
+// Una cosa a comprar en la ida del día d, tildable.
+function itemCompra(d, it) {
+  const info = M.S.ingredientes[it.ing];
+  const k = d + it.ing;
+  return `<div class="check ${tildadas.has(k) ? "done" : ""}" data-act="tilde" data-k="${k}" title="Para ${esc(it.para.join(", "))}"><span class="box">${tildadas.has(k) ? I("check") : ""}</span><span class="cq">${M.fmt(it.cant)} ${info.unidad}</span><span>${esc(info.nombre)}</span></div>`;
+}
+
 // Hoy: las acciones de todos los días, sin cambiar de pantalla.
 function vHoy() {
   const ida = M.idasAComprar().porIda[dia];
@@ -528,11 +542,7 @@ function vHoy() {
   const tandas = M.S.cocciones.filter((c) => !c.propuesta && c.fecha <= dia && M.vence(c) > dia);
   const ancho = ida && tandas.length ? "" : "ancha";
   const compra = ida ? `<section class="cd ${ancho}"><h3>${I("carro")}Comprar <span class="q">${Object.keys(ida).filter((i) => tildadas.has(dia + i)).length} de ${Object.keys(ida).length}</span></h3>
-    ${Object.values(ida).map((it) => {
-      const info = M.S.ingredientes[it.ing];
-      const k = dia + it.ing;
-      return `<div class="check ${tildadas.has(k) ? "done" : ""}" data-act="tilde" data-k="${k}" title="Para ${esc(it.para.join(", "))}"><span class="box">${tildadas.has(k) ? I("check") : ""}</span><span class="cq">${M.fmt(it.cant)} ${info.unidad}</span><span>${esc(info.nombre)}</span></div>`;
-    }).join("")}</section>` : "";
+    ${Object.values(ida).map((it) => itemCompra(dia, it)).join("")}</section>` : "";
   const heladera = tandas.length ? `<section class="cd ${ancho}"><h3>${I("heladera")}En la heladera <span class="q">al terminar el día</span></h3>${tandas.map((c) => {
     const ultimo = M.addDays(M.vence(c), -1);
     const q = M.esSnack(c) ? null : M.producidos(c) - M.asignados(c.id, dia);
@@ -781,21 +791,22 @@ function vCocciones(ds) {
       : cm.tipo === "nada" ? `<div class="faint">Sin planificar</div>`
       : cm.asign.map(([cid, p]) => {
         const c = M.coccion(cid);
-        return `<div class="mcp" style="--c:${color(c.receta)}">${dish(c.receta)}${p > 1 ? `<span class="x">×${p}</span>` : ""}<small>${deCuando(c, d)}, ${p} de ${M.producidos(c)}</small></div>`;
-      }).join("") + (falta > 0 ? `<div class="falta-i">${I("alerta")} falta${falta > 1 ? "n" : ""} ${falta}</div>` : "");
+        return `<div class="mcp" style="--c:${color(c.receta)}">${dish(c.receta)}<small>${deCuando(c, d)}, ${p} de ${M.producidos(c)}</small></div>`;
+      }).join("") + (falta > 0 ? `<div class="elegir">+ Elegir ${falta === 1 ? "1 plato" : `${falta} platos`}</div>` : "");
     return `<div class="mc ${cm.tipo} ${falta > 0 ? "falta" : ""}" data-drop="meal:${d}|${m}" data-act="popcomida" data-d="${d}" data-m="${m}"><div class="mch"><span>${tt}</span>${quien}</div>${cuerpo}</div>`;
   };
   const filas = ds.map((d) => {
     const cs = M.S.cocciones.filter((c) => c.fecha === d);
     const no = M.S.sinCocinar.includes(d);
     const t = M.ordenarCocina(M.pasosDelDia(d)).total;
-    const compra = idas[d] ? `<div class="sdc" title="${esc(Object.values(idas[d]).map((it) => nombreIng(it.ing)).join(", "))}">${I("carro")} Comprás <span class="q">${Object.keys(idas[d]).length} cosas, abajo en Compras</span></div>` : "";
-    const sumar = cs.length ? `<button class="dz otra" data-act="popadd" data-d="${d}">+ Cocinar otra</button>`
-      : `<button class="dz" data-act="popadd" data-d="${d}">${no ? "Preferís no cocinar" : "+ Cocinar"}</button>`;
-    const sub = t ? `${M.hm(t)} en la cocina` : no ? "no cocinás" : "";
+    const items = idas[d] ? Object.keys(idas[d]) : [];
+    const hechas = items.filter((i) => tildadas.has(d + i)).length;
+    const compra = items.length ? `<button class="sdc ${hechas === items.length ? "hecho" : ""}" data-act="popcompra" data-d="${d}">${I("carro")}<span class="q">${hechas ? `${hechas} de ${items.length}` : `${items.length} cosas`}</span></button>` : "";
+    const sumar = `<button class="dz ${cs.length ? "otra" : ""}" data-act="popadd" data-d="${d}">${cs.length ? "+ Cocinar otra" : "+ Cocinar"}</button>`;
+    const sub = t ? `${M.hm(t)} en la cocina` : no ? "preferís no cocinar" : "";
     return `<div class="sd ${d === HOY ? "hoy" : ""} ${d < HOY ? "pasado" : ""}">
-      <div class="sdd" data-act="popdia" data-d="${d}"><b>${LARGO[M.weekday(d)]} ${Number(d.slice(8))}</b><small>${[d === HOY ? "hoy" : "", sub].filter(Boolean).join(", ")}</small></div>
-      <div class="sdh" data-drop="cook:${d}">${compra}${cs.map(card).join("")}${sumar}</div>
+      <div class="sdd"><b data-act="irdia" data-d="${d}" title="Ver en Hoy">${LARGO[M.weekday(d)]} ${Number(d.slice(8))}</b><small>${[d === HOY ? "hoy" : "", sub].filter(Boolean).join(", ")}</small>${compra}</div>
+      <div class="sdh" data-drop="cook:${d}">${cs.map(card).join("")}${sumar}</div>
       <div class="sdm">${M.MEALS.map(([m, tt]) => comidaCard(d, m, tt)).join("")}</div></div>`;
   }).join("");
   return `<div class="sds">${filas}</div>`;
@@ -878,8 +889,14 @@ function vPop() {
     const cats = [...new Set(rs.map((r) => (r.tipo === "snack" ? "Snack, " : "") + r.categoria))].sort();
     const opcion = (r) => `<button class="o" data-act="nueva" data-d="${pop.d}" data-id="${r.id}"><span style="display:flex;align-items:center">${dish(r.id)}</span><span class="q">${M.hm(minutos(r))} · ${cant(r.platos, "plato", "platos")}</span></button>`;
     const lista = cats.map((cat) => `<div class="cat">${esc(cat)}</div>${rs.filter((r) => (r.tipo === "snack" ? "Snack, " : "") + r.categoria === cat).map(opcion).join("")}`).join("");
-    body = `<div class="pfijo"><div class="t">Cocinar el ${corto(pop.d)}</div>${vFiltro("add")}</div><div class="plista">${lista || `<div class="line mut">Ninguna receta</div>`}</div>`;
+    const no = M.S.sinCocinar.includes(pop.d);
+    body = `<div class="pfijo"><div class="t">Cocinar el ${corto(pop.d)}</div>${vFiltro("add")}</div><div class="plista">${lista || `<div class="line mut">Ninguna receta</div>`}</div>
+      <div class="ppie"><button class="o" data-act="toggleno" data-d="${pop.d}">${no ? "Puedo cocinar este día" : "Prefiero no cocinar este día"}</button></div>`;
     return `<div class="pop add" data-stop="1" style="${posPop()}">${body}</div>`;
+  }
+  if (pop.k === "compra") {
+    const ida = M.idasAComprar().porIda[pop.d] ?? {};
+    body = `<div class="t">Comprar el ${corto(pop.d)}</div>${Object.values(ida).map((it) => itemCompra(pop.d, it)).join("")}<div class="sep"></div><button class="o" data-act="irdia" data-d="${pop.d}">Ver en Hoy</button>`;
   }
   if (pop.k === "coc") {
     const c = M.coccion(pop.id);
@@ -1216,6 +1233,7 @@ document.addEventListener("click", (e) => {
   if (a === "celdas") celdas = v;
   if (a === "vsem") vistaSemana = v;
   if (a === "popcomida") abrirPop("comida", { d, m });
+  if (a === "popcompra") abrirPop("compra", { d });
   if (a === "popadd") { filtros.add.q = ""; abrirPop("add", { d, foco: true }); }
   if (a === "popcoc") abrirPop("coc", { id });
   if (a === "popdia") abrirPop("dia", { d });

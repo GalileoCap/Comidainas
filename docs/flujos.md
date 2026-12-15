@@ -171,3 +171,10 @@ En el teléfono las columnas se apilan dentro de cada día. Probada a 1400 px y 
 - El almuerzo y la cena son dos cards por día, con las personas, cada plato con su origen en un renglón aparte, y el fondo marca afuera, sin planificar o lo que falta. En el teléfono quedan lado a lado.
 - El popover de Cocinar enfoca el buscador al abrirse, deja fijos el título y los filtros, agrupa las recetas por categoría en una lista que scrollea, y muestra minutos y platos de cada una. Enter elige la primera. Si abajo no entra, se abre hacia arriba.
 - Hoy: el bloque Cocinar se rompía porque la clase `.coc` de la línea de tiempo también lo alcanzaba. Ahora la de la línea de tiempo es `.tlcoc`.
+
+### Cuarta vuelta de Cocciones
+
+- La ida a comprar pasó a la columna del día, como una pastilla con el carrito y cuántas cosas son, así la card de la cocción arranca alineada con las comidas. Al clickearla se abre la lista para tildar, la misma de Hoy, con "Ver en Hoy".
+- Una comida en casa a la que le faltan platos ya no se ve como un error: el borde es azul y dice "+ Elegir 1 plato".
+- La card de la comida no repite "×2": las personas ya lo dicen, y el origen dice cuántos platos de la cocción usa.
+- El nombre del día lleva a Hoy en ese día. "Prefiero no cocinar este día" está al pie del popover de Cocinar, y el día lo muestra debajo del nombre.

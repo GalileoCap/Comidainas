@@ -17,7 +17,7 @@
         "@/effects",
         "@/components",
         "@/views",
-        "@/looks",
+        "@/catalogue",
         "@/lib"
       ]
     }

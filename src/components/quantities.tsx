@@ -4,8 +4,8 @@ import { type LucideIcon, MinusIcon, PlusIcon } from "lucide-react"
 import { recipeById } from "@/core/batches"
 import type { Plan, RecipeId } from "@/core/model"
 import { cn } from "@/lib/cn"
-import { tint } from "@/looks/palette"
 import { PlainButton } from "./controls"
+import { tint } from "./tint"
 
 /** The name a dish shows when its recipe is missing from the plan. */
 const MISSING_RECIPE = "Receta borrada"
@@ -29,10 +29,7 @@ export function Dish({
       style={tint(plan, recipe)}
     >
       <span
-        className={cn(
-          "size-2 shrink-0 rounded-full",
-          proposal ? "shadow-[inset_0_0_0_1.5px_var(--c)]" : "bg-(--c)",
-        )}
+        className={cn("size-2 shrink-0 rounded-full", proposal ? "shadow-hollow" : "bg-(--c)")}
       />
       <span className="min-w-0">{r ? r.name : MISSING_RECIPE}</span>
     </span>

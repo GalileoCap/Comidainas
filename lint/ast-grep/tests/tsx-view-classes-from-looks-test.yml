@@ -1,6 +1,0 @@
-id: tsx-view-classes-from-looks
-valid:
-  - "const a = <div className={layout.grid} />"
-invalid:
-  - 'const a = <div className="grid gap-2" />'
-  - 'const a = <div className={cn("grid", layout.gap)} />'

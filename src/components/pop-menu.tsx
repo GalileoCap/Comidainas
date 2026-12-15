@@ -5,6 +5,7 @@ import { type ComponentProps, type MouseEvent, type ReactNode, useState } from "
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { cn } from "@/lib/cn"
 import { PlainButton } from "./controls"
+import { ACCENTED } from "./shared-looks"
 
 /** A click handler for a button inside an anchor, so the click does not also open the menu. */
 export const alone =
@@ -61,7 +62,7 @@ export function PopMenu({
         align="start"
         collisionPadding={8}
         className={cn(
-          "w-[min(20rem,calc(100vw-1rem))] gap-0.5 text-[15px]",
+          "w-[min(20rem,calc(100vw-1rem))] gap-0.5 text-body",
           wide
             ? "max-h-[min(35rem,var(--radix-popover-content-available-height))] overflow-hidden p-0"
             : "max-h-[min(70vh,var(--radix-popover-content-available-height))] overflow-auto p-3",
@@ -90,7 +91,7 @@ export function MenuItem({
     <PlainButton
       className={cn(
         "flex w-full items-center justify-between gap-3 rounded-md px-2 py-2",
-        on ? "bg-primary-soft text-primary" : "hover:bg-muted",
+        on ? ACCENTED : "hover:bg-muted",
         className,
       )}
       {...props}

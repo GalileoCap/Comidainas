@@ -1,5 +1,7 @@
 // The app: the navigation, the screen the route names, the notice, and the cooking mode over all.
 import { lazy, Suspense, useState } from "react"
+import { Problem } from "./components/card"
+import { Main, Shell } from "./components/layout"
 import { Nav } from "./components/nav"
 import { NoticeBar } from "./components/notice"
 import type { Day } from "./core/days"
@@ -11,7 +13,6 @@ import { useKeys } from "./effects/keys"
 import { useRoute } from "./effects/location"
 import type { LoadProblem } from "./effects/storage"
 import { redo, undo, useStore } from "./effects/store"
-import { layout } from "./looks/layout-looks"
 import { holesAhead, TodayView } from "./views/today"
 
 // Hoy, the screen opened most, comes in the first load; the rest come when first opened (C1, liviana).
@@ -24,6 +25,11 @@ const SettingsView = lazy(() =>
   import("./views/settings").then((m) => ({ default: m.SettingsView })),
 )
 const CookingView = lazy(() => import("./views/cooking").then((m) => ({ default: m.CookingView })))
+
+// The catalogue exists only in development: a build drops it, and scripts/check proves it (A23).
+const CatalogueView = import.meta.env.DEV
+  ? lazy(() => import("./catalogue/catalogue").then((m) => ({ default: m.CatalogueView })))
+  : null
 
 const loadText = (p: LoadProblem): string =>
   p.kind === "unavailable"
@@ -41,35 +47,41 @@ export function App() {
     if (k.shift) redo()
     else undo()
   })
+  if (route.screen === "catalogue" && CatalogueView)
+    return (
+      <Suspense>
+        <CatalogueView slug={route.entry} />
+      </Suspense>
+    )
   if (store.status === "loading") return null
   const plan = store.plan
   return (
-    <div className={layout.shell}>
+    <Shell>
       <Nav
         route={route}
         holes={holesAhead(plan, today)}
         canUndo={store.past.length > 0}
         canRedo={store.future.length > 0}
       />
-      <main className={layout.main}>
-        {store.loadProblem && <div className={layout.problem}>{loadText(store.loadProblem)}</div>}
+      <Main>
+        {store.loadProblem && <Problem>{loadText(store.loadProblem)}</Problem>}
         {store.unsaved && (
-          <div className={layout.problem}>
+          <Problem>
             No se pudo guardar: los cambios viven sólo en esta pestaña. Exportá en Configuración
             para no perderlos.
-          </div>
+          </Problem>
         )}
         <Suspense>
           <Screen route={route} plan={plan} today={today} onCook={setCooking} />
         </Suspense>
-      </main>
+      </Main>
       <NoticeBar notice={store.notice} />
       {cooking !== null && (
         <Suspense>
           <CookingView plan={plan} day={cooking} today={today} onClose={() => setCooking(null)} />
         </Suspense>
       )}
-    </div>
+    </Shell>
   )
 }
 
@@ -102,5 +114,8 @@ function Screen({
       return <RecipeEditor key={String(route.recipe)} plan={plan} recipe={route.recipe} />
     case "settings":
       return <SettingsView plan={plan} today={today} />
+    // Only a build reaches here: in development the catalogue drew instead of the app.
+    case "catalogue":
+      return <TodayView plan={plan} day={today} today={today} onCook={onCook} />
   }
 }

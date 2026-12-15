@@ -1,11 +1,12 @@
 // The native controls the screens use, each wrapped once so a screen never writes one itself.
 
-import type { LucideIcon } from "lucide-react"
+import { type LucideIcon, SearchIcon } from "lucide-react"
 import { type ComponentProps, type ReactNode, useId, useRef, useState } from "react"
 import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/cn"
+import { PILL } from "./shared-looks"
 
 /** A button with no look of its own: a card, a row or a link that acts. */
 export function PlainButton({ className, ...props }: ComponentProps<"button">) {
@@ -22,7 +23,7 @@ export function LinkButton({
     <PlainButton
       className={cn(
         quiet
-          ? "text-[13px] text-muted-foreground hover:text-foreground hover:underline"
+          ? "text-small text-muted-foreground hover:text-foreground hover:underline"
           : "text-primary hover:underline",
         className,
       )}
@@ -63,7 +64,7 @@ export function Chip({
     <PlainButton
       aria-pressed={on}
       className={cn(
-        "rounded-full border px-3 py-0.5 text-[13px]",
+        PILL,
         on ? "border-foreground bg-foreground text-background" : "bg-card hover:bg-muted",
         className,
       )}
@@ -185,6 +186,38 @@ export function TextField({
   )
 }
 
+/** A search box: a magnifier and the text, Enter taking the first found when `onEnter` is given. */
+export function SearchField({
+  value,
+  onValue,
+  label,
+  title,
+  onEnter,
+}: {
+  readonly value: string
+  readonly onValue: (s: string) => void
+  readonly label: string
+  readonly title?: string
+  readonly onEnter?: (() => void) | undefined
+}) {
+  return (
+    <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border bg-card pl-2.5 text-muted-foreground focus-within:border-ring">
+      <SearchIcon className="size-4 shrink-0" />
+      <TextField
+        value={value}
+        onValue={onValue}
+        placeholder="Buscar"
+        aria-label={label}
+        title={title}
+        className="border-0 px-0 text-foreground shadow-none focus-visible:ring-0"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && onEnter) onEnter()
+        }}
+      />
+    </div>
+  )
+}
+
 export function TextArea({
   value,
   onValue,
@@ -197,7 +230,7 @@ export function TextArea({
   return (
     <Textarea
       value={value}
-      className={cn("h-56 font-mono text-[13px] leading-relaxed", className)}
+      className={cn("h-56 font-mono text-small leading-relaxed", className)}
       onChange={(e) => onValue(e.currentTarget.value)}
       {...props}
     />
@@ -246,7 +279,7 @@ export function FilePicker({
   readonly children: ReactNode
 }) {
   return (
-    <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border bg-card px-3.5 text-[15px] font-medium hover:bg-muted [&>svg]:size-4">
+    <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border bg-card px-3.5 text-body font-medium hover:bg-muted [&>svg]:size-4">
       {children}
       <input
         type="file"

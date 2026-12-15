@@ -36,6 +36,10 @@ step oxlint
 pnpm exec oxlint --deny-warnings src vite.config.ts
 refuses "length" "max-lines" pnpm exec oxlint --deny-warnings lint/planted/length/long.ts
 
+step catalogue
+node scripts/catalogue.ts
+refuses "catalogue" "has no catalogue entry" node scripts/catalogue.ts lint/planted/catalogue
+
 # CI has the project's tools but not the kit's: there the kit's gates are skipped, out loud.
 kit=true
 if ! command -v session-codeintel >/dev/null && [[ ${CI:-} == true ]]; then
@@ -53,6 +57,10 @@ step budget
 pnpm exec vite build --logLevel error
 scripts/budget dist 130
 refuses "budget" "over 1000" scripts/budget dist 1
+# The catalogue is for development only: its word in the build means a module carried it there.
+catalogue_out() { ! grep -rq comidainas-catalogo "$1" || { echo "check: the catalogue reached $1" >&2; return 1; }; }
+catalogue_out dist
+refuses "catalogue out of the build" "reached" catalogue_out lint/planted/catalogue-build
 
 if $kit; then
   step session-kit

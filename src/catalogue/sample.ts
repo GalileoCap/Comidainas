@@ -1,0 +1,131 @@
+// The plan the catalogue draws with: three recipes, cooked around today, with a proposal, a meal
+// eaten out, a spice and an incomplete ingredient, so each piece shows its states.
+import { addDays, type Day } from "@/core/days"
+import {
+  cookingId,
+  diners,
+  emptyPlan,
+  type Ingredient,
+  ingredientId,
+  NOT_AHEAD,
+  type Plan,
+  plates,
+  type Recipe,
+  recipeId,
+  type Step,
+  withMeal,
+} from "@/core/model"
+
+const step = (text: string, minutes: number, more: Partial<Step> = {}): Step => ({
+  text,
+  minutes,
+  passive: false,
+  after: "previous",
+  utensils: [],
+  ahead: NOT_AHEAD,
+  ingredients: [],
+  ...more,
+})
+
+const ING: Readonly<Record<string, Ingredient>> = {
+  espinaca: { kind: "food", name: "Espinaca", unit: "atado", keepsDays: 4 },
+  tapas: { kind: "food", name: "Tapas de tarta", unit: "paq", keepsDays: 10 },
+  huevo: { kind: "food", name: "Huevo", unit: "u", keepsDays: 20 },
+  lenteja: { kind: "food", name: "Lentejas", unit: "g", keepsDays: 180 },
+  banana: { kind: "food", name: "Banana", unit: "u", keepsDays: 5, incomplete: true },
+  pimenton: { kind: "spice", name: "Pimentón" },
+}
+
+const RECIPES: readonly Recipe[] = [
+  {
+    id: recipeId("tarta"),
+    name: "Tarta de espinaca",
+    kind: "meal",
+    category: "Tartas",
+    liking: 2,
+    plates: plates(4),
+    keepsDays: 3,
+    ingredients: [
+      { ingredient: ingredientId("espinaca"), amount: 2 },
+      { ingredient: ingredientId("tapas"), amount: 1 },
+      { ingredient: ingredientId("huevo"), amount: 3 },
+      { ingredient: ingredientId("pimenton"), amount: 1 },
+    ],
+    steps: [
+      step("Lavar y picar la espinaca", 10, {
+        utensils: ["tabla", "cuchillo"],
+        ingredients: [ingredientId("espinaca")],
+      }),
+      step("Saltear con el pimentón", 8, { utensils: ["sartén"] }),
+      step("Armar la tarta y hornear", 35, { passive: true, utensils: ["fuente de horno"] }),
+    ],
+  },
+  {
+    id: recipeId("lentejas"),
+    name: "Lentejas guisadas",
+    kind: "meal",
+    category: "Guisos",
+    liking: 3,
+    plates: plates(6),
+    keepsDays: 4,
+    ingredients: [{ ingredient: ingredientId("lenteja"), amount: 500 }],
+    steps: [
+      step("Remojar las lentejas", 5, {
+        ahead: { min: 1, max: 1 },
+        utensils: ["bowl"],
+        ingredients: [ingredientId("lenteja")],
+      }),
+      step("Guisar", 50, { passive: true, utensils: ["olla grande"] }),
+    ],
+  },
+  {
+    id: recipeId("budin"),
+    name: "Budín de banana",
+    kind: "snack",
+    category: "Dulces",
+    liking: 3,
+    plates: plates(8),
+    keepsDays: 5,
+    ingredients: [
+      { ingredient: ingredientId("banana"), amount: 3 },
+      { ingredient: ingredientId("huevo"), amount: 2 },
+    ],
+    steps: [
+      step("Pisar y mezclar", 10, { utensils: ["bowl"] }),
+      step("Hornear", 45, { passive: true }),
+    ],
+  },
+]
+
+export const TARTA = recipeId("tarta")
+export const LENTEJAS = recipeId("lentejas")
+export const BUDIN = recipeId("budin")
+/** The tarta cooked today, and the lentejas the recommender proposes. */
+export const COOKED = cookingId("c1")
+export const PROPOSED = cookingId("c3")
+
+/** The sample plan, with its cookings placed around `today`. */
+export function samplePlan(today: Day): Plan {
+  const base: Plan = {
+    ...emptyPlan(),
+    seq: 10,
+    ingredients: Object.fromEntries(Object.entries(ING).map(([k, v]) => [ingredientId(k), v])),
+    recipes: RECIPES,
+    cookings: [
+      { id: cookingId("c1"), recipe: recipeId("tarta"), day: today, mult: 1 },
+      { id: cookingId("c2"), recipe: recipeId("budin"), day: addDays(today, 1), mult: 1 },
+      {
+        id: cookingId("c3"),
+        recipe: recipeId("lentejas"),
+        day: addDays(today, 2),
+        mult: 1,
+        proposal: { reasons: ["te gusta mucho", "no la comiste esta semana"] },
+      },
+    ],
+  }
+  return withMeal(base, addDays(today, 1), "dinner", {
+    where: "out",
+    diners: diners(2),
+    note: "cumpleaños",
+  })
+}

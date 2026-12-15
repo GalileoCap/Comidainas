@@ -13,6 +13,10 @@ import { type Route, routeHash } from "@/core/route"
 import { redo, undo } from "@/effects/store"
 import { cn } from "@/lib/cn"
 import { IconButton } from "./controls"
+import { ACCENTED } from "./shared-looks"
+
+/** The screen open, marked in the menu. */
+export const HERE = cn(ACCENTED, "font-semibold")
 
 type Item = {
   readonly to: Route
@@ -64,10 +68,7 @@ export function Nav({
     <nav className="order-2 flex items-center justify-around border-t bg-muted p-1.5 md:order-none md:block md:border-t-0 md:border-r md:px-3 md:py-6">
       <div className="hidden items-center gap-2 px-2 pb-5 font-heading text-lg font-semibold text-primary md:flex">
         {/* The favicon as a mask, so the seal takes the theme's wine. */}
-        <span
-          aria-hidden
-          className="size-8 bg-primary [mask:url(/icon.svg)_center/contain_no-repeat]"
-        />
+        <span aria-hidden className="size-8 bg-primary mask-icon" />
         Comidainas
       </div>
       {ITEMS.map((it) => {
@@ -79,7 +80,7 @@ export function Nav({
             aria-current={it.here(route) ? "page" : undefined}
             className={cn(
               "flex items-center gap-2.5 rounded-lg px-3 py-2 max-md:flex-col max-md:gap-0.5 max-md:text-xs md:mb-0.5",
-              it.here(route) ? "bg-primary-soft font-semibold text-primary" : "hover:bg-accent",
+              it.here(route) ? HERE : "hover:bg-accent",
             )}
           >
             <Icon className="size-4" />

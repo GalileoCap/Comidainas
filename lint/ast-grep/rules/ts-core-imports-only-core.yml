@@ -11,4 +11,4 @@ rule:
   kind: import_statement
   has:
     field: source
-    regex: "^['\"](react|react-dom|@tanstack\\/|react|radix-ui|lucide-react|idb-keyval|@\\/effects|@\\/components|@\\/views|@\\/looks|@\\/lib)"
+    regex: "^['\"](react|react-dom|@tanstack\\/|react|radix-ui|lucide-react|idb-keyval|@\\/effects|@\\/components|@\\/views|@\\/catalogue|@\\/lib)"

@@ -1,0 +1,32 @@
+id: ts-catalogue-in-its-place
+language: typescript
+severity: error
+message: >-
+  The catalogue is for development only: only `src/app.tsx` loads it, and only an entry or the
+  catalogue itself imports from it. No module imports a `.catalog` file (A23).
+files:
+  - src/**
+ignores:
+  - src/catalogue/**
+rule:
+  kind: import_statement
+  has:
+    field: source
+    regex: "(@/catalogue|/catalogue/|\\.catalog['\"])"
+---
+id: tsx-catalogue-in-its-place
+language: tsx
+severity: error
+message: >-
+  The catalogue is for development only: only `src/app.tsx` loads it, and only an entry or the
+  catalogue itself imports from it. No module imports a `.catalog` file (A23).
+files:
+  - src/**
+ignores:
+  - src/catalogue/**
+  - src/**/*.catalog.tsx
+rule:
+  kind: import_statement
+  has:
+    field: source
+    regex: "(@/catalogue|/catalogue/|\\.catalog['\"])"

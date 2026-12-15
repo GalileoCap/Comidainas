@@ -1,0 +1,9 @@
+id: tsx-view-composes
+valid:
+  - "const a = <Page header={h}><Card>hola</Card></Page>"
+  - 'const a = <><Row gap="sm" /></>'
+invalid:
+  - "const a = <div>hola</div>"
+  - "const a = <span />"
+  - 'const a = <Card className="mt-2" />'
+  - "const a = <Card style={tint} />"

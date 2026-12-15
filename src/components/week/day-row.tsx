@@ -2,11 +2,6 @@
 // comidas, que reciben platos arrastrados desde otra.
 
 import { ClockIcon, ShoppingCartIcon, Trash2Icon, UserIcon } from "lucide-react"
-import { dragFrom, useDrop } from "@/components/drag"
-import { MealOptions } from "@/components/meal-options"
-import { alone, MenuItem, MenuSep, MenuTitle, PopMenu } from "@/components/pop-menu"
-import { Dish, Qty } from "@/components/quantities"
-import { ShoppingList } from "@/components/shopping-list"
 import { Button } from "@/components/ui/button"
 import {
   type Batch,
@@ -39,10 +34,18 @@ import { boughtCount, tripOn } from "@/core/shopping"
 import { go } from "@/effects/location"
 import { act, notify } from "@/effects/store"
 import { cn } from "@/lib/cn"
-import { layout } from "@/looks/layout-looks"
-import { tint } from "@/looks/palette"
-import { week as looks } from "@/looks/week-looks"
-import { AddMenu, CookingMenu } from "./week-menus"
+import { cardClass, pillClass } from "../card"
+import { dragFrom, useDrop } from "../drag"
+import { Text } from "../layout"
+import { MealOptions } from "../meal-options"
+import { alone, MenuItem, MenuSep, MenuTitle, PopMenu } from "../pop-menu"
+import { Dish, Qty } from "../quantities"
+import { ShoppingList } from "../shopping-list"
+import { tint } from "../tint"
+import { AddMenu, CookingMenu } from "./menus"
+
+/** Where a drag would land, while it is over it. */
+const OVER = "rounded-lg outline-2 -outline-offset-2 outline-primary"
 
 type RowProps = {
   readonly plan: Plan
@@ -71,32 +74,48 @@ export function DayRow({ plan, day, today, onCook, onOther }: RowProps) {
     .filter(Boolean)
     .join(", ")
   return (
-    <div className={cn(looks.row, day === today && looks.today, day < today && looks.past)}>
-      <div className={looks.day}>
+    <div
+      className={cn(
+        "grid grid-cols-1 items-start gap-3 border-t px-4 py-3.5 first:border-t-0 md:grid-cols-[130px_minmax(0,1.25fr)_minmax(0,1fr)] md:gap-6 md:px-5 md:py-4",
+        day === today && "bg-primary/4 shadow-today",
+        day < today && "opacity-50",
+      )}
+    >
+      <div className="flex items-baseline gap-2 md:flex-col md:items-stretch md:gap-0">
         <PopMenu
           label={`${long(day)}: opciones`}
-          className={cn(looks.dayName, day === today && looks.dayNameToday)}
+          className={cn(
+            "self-start text-lead font-bold hover:text-primary",
+            day === today && "text-primary",
+          )}
           renderMenu={(close) => <DayMenu plan={plan} day={day} close={close} onCook={onCook} />}
         >
           {long(day)}
         </PopMenu>
-        {sub && <small className={layout.note}>{sub}</small>}
+        {sub && (
+          <Text tone="muted" small>
+            {sub}
+          </Text>
+        )}
         {trip.length > 0 && <ShopChip plan={plan} day={day} today={today} />}
       </div>
-      <div className={cn(looks.cooks, drop.over && looks.over)} {...drop.props}>
+      <div className={cn("flex min-h-7 flex-col gap-2.5", drop.over && OVER)} {...drop.props}>
         {cookings.map((c) => (
           <CookingCard key={c.id} plan={plan} cooking={c} today={today} onOther={onOther} />
         ))}
         <PopMenu
           wide
           label={`Cocinar el ${short(day)}`}
-          className={cn(looks.add, cookings.length > 0 && looks.addMore)}
+          className={cn(
+            "self-start rounded-lg border border-dashed border-foreground/25 bg-card px-3 py-1 text-small text-muted-foreground hover:border-primary hover:text-foreground",
+            cookings.length > 0 && "-mt-1 border-transparent px-1",
+          )}
           renderMenu={(close) => <AddMenu plan={plan} day={day} close={close} />}
         >
           {cookings.length > 0 ? "+ Cocinar otra" : "+ Cocinar"}
         </PopMenu>
       </div>
-      <div className={looks.meals}>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-2.5">
         {MEALS.map((m) => (
           <MealCard key={m} plan={plan} day={day} meal={m} />
         ))}
@@ -159,7 +178,7 @@ function ShopChip({
   return (
     <PopMenu
       label={`Comprar el ${short(day)}`}
-      className={cn(looks.shop, done === trip.length && looks.shopDone)}
+      className={cn("mt-2.5", pillClass({ done: done === trip.length }))}
       renderMenu={() => (
         <>
           <MenuTitle>Comprar el {short(day)}</MenuTitle>
@@ -170,12 +189,14 @@ function ShopChip({
       )}
     >
       <ShoppingCartIcon />
-      <span className={layout.muted}>
+      <span className="text-muted-foreground">
         {done > 0 ? `${done} de ${trip.length}` : plural(trip.length, "cosa", "cosas")}
       </span>
     </PopMenu>
   )
 }
+
+const LEFT = "inline-flex items-center gap-1 text-small [&>svg]:size-3.5"
 
 /** "4 platos, hasta el jue 17", or "6 porciones, snack". */
 const yields = (b: Batch): string =>
@@ -200,35 +221,41 @@ function CookingCard({
   return (
     <PopMenu
       label={`${b.recipe.name}: opciones`}
-      className={cn(looks.cook, cooking.proposal && looks.proposal)}
+      className={cn(
+        cardClass({ lifts: true }),
+        "border-l-5 border-l-(--c) hover:border-l-(--c)",
+        cooking.proposal && "border-dashed border-l-solid bg-primary-soft/25",
+      )}
       style={tint(plan, b.recipe.id)}
       {...dragFrom("cooking", cooking.id)}
       renderMenu={(close) => (
         <CookingMenu plan={plan} batch={b} today={today} onOther={onOther} close={close} />
       )}
     >
-      <div className={cn(looks.cookName, cooking.proposal && looks.cookNameProposal)}>
+      <div
+        className={cn("flex items-center gap-2 font-semibold", cooking.proposal && "text-primary")}
+      >
         {b.recipe.name}
         {cooking.mult > 1 && ` ×${cooking.mult}`}
         <Qty
           n={hm(recipeMinutes(b.recipe, plan.utensils))}
           icon={ClockIcon}
           title="en la cocina"
-          className={looks.cookTime}
+          className="ml-auto font-normal"
         />
       </div>
-      <div className={looks.cookSub}>{yields(b)}</div>
-      <div className={looks.goes}>
+      <div className="mt-0.5 text-small text-muted-foreground">{yields(b)}</div>
+      <div className="mt-2 flex flex-wrap items-center gap-1.5">
         {b.snack ? (
-          <span className={layout.muted}>Snack, no va a las comidas</span>
+          <Text tone="muted">Snack, no va a las comidas</Text>
         ) : goes.length === 0 ? (
-          <span className={layout.faint}>Todavía no va a ninguna comida</span>
+          <Text tone="faint">Todavía no va a ninguna comida</Text>
         ) : (
           goes.map((g) => (
             <PopMenu
               key={mealKey(g.day, g.meal)}
               label={`${short(g.day)}, ${MEAL_NAME[g.meal].toLowerCase()}: opciones`}
-              className={looks.goesTo}
+              className="rounded-full bg-[color-mix(in_srgb,var(--c)_12%,var(--background))] px-2.75 py-0.5 text-small hover:bg-[color-mix(in_srgb,var(--c)_24%,var(--background))]"
               renderMenu={(close) => (
                 <MealOptions plan={plan} day={g.day} meal={g.meal} close={close} />
               )}
@@ -239,18 +266,20 @@ function CookingCard({
           ))
         )}
         {waste > 0 ? (
-          <span className={cn(looks.left, looks.bad)}>
+          <span className={cn(LEFT, "text-bad")}>
             <Trash2Icon />
             se tiran {waste}
           </span>
         ) : (
-          left > 0 && <span className={cn(looks.left, layout.muted)}>{left} sin asignar</span>
+          left > 0 && <span className={cn(LEFT, "text-muted-foreground")}>{left} sin asignar</span>
         )}
       </div>
       {cooking.proposal && (
         <>
-          <div className={looks.why}>{cooking.proposal.reasons.join(", ")}</div>
-          <div className={looks.tools}>
+          <div className="mt-2 text-small text-muted-foreground">
+            {cooking.proposal.reasons.join(", ")}
+          </div>
+          <div className="mt-2 flex gap-0.5">
             <Button size="sm" onClick={alone(() => act((p) => accept(p, cooking.id)))}>
               Aceptar
             </Button>
@@ -309,20 +338,20 @@ function MealCard({
     <PopMenu
       label={`${short(day)}, ${MEAL_NAME[meal].toLowerCase()}: opciones`}
       className={cn(
-        looks.meal,
-        out && looks.mealOut,
-        lacking > 0 && looks.mealShort,
-        drop.over && looks.over,
+        cardClass({ tone: out ? "out" : "plain", lifts: true }),
+        "flex flex-col gap-1.5",
+        lacking > 0 && "border-primary/35",
+        drop.over && OVER,
       )}
       {...drop.props}
       renderMenu={(close) => <MealOptions plan={plan} day={day} meal={meal} close={close} />}
     >
-      <div className={looks.mealHead}>
+      <div className="flex justify-between text-small text-muted-foreground">
         <span>{MEAL_NAME[meal]}</span>
         {entry.where === "home" && <Qty n={entry.diners} icon={UserIcon} title="personas" />}
       </div>
       {entry.where === "out" ? (
-        <div className={layout.muted}>Afuera{entry.note !== undefined && `, ${entry.note}`}</div>
+        <Text tone="muted">Afuera{entry.note !== undefined && `, ${entry.note}`}</Text>
       ) : (
         entry.servings.map((s) => {
           const c = cookingById(plan, s.cooking)
@@ -331,7 +360,7 @@ function MealCard({
             b && (
               <div
                 key={s.cooking}
-                className={looks.plate}
+                className="flex cursor-grab flex-wrap items-center font-medium"
                 title="Arrastrá para moverlo a otra comida"
                 {...dragFrom("plates", platesValue(day, meal, s.cooking))}
               >
@@ -340,7 +369,7 @@ function MealCard({
                   recipe={b.recipe.id}
                   proposal={b.cooking.proposal !== undefined}
                 />
-                <small className={looks.plateFrom}>
+                <small className="basis-full pl-4 text-small font-normal text-muted-foreground">
                   {b.cooking.day === day ? "recién hecha" : madeWhen(b.cooking.day, day)},{" "}
                   {s.plates} de {b.produced}
                 </small>
@@ -350,7 +379,7 @@ function MealCard({
         })
       )}
       {lacking > 0 && (
-        <div className={looks.choose}>+ Elegir {plural(lacking, "plato", "platos")}</div>
+        <div className="text-sm text-primary">+ Elegir {plural(lacking, "plato", "platos")}</div>
       )}
     </PopMenu>
   )

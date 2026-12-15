@@ -8,6 +8,8 @@ export type Route =
   | { readonly screen: "recipes"; readonly recipe: RecipeId | null }
   | { readonly screen: "recipe-edit"; readonly recipe: RecipeId | null }
   | { readonly screen: "settings" }
+  /** The catalogue of components, only in development (A23). */
+  | { readonly screen: "catalogue"; readonly entry: string | null }
 
 const dayOrNull = (s: string | undefined): Day | null => {
   if (s === undefined) return null
@@ -25,6 +27,8 @@ export function parseRoute(hash: string): Route {
       return { screen: "recipes", recipe: arg ? recipeId(decodeURIComponent(arg)) : null }
     case "editar":
       return { screen: "recipe-edit", recipe: arg ? recipeId(decodeURIComponent(arg)) : null }
+    case "catalogo":
+      return { screen: "catalogue", entry: arg ? decodeURIComponent(arg) : null }
     case "configuracion":
     // Links saved as #/datos open it too.
     case "datos":
@@ -46,5 +50,7 @@ export function routeHash(r: Route): string {
       return r.recipe ? `#/editar/${encodeURIComponent(r.recipe)}` : "#/editar"
     case "settings":
       return "#/configuracion"
+    case "catalogue":
+      return r.entry ? `#/catalogo/${encodeURIComponent(r.entry)}` : "#/catalogo"
   }
 }

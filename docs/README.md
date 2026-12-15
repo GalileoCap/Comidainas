@@ -6,5 +6,6 @@
 - [suppressions.md](suppressions.md): cada supresión y escape de tipos del código con su razón, generado.
 - [intent/INDEX.md](intent/INDEX.md): el registro de intent, generado.
 - [research/frontend-lane2.md](research/frontend-lane2.md): análisis del frontend de lane2 y la configuración recomendada para Comidainas.
+- [research/estandarizacion-lane2.md](research/estandarizacion-lane2.md): la estandarización de la UI en lane2 (layouts, componentes, catálogo) y qué toma Comidainas.
 - [research/planificadores.md](research/planificadores.md): cómo muestran la semana otros planificadores de comidas, y tres direcciones para reemplazar la grilla.
 - [research/nutricion.md](research/nutricion.md): qué nutrición trackear, con qué evidencia y con qué datos.

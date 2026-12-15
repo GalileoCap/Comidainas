@@ -1,10 +1,24 @@
 // Cooking mode: first getting ingredients and utensils ready, then one step at a time with a clock,
 // alarms for the steps that run alone, and reminders of the cook's own.
 
-import { BellIcon, XIcon } from "lucide-react"
 import { useEffect, useState } from "react"
 import { CheckRow } from "@/components/check-row"
-import { IconButton, LinkButton, NumberField, PlainButton, TextField } from "@/components/controls"
+import {
+  CookingBar,
+  CookingFoot,
+  CookingFrame,
+  CookStep,
+  PrepColumns,
+  PrepHead,
+  ReminderForm,
+  Ringing,
+  RingingAlarm,
+  SideBlock,
+  SideHint,
+  SideLine,
+  type StepState,
+  TimerRow,
+} from "@/components/cooking/parts"
 import { Button } from "@/components/ui/button"
 import { type Batch, batchOf, cookingById, withoutProposals } from "@/core/batches"
 import {
@@ -18,15 +32,12 @@ import {
   startSession,
 } from "@/core/cooking-session"
 import type { Day } from "@/core/days"
-import { hm, ingredientLine, mmss, relative } from "@/core/format"
+import { hm, ingredientLine, relative } from "@/core/format"
 import { type Placed, schedule, stepsOfDay, utensilsOf } from "@/core/kitchen"
 import type { Plan } from "@/core/model"
 import { nowMs, useSecondClock } from "@/effects/clock"
 import { useKeys } from "@/effects/keys"
 import { beep, keepAwake, useSilent } from "@/effects/sound"
-import { cn } from "@/lib/cn"
-import { cooking as looks } from "@/looks/cooking-looks"
-import { layout } from "@/looks/layout-looks"
 
 /** The day's plan as it was when the cook opened it, so editing the plan meanwhile does not move it. */
 type Frozen = {
@@ -49,13 +60,12 @@ function freeze(plan: Plan, day: Day): Frozen {
   return { order: placed, total, utensils: utensilsOf(tasks), batches }
 }
 
-/** Brings the step the cook is on to the middle of the screen, when it becomes the one. */
-const scrollHere = (el: HTMLElement | null): void => el?.scrollIntoView({ block: "center" })
-
 /** Seconds between beeps while an alarm rings. */
 const BEEP_EVERY = 3
 const DEFAULT_REMINDER_MINUTES = 5
 const DEFAULT_REMINDER = "Recordatorio"
+
+const stateOf = (n: number, at: number): StepState => (n === at ? "now" : n < at ? "done" : "later")
 
 export function CookingView({
   plan,
@@ -74,8 +84,6 @@ export function CookingView({
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [ready, setReady] = useState<ReadonlySet<string>>(new Set())
   const silent = useSilent()
-  const [reminder, setReminder] = useState("")
-  const [reminderMinutes, setReminderMinutes] = useState(DEFAULT_REMINDER_MINUTES)
   const now = useSecondClock()
   const seconds = startedAt === null ? 0 : Math.max(0, (now - startedAt) / 1000)
   const rings = ringing(session, seconds)
@@ -124,8 +132,6 @@ export function CookingView({
   const planned = at <= 0 ? 0 : at > order.length ? total : (order[at - 1]?.start ?? total)
   const action =
     at === 0 ? "Empezar" : at > order.length ? null : order[at - 1]?.passive ? "Puesto" : "Hecho"
-  const stepClass = (n: number): string =>
-    cn(looks.step, n === at && looks.now, n < at && looks.done)
   const detail = (t: Placed): string =>
     [
       `${t.minutes} min${t.passive ? ", corre solo" : ""}`,
@@ -137,178 +143,121 @@ export function CookingView({
       .join(" · ")
 
   return (
-    <div className={looks.overlay}>
-      <div className={looks.bar}>
-        <b>{batches.map((b) => b.recipe.name).join(" y ")}</b>
-        <span className={looks.clock}>{mmss(seconds)}</span>
-        <div className={looks.progress}>
-          <div
-            className={looks.fill}
-            style={{ width: `${Math.min(100, (planned / Math.max(total, 1)) * 100)}%` }}
-          />
-        </div>
-        <span className={layout.muted}>
-          faltan ~{hm(Math.round(minutesLeft(session, order, total, seconds)))}
-        </span>
-        {silent && <span className={layout.muted}>sin sonido</span>}
-        <LinkButton onClick={onClose}>Cerrar</LinkButton>
-      </div>
-      <div className={looks.steps}>
-        <div ref={at === 0 ? scrollHere : null}>
-          <PlainButton className={stepClass(0)} onClick={() => moveTo(0)}>
-            <span className={looks.time}>0 min</span>
-            <span>
-              Preparar ingredientes y utensilios
-              <small className={cn(looks.note, at === 0 && looks.noteNow)}>
-                {ready.size} de {ingredients.length + utensils.length} listos
-              </small>
-            </span>
-          </PlainButton>
-        </div>
-        {at === 0 && (
-          <div className={looks.prep}>
-            <h4 className={looks.prepHead}>Ingredientes</h4>
-            {ingredients.map((i) => (
-              <CheckRow
-                key={i.key}
-                checked={ready.has(i.key)}
-                onToggle={() => tick(i.key)}
-                title={i.recipe}
-              >
-                {i.text}
-              </CheckRow>
+    <CookingFrame
+      bar={
+        <CookingBar
+          title={batches.map((b) => b.recipe.name).join(" y ")}
+          seconds={seconds}
+          done={planned / Math.max(total, 1)}
+          minutesLeft={minutesLeft(session, order, total, seconds)}
+          silent={silent}
+          onClose={onClose}
+        />
+      }
+      side={
+        <>
+          <SideBlock title="Alarmas">
+            {session.alarms.map((a) => (
+              <TimerRow
+                key={a.id}
+                text={a.text}
+                left={a.at - seconds}
+                onSnooze={() => setSession((s) => snooze(s, a.id, seconds))}
+                onCancel={() => setSession((s) => cancel(s, a.id))}
+              />
             ))}
-            <h4 className={looks.prepHead}>Utensilios</h4>
-            {utensils.map((u) => (
-              <CheckRow key={u} checked={ready.has(`u:${u}`)} onToggle={() => tick(`u:${u}`)}>
-                {u}
-              </CheckRow>
-            ))}
-          </div>
-        )}
-        {order.map((t, j) => (
-          <div key={t.id} ref={j + 1 === at ? scrollHere : null}>
-            <PlainButton className={stepClass(j + 1)} onClick={() => moveTo(j + 1)}>
-              <span className={looks.time}>{hm(t.start)}</span>
-              <span>
-                {t.text}
-                <small className={cn(looks.note, j + 1 === at && looks.noteNow)}>{detail(t)}</small>
-              </span>
-            </PlainButton>
-          </div>
-        ))}
-        {at > order.length && (
-          <div ref={scrollHere} className={stepClass(at)}>
-            <span />
-            <span>
-              Terminaste
-              <small className={cn(looks.note, looks.noteNow)}>
-                A lavar: {utensils.join(", ")}
-              </small>
-            </span>
-          </div>
-        )}
-        <div className={looks.bottom}>
-          {at > 0 && (
-            <Button variant="outline" onClick={() => moveTo(at - 1)}>
-              Anterior
-            </Button>
-          )}
-          {action === null ? (
-            <Button onClick={onClose}>Cerrar</Button>
-          ) : (
-            <Button onClick={() => moveTo(at + 1)}>{action}</Button>
-          )}
-        </div>
-      </div>
-      <div className={looks.side}>
-        <h3 className={looks.sideHead}>Alarmas</h3>
-        <div className={looks.sideBlock}>
-          {session.alarms.map((a) => {
-            const left = a.at - seconds
-            return (
-              <div key={a.id} className={looks.timer}>
-                <span>{a.text}</span>
-                <b className={cn(looks.left, left <= 0 && looks.due)}>
-                  {left <= 0 ? "ya" : mmss(left)}
-                </b>
-                <PlainButton
-                  className={looks.dark}
-                  title="Un minuto más"
-                  onClick={() => setSession((s) => snooze(s, a.id, seconds))}
-                >
-                  +1
-                </PlainButton>
-                <IconButton
-                  icon={XIcon}
-                  label="Cancelar"
-                  className={looks.dark}
-                  onClick={() => setSession((s) => cancel(s, a.id))}
-                />
-              </div>
-            )
-          })}
-          {session.alarms.length === 0 && (
-            <span className={looks.hint}>Los pasos que corren solos ponen una al marcarlos.</span>
-          )}
-        </div>
-        <h3 className={looks.sideHead}>Recordatorio</h3>
-        <form
-          className={cn(looks.form, looks.sideBlock)}
-          onSubmit={(e) => {
-            e.preventDefault()
-            const t = clock()
-            setSession((s) => remind(s, reminder.trim() || DEFAULT_REMINDER, reminderMinutes, t))
-            setReminder("")
-          }}
-        >
-          <TextField
-            value={reminder}
-            onValue={setReminder}
-            placeholder="Revisar los huevos"
-            aria-label="Qué recordar"
-            className={looks.field}
-          />
-          <NumberField
-            value={reminderMinutes}
-            onValue={setReminderMinutes}
-            min={1}
-            label="Minutos"
-            className={looks.minutes}
-          />
-          <IconButton icon={BellIcon} label="Poner" type="submit" className={looks.dark} />
-        </form>
-        {batches.map((b) => (
-          <div key={b.cooking.id}>
-            <h3 className={looks.sideHead}>{b.recipe.name}</h3>
-            <div className={looks.sideBlock}>
+            {session.alarms.length === 0 && (
+              <SideHint>Los pasos que corren solos ponen una al marcarlos.</SideHint>
+            )}
+          </SideBlock>
+          <SideBlock title="Recordatorio">
+            <ReminderForm
+              initialMinutes={DEFAULT_REMINDER_MINUTES}
+              onRemind={(text, minutes) => {
+                const t = clock()
+                setSession((s) => remind(s, text || DEFAULT_REMINDER, minutes, t))
+              }}
+            />
+          </SideBlock>
+          {batches.map((b) => (
+            <SideBlock key={b.cooking.id} title={b.recipe.name}>
               {ingredients
                 .filter((i) => i.key.startsWith(`i:${b.cooking.id}:`))
                 .map((i) => (
-                  <div key={i.key} className={looks.item}>
-                    {i.text}
-                  </div>
+                  <SideLine key={i.key}>{i.text}</SideLine>
                 ))}
-            </div>
-          </div>
-        ))}
-      </div>
-      {rings.length > 0 && (
-        <div className={looks.alarms}>
-          {rings.map((a) => (
-            <div key={a.id} className={looks.alarm}>
-              <BellIcon />
-              <span className={layout.grow}>{a.text}</span>
-              <Button variant="outline" onClick={() => setSession((s) => snooze(s, a.id, seconds))}>
-                +1 min
-              </Button>
-              <Button variant="outline" onClick={() => setSession((s) => cancel(s, a.id))}>
-                Silenciar
-              </Button>
-            </div>
+            </SideBlock>
           ))}
-        </div>
+        </>
+      }
+      ringing={
+        rings.length > 0 && (
+          <Ringing>
+            {rings.map((a) => (
+              <RingingAlarm
+                key={a.id}
+                text={a.text}
+                onSnooze={() => setSession((s) => snooze(s, a.id, seconds))}
+                onSilence={() => setSession((s) => cancel(s, a.id))}
+              />
+            ))}
+          </Ringing>
+        )
+      }
+    >
+      <CookStep
+        time="0 min"
+        text="Preparar ingredientes y utensilios"
+        note={`${ready.size} de ${ingredients.length + utensils.length} listos`}
+        state={stateOf(0, at)}
+        onPress={() => moveTo(0)}
+      />
+      {at === 0 && (
+        <PrepColumns>
+          <PrepHead>Ingredientes</PrepHead>
+          {ingredients.map((i) => (
+            <CheckRow
+              key={i.key}
+              checked={ready.has(i.key)}
+              onToggle={() => tick(i.key)}
+              title={i.recipe}
+            >
+              {i.text}
+            </CheckRow>
+          ))}
+          <PrepHead>Utensilios</PrepHead>
+          {utensils.map((u) => (
+            <CheckRow key={u} checked={ready.has(`u:${u}`)} onToggle={() => tick(`u:${u}`)}>
+              {u}
+            </CheckRow>
+          ))}
+        </PrepColumns>
       )}
-    </div>
+      {order.map((t, j) => (
+        <CookStep
+          key={t.id}
+          time={hm(t.start)}
+          text={t.text}
+          note={detail(t)}
+          state={stateOf(j + 1, at)}
+          onPress={() => moveTo(j + 1)}
+        />
+      ))}
+      {at > order.length && (
+        <CookStep time="" text="Terminaste" note={`A lavar: ${utensils.join(", ")}`} state="now" />
+      )}
+      <CookingFoot>
+        {at > 0 && (
+          <Button variant="outline" onClick={() => moveTo(at - 1)}>
+            Anterior
+          </Button>
+        )}
+        {action === null ? (
+          <Button onClick={onClose}>Cerrar</Button>
+        ) : (
+          <Button onClick={() => moveTo(at + 1)}>{action}</Button>
+        )}
+      </CookingFoot>
+    </CookingFrame>
   )
 }

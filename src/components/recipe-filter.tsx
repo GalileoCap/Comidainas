@@ -2,12 +2,13 @@
 // time, the yield and an ingredient. Used in Recetas, the drawer of the week and "+ Cocinar",
 // whose menu focuses the search box as it opens.
 
-import { ListFilterIcon, SearchIcon } from "lucide-react"
+import { ListFilterIcon } from "lucide-react"
 import { useState } from "react"
 import type { Plan, RecipeKind } from "@/core/model"
 import { type RecipeFilter, usedIngredients } from "@/core/search"
 import { cn } from "@/lib/cn"
-import { Chip, type Option, PlainButton, SelectField, TextField } from "./controls"
+import { Chip, type Option, PlainButton, SearchField, SelectField } from "./controls"
+import { ACCENTED } from "./shared-looks"
 
 const KINDS: readonly [RecipeKind | "all", string][] = [
   ["all", "Todas"],
@@ -55,26 +56,19 @@ export function RecipeFilterBox({
   return (
     <div className="mb-2.5 flex flex-col gap-2">
       <div className="flex gap-1.5">
-        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border bg-card pl-2.5 text-muted-foreground focus-within:border-ring">
-          <SearchIcon className="size-4 shrink-0" />
-          <TextField
-            value={value.text}
-            onValue={(text) => set({ text })}
-            placeholder="Buscar"
-            aria-label="Buscar recetas"
-            title="Busca en nombres, categorías e ingredientes"
-            className="border-0 px-0 text-foreground shadow-none focus-visible:ring-0"
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && onEnter) onEnter()
-            }}
-          />
-        </div>
+        <SearchField
+          value={value.text}
+          onValue={(text) => set({ text })}
+          label="Buscar recetas"
+          title="Busca en nombres, categorías e ingredientes"
+          onEnter={onEnter}
+        />
         <PlainButton
           title="Más filtros"
           aria-pressed={more || active > 0}
           className={cn(
             "inline-flex items-center gap-1 rounded-lg border px-2",
-            more || active > 0 ? "border-primary bg-primary-soft text-primary" : "bg-card",
+            more || active > 0 ? cn("border-primary", ACCENTED) : "bg-card",
           )}
           onClick={() => setMore(!more)}
         >

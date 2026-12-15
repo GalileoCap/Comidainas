@@ -25,3 +25,12 @@ export function useRoute(): Route {
 export function go(route: Route): void {
   window.location.hash = routeHash(route)
 }
+
+/**
+ * Go to a route loading the page again, which leaves the catalogue's sample plan behind.
+ * @effects writes the location, reloads the page
+ */
+export function goFresh(route: Route): void {
+  window.location.hash = routeHash(route)
+  window.location.reload()
+}

@@ -2,6 +2,9 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "react", "jsx-a11y", "import", "unicorn", "oxc"],
   "categories": { "correctness": "error", "suspicious": "error" },
+  // The design-system rules (A23): every size, color and space comes from the theme's tokens.
+  "jsPlugins": ["@shadcn/lint"],
+  "settings": { "shadcn": { "ui": "@/components/ui" } },
   "ignorePatterns": ["dist", "mocks"],
   "rules": {
     "max-lines": ["error", { "max": 500, "skipBlankLines": true, "skipComments": true }],
@@ -11,6 +14,16 @@
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "error",
     "no-alert": "error",
+    "shadcn/no-arbitrary-values": [
+      "error",
+      {
+        // A grid's tracks, a color mixed from tokens and a size clamped by a token are not new values.
+        "allow": ["grid-cols", "grid-rows", "*[color-mix(*", "*[min(*", "*[calc(*", "[--*]"]
+      }
+    ],
+    "shadcn/no-raw-colors": "error",
+    "shadcn/no-inline-styles": "error",
+    "shadcn/no-unknown-classes": "error",
     // The automatic JSX runtime (jsx: react-jsx) needs no React in scope.
     "react/react-in-jsx-scope": "off",
     // A stylesheet is imported for its side effect.
@@ -28,6 +41,27 @@
     ]
   },
   "overrides": [
+    // `cn` there is the build plugin, whose options are not classes.
+    {
+      "files": ["vite.config.ts"],
+      "rules": { "shadcn/no-unknown-classes": "off" }
+    },
+    // The shadcn primitives come as shadcn writes them; the rules hold what is built on them.
+    {
+      "files": ["src/components/ui/**"],
+      "rules": { "shadcn/no-arbitrary-values": "off", "shadcn/no-unknown-classes": "off" }
+    },
+    // A recipe's color reaches its classes as the `--c` variable, and the cooking bar's length is
+    // the session's progress: values no class can hold.
+    {
+      "files": [
+        "src/components/quantities.tsx",
+        "src/components/week/day-row.tsx",
+        "src/components/recipes/read.tsx",
+        "src/components/cooking/parts.tsx"
+      ],
+      "rules": { "shadcn/no-inline-styles": "off" }
+    },
     { "files": ["src/effects/storage.ts"], "rules": { "no-restricted-imports": "off" } }
   ]
 }

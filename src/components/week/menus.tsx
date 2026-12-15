@@ -1,18 +1,6 @@
 // The menus of the week's cookings: one cooking's, and the one that adds a cooking to a day.
 import { CalendarDaysIcon, CircleDotIcon, Trash2Icon } from "lucide-react"
 import { Fragment, useState } from "react"
-import {
-  MenuFoot,
-  MenuGroup,
-  MenuHead,
-  MenuItem,
-  MenuLine,
-  MenuList,
-  MenuSep,
-  MenuTitle,
-} from "@/components/pop-menu"
-import { Dish, Qty, Stepper } from "@/components/quantities"
-import { RecipeFilterBox } from "@/components/recipe-filter"
 import { type Batch, free, lastDay, lost } from "@/core/batches"
 import type { Day } from "@/core/days"
 import { accept, addCooking, removeCooking, setMult, setNoCook } from "@/core/edits"
@@ -22,7 +10,20 @@ import { type Cooking, type Plan, recipeId } from "@/core/model"
 import { ANY_RECIPE, filterRecipes, grouped, type RecipeFilter } from "@/core/search"
 import { go } from "@/effects/location"
 import { act } from "@/effects/store"
-import { week as looks } from "@/looks/week-looks"
+import {
+  MenuFoot,
+  MenuGroup,
+  MenuHead,
+  MenuItem,
+  MenuLine,
+  MenuList,
+  MenuSep,
+  MenuTitle,
+} from "../pop-menu"
+import { Dish, Qty, Stepper } from "../quantities"
+import { RecipeFilterBox } from "../recipe-filter"
+
+const ICON_TEXT = "inline-flex items-center gap-1 text-muted-foreground [&>svg]:size-4"
 
 export function CookingMenu({
   plan,
@@ -45,7 +46,11 @@ export function CookingMenu({
       <MenuTitle>
         <Dish plan={plan} recipe={batch.recipe.id} proposal={c.proposal !== undefined} />
       </MenuTitle>
-      {c.proposal && <div className={looks.why2}>{c.proposal.reasons.join(", ")}</div>}
+      {c.proposal && (
+        <div className="px-2 pb-1.5 text-small text-muted-foreground">
+          {c.proposal.reasons.join(", ")}
+        </div>
+      )}
       <MenuLine>
         Cantidad
         <Stepper
@@ -67,7 +72,7 @@ export function CookingMenu({
       {!batch.snack && left > 0 && <MenuLine quiet>{left} sin asignar</MenuLine>}
       {waste > 0 && (
         <MenuLine quiet>
-          <span className={looks.menuDay}>
+          <span className={ICON_TEXT}>
             <Trash2Icon />
             se tiran {waste}
           </span>
@@ -145,7 +150,7 @@ export function AddMenu({
             {rs.map((r) => (
               <MenuItem key={r.id} onClick={() => add(r.id)}>
                 <Dish plan={plan} recipe={r.id} />
-                <span className={looks.menuDay}>
+                <span className={ICON_TEXT}>
                   {hm(recipeMinutes(r, plan.utensils))} · {r.plates}
                   <CircleDotIcon />
                 </span>

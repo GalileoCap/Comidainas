@@ -1,0 +1,6 @@
+id: tsx-catalogue-in-its-place
+valid:
+  - 'import { Card } from "@/components/card"'
+invalid:
+  - 'import { samplePlan } from "@/catalogue/sample"'
+  - 'import { entry } from "./card.catalog"'

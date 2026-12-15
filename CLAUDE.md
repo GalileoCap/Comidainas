@@ -20,11 +20,11 @@ La sesión sigue sola hasta terminar el trabajo pedido, paso tras paso, sin pedi
 - `docs/flujos.md`: las acciones principales, su frecuencia y la meta de pasos de cada una. El diseño de la UI parte de acá.
 - `docs/intent/`: goals, objectives, constraints y actions, uno por archivo. `docs/intent/INDEX.md` lo genera `session-intent index`, y `session-intent check` es el gate.
 - `docs/suppressions.md`: las supresiones y escapes de tipos con su razón, generado por `session-suppressions index`.
-- `src/`: la app. `core` puro, `effects` con `@effects` en cada export, `components` (shadcn en `components/ui`), `looks` y `views`.
-- `scripts/check` corre todos los gates (ast-grep, biome, `tsc`, oxlint, looks, presupuesto del bundle, los del kit), y `scripts/test` los tests. Los dos entran al devShell del flake solos. En CI (`CI=true`, sin los comandos del kit) `scripts/check` salta looks y los del kit, y lo dice.
+- `src/`: la app. `core` puro, `effects` con `@effects` en cada export, `components` (shadcn en `components/ui`, los especiales de cada pantalla en `components/<pantalla>/`) y `views`, que sólo componen (`A23`). Cada componente tiene su `<nombre>.catalog.tsx`, y el catálogo (`src/catalogue`) se abre en `#/catalogo` sólo en desarrollo, sobre un plan de muestra que no se guarda.
+- `scripts/check` corre todos los gates (ast-grep, biome, `tsc`, oxlint con `@shadcn/lint`, el catálogo, looks, presupuesto del bundle y que el catálogo no llegue al build, los del kit), y `scripts/test` los tests. Los dos entran al devShell del flake solos. En CI (`CI=true`, sin los comandos del kit) `scripts/check` salta looks y los del kit, y lo dice.
 - `.github/workflows/pages.yml`: publica en GitHub Pages (`comidainas.smplworks.net`) en cada push a `main`. `OWED.md` lista lo que queda por hacer fuera del código.
 - `lint/ast-grep/`: las reglas y sus casos. Las `ts-core-*` y `ts-effects-declared` las escribe `session-codeintel layers`. `lint/planted/` tiene los casos malos de los gates que no son ast-grep.
-- `docs/research/`: investigaciones que sostienen decisiones: `frontend-lane2.md` (cómo se arma el frontend) y `nutricion.md` (qué nutrición se trackea) y `planificadores.md` (cómo muestran la semana otras apps).
+- `docs/research/`: investigaciones que sostienen decisiones: `frontend-lane2.md` (cómo se arma el frontend), `estandarizacion-lane2.md` (layouts, componentes y catálogo) y `nutricion.md` (qué nutrición se trackea) y `planificadores.md` (cómo muestran la semana otras apps).
 - `mocks/`: mocks clickeables sin build, servidos con la configuración `mocks` de `.claude/launch.json`. `index.html` elige entre `g-flujos.html` (el último, desde `docs/flujos.md`), `d-cuaderno.html`, `e-planilla.html`, `f-ahora.html`, `c-mezcla.html` (la mezcla de A y B), `a-tablero.html`, `b-hoy.html` y el primero, `v1-grilla.html`. Los nuevos comparten datos y cálculos en `lib/modelo.js`, y G toma sus íconos de Lucide en `lib/iconos.js`.
 
 ## Intent

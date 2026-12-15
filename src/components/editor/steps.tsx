@@ -2,6 +2,11 @@
 
 import { GripVerticalIcon, XIcon } from "lucide-react"
 import { useState } from "react"
+import { stepDeps } from "@/core/kitchen"
+import type { AheadDays, IngredientId, Plan, Step } from "@/core/model"
+import { type Draft, draftIngredients, NEW_STEP, reorderSteps } from "@/core/recipes"
+import { cn } from "@/lib/cn"
+import { StepNumber } from "../card"
 import {
   Chip,
   IconButton,
@@ -10,15 +15,10 @@ import {
   type Option,
   SelectField,
   TextField,
-} from "@/components/controls"
-import { dragFrom, useDrop } from "@/components/drag"
-import { MultiSelect } from "@/components/multi-select"
-import { stepDeps } from "@/core/kitchen"
-import type { AheadDays, IngredientId, Plan, Step } from "@/core/model"
-import { type Draft, draftIngredients, NEW_STEP, reorderSteps } from "@/core/recipes"
-import { cn } from "@/lib/cn"
-import { editor as looks } from "@/looks/editor-looks"
-import { layout } from "@/looks/layout-looks"
+} from "../controls"
+import { dragFrom, useDrop } from "../drag"
+import { Labeled, Text } from "../layout"
+import { MultiSelect } from "../multi-select"
 
 /** What a step with no text is called where it is listed. */
 const UNTITLED = "sin texto"
@@ -68,9 +68,9 @@ export function StepCards({
           onDropStep={(from) => move(from, i)}
         />
       ))}
-      <LinkButton className={looks.more} onClick={() => setSteps([...steps, NEW_STEP])}>
-        + Paso
-      </LinkButton>
+      <div>
+        <LinkButton onClick={() => setSteps([...steps, NEW_STEP])}>+ Paso</LinkButton>
+      </div>
     </>
   )
 }
@@ -96,7 +96,7 @@ function Ahead({
   const [unit, setUnit] = useState(() => unitOf(ahead.max))
   const setMax = (max: number): void => onAhead({ min: Math.min(ahead.min, max), max })
   return (
-    <span className={layout.iconText}>
+    <Labeled>
       Se puede hacer hasta
       <NumberField
         label="Cuánto antes"
@@ -124,7 +124,7 @@ function Ahead({
           No el mismo día
         </Chip>
       )}
-    </span>
+    </Labeled>
   )
 }
 
@@ -153,22 +153,28 @@ function StepCard({
     .slice(0, i)
     .map((q, j) => [String(j), `${j + 1}. ${q.text || UNTITLED}`])
   return (
-    <div className={cn(looks.card, drop.over && looks.cardOver)} {...drop.props}>
-      <div className={looks.cardHead}>
+    <div
+      className={cn(
+        "rounded-xl border bg-card px-4 py-3.5",
+        drop.over && "outline-2 -outline-offset-2 outline-primary",
+      )}
+      {...drop.props}
+    >
+      <div className="flex items-center gap-2">
         <span
-          className={looks.grip}
+          className="inline-flex cursor-grab py-0.5 text-muted-foreground/60 hover:text-muted-foreground [&>svg]:size-4"
           title="Arrastrá para reordenar"
           {...dragFrom("step", String(i))}
         >
           <GripVerticalIcon />
         </span>
-        <span className={looks.number}>{i + 1}</span>
+        <StepNumber n={i + 1} />
         <TextField
           value={s.text}
           onValue={(text) => onStep({ text })}
           placeholder="Qué hay que hacer"
           aria-label={`Paso ${i + 1}`}
-          className={looks.stepText}
+          className="min-w-0 flex-1"
         />
         <NumberField
           label="Minutos"
@@ -176,7 +182,7 @@ function StepCard({
           min={1}
           onValue={(minutes) => onStep({ minutes })}
         />
-        <span className={layout.muted}>min</span>
+        <Text tone="muted">min</Text>
         <Chip
           on={s.passive}
           title="Hervir, hornear, remojar: no ocupa las manos"
@@ -186,9 +192,9 @@ function StepCard({
         </Chip>
         <IconButton icon={XIcon} label="Borrar paso" onClick={onRemove} />
       </div>
-      <div className={looks.cardMore}>
+      <div className="mt-2 flex flex-wrap items-center gap-x-4.5 gap-y-2 text-small text-muted-foreground">
         {i > 0 && (
-          <span className={layout.iconText}>
+          <Labeled>
             Después de
             <MultiSelect
               label="Después de"
@@ -202,9 +208,9 @@ function StepCard({
               }
               onChosen={(vs) => onStep({ after: vs.map(Number).toSorted((a, b) => a - b) })}
             />
-          </span>
+          </Labeled>
         )}
-        <span className={layout.iconText}>
+        <Labeled>
           Ingredientes
           <MultiSelect
             label="Ingredientes"
@@ -215,8 +221,8 @@ function StepCard({
               onStep({ ingredients: ingredients.flatMap(([id]) => (vs.includes(id) ? [id] : [])) })
             }
           />
-        </span>
-        <span className={layout.iconText}>
+        </Labeled>
+        <Labeled>
           Usa
           <MultiSelect
             label="Usa"
@@ -225,7 +231,7 @@ function StepCard({
             empty="nada"
             onChosen={(chosen) => onStep({ utensils: chosen })}
           />
-        </span>
+        </Labeled>
         <Ahead ahead={s.ahead} onAhead={(ahead) => onStep({ ahead })} />
       </div>
     </div>

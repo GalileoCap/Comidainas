@@ -1,0 +1,22 @@
+id: tsx-view-composes
+language: tsx
+severity: error
+message: >-
+  A screen composes components and draws nothing itself: no HTML element, no `className`, no
+  `style`. Take the layout, standard or special component from the catalogue, or add one to
+  `src/components` with its `.catalog.tsx` (A23).
+files:
+  - src/views/**
+rule:
+  any:
+    - all:
+        - any:
+            - kind: jsx_opening_element
+            - kind: jsx_self_closing_element
+        - has:
+            field: name
+            regex: "^[a-z]"
+    - kind: jsx_attribute
+      has:
+        kind: property_identifier
+        regex: "^(className|style)$"

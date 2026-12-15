@@ -35,6 +35,8 @@ let state: Store = {
   unsaved: false,
 }
 const listeners = new Set<() => void>()
+/** Set by the catalogue: the plan is a sample, and nothing is read from or written to IndexedDB. */
+let sandboxed = false
 let noticeTimer: ReturnType<typeof setTimeout> | undefined
 let noticeSeq = 0
 
@@ -44,6 +46,7 @@ function publish(next: Store): void {
 }
 
 async function persist(plan: Plan): Promise<void> {
+  if (sandboxed) return
   const saved = await savePlan(plan)
   if (saved.ok === state.unsaved) publish({ ...state, unsaved: !saved.ok })
 }
@@ -71,13 +74,26 @@ export const useStore = (): Store => useSyncExternalStore(subscribe, snapshot)
  * @effects reads IndexedDB, writes the store
  */
 export async function startStore(): Promise<void> {
+  if (sandboxed) return
   const loaded = await loadPlan()
+  // The catalogue may have taken the store while IndexedDB was read.
+  if (sandboxed) return
   publish({
     ...state,
     status: "ready",
     plan: loaded.ok && loaded.value ? share(loaded.value) : state.plan,
     loadProblem: loaded.ok ? null : loaded.error,
   })
+}
+
+/**
+ * Hold `plan` in memory only, for the catalogue, so pressing a piece there changes the sample and
+ * never the stored plan. It lasts until the page loads again.
+ * @effects writes the store
+ */
+export function startSandbox(plan: Plan): void {
+  sandboxed = true
+  publish({ ...state, status: "ready", plan: share(plan) })
 }
 
 /**

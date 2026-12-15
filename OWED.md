@@ -14,4 +14,4 @@ Sin HTTPS el service worker no se registra, así que la app no anda offline (`C1
 
 ### Publicar en cada push
 
-El workflow corre sólo a mano, desde la pestaña Actions. Para publicar en cada push a `main`, agregar `push: { branches: [main] }` bajo `on:` en `.github/workflows/pages.yml`.
+Hecho el 2026-12-14: el workflow `pages` corre en cada push a `main`.

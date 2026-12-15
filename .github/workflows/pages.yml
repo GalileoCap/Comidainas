@@ -1,8 +1,9 @@
-# Publica la app en GitHub Pages después de los gates y los tests. Está apagado: corre sólo a
-# mano (workflow_dispatch), y publicar es del owner. OWED.md dice cómo se activa.
+# Publica la app en GitHub Pages después de los gates y los tests, en cada push a main y a mano.
 name: pages
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:

@@ -37,7 +37,7 @@ export const filterRecipes = (plan: Plan, f: RecipeFilter): readonly Recipe[] =>
     (r) =>
       (f.kind === "all" || r.kind === f.kind) &&
       haystack(plan, r).includes(f.text.trim().toLowerCase()) &&
-      (f.maxMinutes === null || recipeMinutes(r, plan.utensils) <= f.maxMinutes) &&
+      (f.maxMinutes === null || recipeMinutes(r) <= f.maxMinutes) &&
       (f.minPlates === null || r.plates >= f.minPlates) &&
       (f.ingredient === null || r.ingredients.some((i) => i.ingredient === f.ingredient)),
   )

@@ -16,11 +16,12 @@ export const toggleNoShop = (plan: Plan, day: Weekday): Plan => ({
     : [...plan.noShopWeekdays, day].toSorted(),
 })
 
-/** Set how many of a utensil there are, adding it when new. A blank name is refused with null. */
-export function setUtensil(plan: Plan, name: string, count: number): Plan | null {
+/** Add a utensil, kept sorted. A blank name is refused with null; one already there changes nothing. */
+export function addUtensil(plan: Plan, name: string): Plan | null {
   const key = name.trim().toLowerCase()
   if (!key) return null
-  return { ...plan, utensils: { ...plan.utensils, [key]: count } }
+  if (plan.utensils.includes(key)) return plan
+  return { ...plan, utensils: [...plan.utensils, key].toSorted((a, b) => a.localeCompare(b, "es")) }
 }
 
 /** The steps that use a utensil, as "recipe, step n". */
@@ -33,8 +34,7 @@ export const utensilUses = (plan: Plan, name: string): readonly string[] =>
 export function removeUtensil(plan: Plan, name: string): Result<Plan, readonly string[]> {
   const uses = utensilUses(plan, name)
   if (uses.length > 0) return err(uses)
-  const utensils = Object.fromEntries(Object.entries(plan.utensils).filter(([k]) => k !== name))
-  return ok({ ...plan, utensils })
+  return ok({ ...plan, utensils: plan.utensils.filter((u) => u !== name) })
 }
 
 export const setIngredient = (plan: Plan, id: IngredientId, ingredient: Ingredient): Plan => ({

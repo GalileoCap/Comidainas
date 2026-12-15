@@ -151,7 +151,7 @@ export function AddMenu({
               <MenuItem key={r.id} onClick={() => add(r.id)}>
                 <Dish plan={plan} recipe={r.id} />
                 <span className={ICON_TEXT}>
-                  {hm(recipeMinutes(r, plan.utensils))} · {r.plates}
+                  {hm(recipeMinutes(r))} · {r.plates}
                   <CircleDotIcon />
                 </span>
               </MenuItem>

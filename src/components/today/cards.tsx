@@ -115,7 +115,7 @@ export function CookCard({
   readonly onCook: (day: Day) => void
 }) {
   const tasks = stepsOfDay(decided, day)
-  const { total } = schedule(tasks, plan.utensils)
+  const { total } = schedule(tasks)
   const cookings = decided.cookings.filter((c) => c.day === day)
   const noCook = plan.noCookDays.includes(day)
   const ahead = [

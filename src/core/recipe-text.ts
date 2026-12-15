@@ -67,7 +67,7 @@ function readStep(body: string, n: number, plan: Plan, warnings: string[]): Step
         .split(",")
         .map((x) => x.trim())
         .filter(Boolean)) {
-        if (u in plan.utensils) utensils.push(u)
+        if (plan.utensils.includes(u)) utensils.push(u)
         else warnings.push(`Paso ${n}: no conozco el utensilio "${u}"`)
       }
     }

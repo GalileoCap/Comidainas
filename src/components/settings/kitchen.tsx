@@ -7,12 +7,12 @@ import { MEAL_NAME, WEEKDAY_LONG } from "@/core/format"
 import { type Ingredient, type IngredientId, ingredientId, MEALS, type Plan } from "@/core/model"
 import { NEW_INGREDIENT, UNITS } from "@/core/recipes"
 import {
+  addUtensil,
   removeIngredient,
   removeUtensil,
   renameIngredient,
   setIngredient,
   setUsualDiners,
-  setUtensil,
 } from "@/core/settings"
 import { act, notify } from "@/effects/store"
 import { Tag } from "../card"
@@ -75,11 +75,11 @@ function ItemRow({ children }: { readonly children: ReactNode }) {
   return <div className={ITEM_ROW}>{children}</div>
 }
 
-/** The utensils and how many, each removable unless a recipe uses it, and a field to add one. */
+/** The utensils, each removable unless a recipe uses it, and a field to add one. */
 export function UtensilList({ plan }: { readonly plan: Plan }) {
   const [name, setName] = useState("")
   const add = (): void => {
-    const next = setUtensil(plan, name, 1)
+    const next = addUtensil(plan, name)
     if (next === null) return
     act(() => next)
     setName("")
@@ -91,20 +91,12 @@ export function UtensilList({ plan }: { readonly plan: Plan }) {
   }
   return (
     <div className="max-w-sm">
-      {Object.entries(plan.utensils)
-        .toSorted(([a], [b]) => a.localeCompare(b, "es"))
-        .map(([u, n]) => (
-          <ItemRow key={u}>
-            <span>{u}</span>
-            <NumberField
-              label={`Cuántos: ${u}`}
-              value={n}
-              min={1}
-              onValue={(count) => act((p) => setUtensil(p, u, count) ?? p)}
-            />
-            <IconButton icon={XIcon} label={`Sacar ${u}`} onClick={() => remove(u)} />
-          </ItemRow>
-        ))}
+      {plan.utensils.map((u) => (
+        <ItemRow key={u}>
+          <span>{u}</span>
+          <IconButton icon={XIcon} label={`Sacar ${u}`} onClick={() => remove(u)} />
+        </ItemRow>
+      ))}
       <form
         className={ITEM_ROW}
         onSubmit={(e) => {

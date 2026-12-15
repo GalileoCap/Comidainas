@@ -50,7 +50,7 @@ type Frozen = {
 function freeze(plan: Plan, day: Day): Frozen {
   const decided = withoutProposals(plan)
   const tasks = stepsOfDay(decided, day)
-  const { placed, total } = schedule(tasks, plan.utensils)
+  const { placed, total } = schedule(tasks)
   const ids = [...new Set(tasks.flatMap((t) => (t.cooking === null ? [] : [t.cooking])))]
   const batches = ids.flatMap((id) => {
     const c = cookingById(decided, id)

@@ -44,11 +44,16 @@ function Pasted() {
 export const entry: Entry = {
   tier: "special",
   name: "Editor de recetas",
-  use: "Las partes del editor: los datos de la receta con su nombre grande, las filas de ingredientes (uno nuevo se crea en el catálogo), las tarjetas de pasos que se reordenan arrastrando, y el texto pegado con lo que se entendió.",
+  use: "Las partes del editor: los datos de la receta con su nombre grande, las filas de ingredientes (uno nuevo se crea en el catálogo), los pasos como líneas que se reordenan arrastrando y se editan en un diálogo, y el texto pegado con lo que se entendió.",
   variants: [
     { name: "Datos", about: "Tipo, categoría, gusto, rinde, duración y tiempo.", draw: Fields },
     { name: "Ingredientes", about: "Con una especia a gusto.", draw: Ingredients },
-    { name: "Pasos", about: "Arrastrá la agarradera para reordenar.", draw: Steps },
+    {
+      name: "Pasos",
+      about:
+        "Una línea por paso: arrastrá la agarradera para reordenar, tocá el paso para editarlo en un diálogo.",
+      draw: Steps,
+    },
     { name: "Pegar texto", about: "Con un ingrediente nuevo para revisar.", draw: Pasted },
   ],
 }

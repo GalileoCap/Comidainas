@@ -11,7 +11,7 @@ Borrador del 2026-12-14, tercera vuelta. Los goals son `G1` (menos tiempo y deci
 | Categoría | Clase de equivalencia de recetas (`A5`, recetas con categorías). | Tartas: de espinaca, de choclo, de zapallo. |
 | Paso | Texto, minutos, activo o pasivo, de qué pasos depende, utensilios, hasta cuántos días antes se puede hacer y si puede ser el mismo día (`A11`, pasos con duración, `A12`, utensilios, y `A19`, ventana para adelantar). La receta muestra el tiempo total y el activo, la suma de los pasos que no corren solos. | Hervir huevos: 10 min, pasivo, olla chica, hasta 7 días antes. |
 | Ingrediente | Algo que se compra, con unidad y días que dura fresco desde la compra, o una especia, sin cantidad ni vencimiento y fuera de las compras (`A20`, especias). Luego, datos nutricionales y precios. | Acelga: atado, dura 4 días. Pimentón: especia. |
-| Utensilio | Algo de la cocina que se usa y se lava, con cuántos hay. | Olla grande ×1, tabla ×2. |
+| Utensilio | Algo de la cocina que se usa y se lava. Hay uno de cada uno (`A24`). | Olla grande, tabla. |
 | Cocción | Hacer una receta un día, con un multiplicador. Produce una tanda. | Lunes, tarta ×1. |
 | Tanda | Los platos que dejó una cocción, con su vencimiento. | 6 platos de tarta, comibles lunes a miércoles. |
 | Comida | Un almuerzo o una cena: en casa con N personas, o afuera (`A8`, comidas afuera). Arranca en casa con las personas de siempre. | Lunes cena, en casa, 2 personas. |

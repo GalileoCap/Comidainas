@@ -133,8 +133,8 @@ export type Plan = {
   readonly noCookDays: readonly Day[]
   /** The usual diners of each meal, by weekday. */
   readonly diners: WeekDiners
-  /** How many of each kitchen utensil there are. */
-  readonly utensils: Readonly<Record<string, number>>
+  /** The kitchen's utensils, one of each, sorted. */
+  readonly utensils: readonly string[]
   readonly ingredients: Readonly<Record<IngredientId, Ingredient>>
   readonly recipes: readonly Recipe[]
   readonly goals: readonly Goal[]
@@ -161,17 +161,17 @@ export const everyDay = (d: MealDiners): WeekDiners => ({
 
 export const DEFAULT_DINERS: WeekDiners = everyDay({ lunch: diners(1), dinner: diners(2) })
 
-export const DEFAULT_UTENSILS: Readonly<Record<string, number>> = {
-  "olla grande": 1,
-  "olla chica": 1,
-  sartén: 1,
-  tabla: 1,
-  cuchillo: 2,
-  bowl: 2,
-  "fuente de horno": 1,
-  colador: 1,
-  molde: 1,
-}
+export const DEFAULT_UTENSILS: readonly string[] = [
+  "bowl",
+  "colador",
+  "cuchillo",
+  "fuente de horno",
+  "molde",
+  "olla chica",
+  "olla grande",
+  "sartén",
+  "tabla",
+]
 
 /** The plan the app starts with: no recipes (A18). */
 export const emptyPlan = (): Plan => ({

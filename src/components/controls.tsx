@@ -1,12 +1,12 @@
 // The native controls the screens use, each wrapped once so a screen never writes one itself.
 
 import { type LucideIcon, SearchIcon } from "lucide-react"
-import { type ComponentProps, type ReactNode, useId, useRef, useState } from "react"
+import { type ComponentProps, type ReactNode, useRef, useState } from "react"
 import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/cn"
-import { PILL } from "./shared-looks"
+import { ICON, PILL } from "./shared-looks"
 
 /** A button with no look of its own: a card, a row or a link that acts. */
 export function PlainButton({ className, ...props }: ComponentProps<"button">) {
@@ -153,36 +153,23 @@ export function CommitField({
   )
 }
 
-/** A line of text. `suggestions` are offered as it is typed, and any other text is taken too. */
+/** A line of text, passed on as it is typed. */
 export function TextField({
   value,
   onValue,
-  suggestions,
   className,
   ...props
-}: Omit<ComponentProps<"input">, "value" | "onChange" | "list"> & {
+}: Omit<ComponentProps<"input">, "value" | "onChange"> & {
   readonly value: string
   readonly onValue: (s: string) => void
-  readonly suggestions?: readonly string[]
 }) {
-  const list = useId()
   return (
-    <>
-      <Input
-        value={value}
-        list={suggestions && list}
-        className={cn("h-8", className)}
-        onChange={(e) => onValue(e.currentTarget.value)}
-        {...props}
-      />
-      {suggestions && (
-        <datalist id={list}>
-          {suggestions.map((s) => (
-            <option key={s} value={s} aria-label={s} />
-          ))}
-        </datalist>
-      )}
-    </>
+    <Input
+      value={value}
+      className={cn("h-8", className)}
+      onChange={(e) => onValue(e.currentTarget.value)}
+      {...props}
+    />
   )
 }
 
@@ -202,7 +189,7 @@ export function SearchField({
 }) {
   return (
     <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border bg-card pl-2.5 text-muted-foreground focus-within:border-ring">
-      <SearchIcon className="size-4 shrink-0" />
+      <SearchIcon className={ICON} />
       <TextField
         value={value}
         onValue={onValue}

@@ -51,7 +51,7 @@ export function SettingsView({ plan, today }: { readonly plan: Plan; readonly to
       </Section>
       <Section
         title="Utensilios"
-        explain="Los que hay en la cocina y cuántos. Ordenan los pasos: dos pasos con la misma olla no van a la vez."
+        explain="Los que hay en la cocina, uno de cada uno. Ordenan los pasos: dos pasos con la misma olla no van a la vez."
       >
         <UtensilList plan={plan} />
       </Section>

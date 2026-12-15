@@ -238,7 +238,7 @@ function CookingCard({
         {b.recipe.name}
         {cooking.mult > 1 && ` ×${cooking.mult}`}
         <Qty
-          n={hm(recipeMinutes(b.recipe, plan.utensils))}
+          n={hm(recipeMinutes(b.recipe))}
           icon={ClockIcon}
           title="en la cocina"
           className="ml-auto font-normal"

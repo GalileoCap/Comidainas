@@ -85,7 +85,7 @@ export const entry: Entry = {
         "Configuración, la receta y el editor: un título, una línea que explica, y lo que tiene.",
       draw: () => (
         <>
-          <Section title="Utensilios" explain="Los que hay en la cocina y cuántos.">
+          <Section title="Utensilios" explain="Los que hay en la cocina.">
             <span>olla grande, sartén</span>
           </Section>
           <Section title="Archivo">

@@ -338,12 +338,19 @@ function weekDinersOf(v: unknown, at: string): WeekDiners | Bad {
   return { 0: sun, 1: mon, 2: tue, 3: wed, 4: thu, 5: fri, 6: sat }
 }
 
+/** A file written before utensils were one of each counts them: its names are kept. */
+function utensilsOf(v: unknown): readonly string[] | Bad {
+  if (Array.isArray(v)) return list(v, "utensils", str)
+  const counted = record(v, "utensils", count)
+  return counted instanceof Bad ? counted : Object.keys(counted).toSorted()
+}
+
 function planOf(o: Obj): Plan | Bad {
   const seq = count(o["seq"], "seq")
   const noShopWeekdays = list(o["noShopWeekdays"], "noShopWeekdays", weekdayOf)
   const noCookDays = list(o["noCookDays"], "noCookDays", day)
   const weekDiners = weekDinersOf(o["diners"], "diners")
-  const utensils = record(o["utensils"], "utensils", count)
+  const utensils = utensilsOf(o["utensils"])
   const ingredients = record(o["ingredients"], "ingredients", ingredient)
   const recipes = list(o["recipes"], "recipes", recipe)
   const goals = list(o["goals"], "goals", goal)

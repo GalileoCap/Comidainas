@@ -1,22 +1,20 @@
 // The recipe's own data in the editor: its name as a big field, then its kind, category, liking,
 // yield, how long it keeps, and the time its steps take.
-import { CalendarDaysIcon, CircleDotIcon, ClockIcon, HeartIcon } from "lucide-react"
+import { CalendarDaysIcon, CircleDotIcon, ClockIcon } from "lucide-react"
 import type { ReactNode } from "react"
-import { LIKING, timeText } from "@/core/format"
+import { timeText } from "@/core/format"
 import { activeMinutes, recipeMinutes } from "@/core/kitchen"
-import { type Liking, type Plan, plates } from "@/core/model"
+import { type Plan, plates } from "@/core/model"
 import type { Draft } from "@/core/recipes"
+import { Combobox } from "../combobox"
 import { NumberField, type Option, SelectField, TextField } from "../controls"
 import { Labeled } from "../layout"
+import { LikingBadge } from "../liking"
 
 const KINDS: readonly Option[] = [
   ["meal", "Comida"],
   ["snack", "Snack"],
 ]
-const LIKING_VALUES: readonly Liking[] = [1, 2, 3]
-const LIKINGS: readonly Option[] = LIKING_VALUES.map((n) => [String(n), LIKING[n]])
-
-const isLiking = (n: number): n is Liking => n === 1 || n === 2 || n === 3
 
 function FieldLine({ children }: { readonly children: ReactNode }) {
   return (
@@ -35,7 +33,9 @@ export function DraftFields({
   readonly draft: Draft
   readonly onPatch: (patch: Partial<Draft>) => void
 }) {
-  const categories = [...new Set(plan.recipes.map((r) => r.category))].toSorted()
+  const categories = [
+    ...new Set([...plan.recipes.map((r) => r.category), draft.category].filter((c) => c !== "")),
+  ].toSorted((a, b) => a.localeCompare(b, "es"))
   return (
     <div className="flex flex-col gap-3">
       <TextField
@@ -57,27 +57,20 @@ export function DraftFields({
         </Labeled>
         <Labeled>
           Categoría
-          <TextField
+          <Combobox
             value={draft.category}
+            options={categories.map((c) => [c, c])}
             onValue={(category) => onPatch({ category })}
-            suggestions={categories}
-            aria-label="Categoría"
-            className="w-36"
-          />
-        </Labeled>
-        <Labeled>
-          <HeartIcon />
-          Me gusta
-          <SelectField
-            label="Me gusta"
-            value={String(draft.liking)}
-            options={LIKINGS}
-            onValue={(v) => {
-              const n = Number(v)
-              if (isLiking(n)) onPatch({ liking: n })
+            create={{
+              text: (typed) => `Nueva categoría: ${typed}`,
+              onCreate: (category) => onPatch({ category }),
             }}
+            placeholder="Elegir"
+            label="Categoría"
+            className="w-40"
           />
         </Labeled>
+        <LikingBadge liking={draft.liking} onLiking={(liking) => onPatch({ liking })} />
       </FieldLine>
       <FieldLine>
         <Labeled>
@@ -104,7 +97,7 @@ export function DraftFields({
         </Labeled>
         <Labeled>
           <ClockIcon />
-          {timeText(recipeMinutes(draft, plan.utensils), activeMinutes(draft.steps))}
+          {timeText(recipeMinutes(draft), activeMinutes(draft.steps))}
         </Labeled>
       </FieldLine>
     </div>

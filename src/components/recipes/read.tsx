@@ -78,7 +78,7 @@ export function RecipeRead({ plan, recipe: r }: { readonly plan: Plan; readonly 
               { icon: CalendarDaysIcon, figure: String(r.keepsDays), after: "días" },
               {
                 icon: ClockIcon,
-                figure: timeText(recipeMinutes(r, plan.utensils), activeMinutes(r.steps)),
+                figure: timeText(recipeMinutes(r), activeMinutes(r.steps)),
               },
               { icon: HeartIcon, before: "me gusta", figure: LIKING[r.liking] },
             ],

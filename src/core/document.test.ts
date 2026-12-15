@@ -89,12 +89,13 @@ describe("the exported file", () => {
     })
   })
 
-  test("a file written before spices, ahead windows and diners by weekday still reads", () => {
+  test("a file written before spices, ahead windows, diners by weekday and one of each utensil still reads", () => {
     const old = {
       app: "comidainas",
       plan: {
         ...exportPlan(emptyPlan()).plan,
         diners: { lunch: 1, dinner: 2 },
+        utensils: { sartén: 1, bowl: 2 },
         ingredients: { huevo: { name: "Huevo", unit: "u", keepsDays: 14, incomplete: true } },
         recipes: [
           {
@@ -126,5 +127,6 @@ describe("the exported file", () => {
     expect(back.value.diners[3]).toEqual({ lunch: 1, dinner: 2 })
     expect(back.value.ingredients[ingredientId("huevo")]?.kind).toBe("food")
     expect(back.value.recipes[0]?.steps[0]?.ahead).toEqual({ min: 0, max: 10 })
+    expect(back.value.utensils).toEqual(["bowl", "sartén"])
   })
 })

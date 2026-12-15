@@ -102,18 +102,12 @@ export const recipeTasks = (recipe: Pick<Recipe, "name" | "steps">): readonly Ta
     deps: stepDeps(recipe.steps, i).map(String),
   }))
 
-/** How many units of a utensil the plan does not list are taken to exist. */
-export const UNLISTED_UTENSIL_UNITS = 1
-
 /**
- * A step is ready when its dependencies have ended and its utensils have free units. Ready passive
+ * A step is ready when its dependencies have ended and its utensils are free: there is one of each. Ready passive
  * steps start at once. A free cook takes the ready active step with the longest path left to the
  * end of its recipe.
  */
-export function schedule(
-  tasks: readonly Task[],
-  utensils: Readonly<Record<string, number>>,
-): Schedule {
+export function schedule(tasks: readonly Task[]): Schedule {
   const byId = new Map(tasks.map((t) => [t.id, t]))
   const tailMemo = new Map<string, number>()
   const tail = (t: Task): number => {
@@ -124,9 +118,7 @@ export function schedule(
     tailMemo.set(t.id, n)
     return n
   }
-  const units = (u: string): number => utensils[u] ?? UNLISTED_UTENSIL_UNITS
-  const inUse = new Map<string, number>()
-  const using = (u: string): number => inUse.get(u) ?? NONE
+  const inUse = new Set<string>()
   const placed = new Map<string, Placed>()
   let running: Placed[] = []
   let pending = [...tasks]
@@ -135,17 +127,16 @@ export function schedule(
     t.deps.every((id) => {
       const p = placed.get(id)
       return p !== undefined && p.end <= now
-    }) && t.utensils.every((u) => using(u) < units(u))
+    }) && t.utensils.every((u) => !inUse.has(u))
   const take = (t: Task): void => {
     const p: Placed = { ...t, start: now, end: now + t.minutes }
     placed.set(t.id, p)
     running.push(p)
-    for (const u of t.utensils) inUse.set(u, using(u) + 1)
+    for (const u of t.utensils) inUse.add(u)
     pending = pending.filter((x) => x.id !== t.id)
   }
   while (pending.length > 0) {
-    for (const t of running.filter((x) => x.end <= now))
-      for (const u of t.utensils) inUse.set(u, using(u) - 1)
+    for (const t of running.filter((x) => x.end <= now)) for (const u of t.utensils) inUse.delete(u)
     running = running.filter((x) => x.end > now)
     for (const t of pending.filter((x) => x.passive)) if (ready(t)) take(t)
     if (!running.some((t) => !t.passive)) {
@@ -165,15 +156,10 @@ export function schedule(
   }
 }
 
-const NONE = 0
+export const recipeMinutes = (recipe: Pick<Recipe, "name" | "steps">): number =>
+  schedule(recipeTasks(recipe)).total
 
-export const recipeMinutes = (
-  recipe: Pick<Recipe, "name" | "steps">,
-  utensils: Readonly<Record<string, number>>,
-): number => schedule(recipeTasks(recipe), utensils).total
-
-export const dayMinutes = (plan: Plan, day: Day): number =>
-  schedule(stepsOfDay(plan, day), plan.utensils).total
+export const dayMinutes = (plan: Plan, day: Day): number => schedule(stepsOfDay(plan, day)).total
 
 /** Every utensil the tasks use, sorted. */
 export const utensilsOf = (tasks: readonly Task[]): readonly string[] =>

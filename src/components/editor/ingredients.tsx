@@ -14,6 +14,7 @@ import {
 } from "@/core/recipes"
 import { act, notify } from "@/effects/store"
 import { Tag } from "../card"
+import { Combobox } from "../combobox"
 import {
   IconButton,
   LinkButton,
@@ -27,9 +28,7 @@ import { Labeled } from "../layout"
 /** The unit select's value that makes a new ingredient a spice. */
 const SPICE = "especia"
 const UNIT_OPTIONS: readonly Option[] = [...UNITS.map((u): Option => [u, u]), [SPICE, SPICE]]
-/** The select's value that turns a row into a new ingredient. */
-const NEW = "+"
-/** The select's value of a row whose ingredient is still new. */
+/** The value of a row whose ingredient is still new, which no option has. */
 const UNSAVED = ""
 
 export function IngredientRows({
@@ -72,18 +71,20 @@ export function IngredientRows({
       })),
     })
   }
-  const fresh = (amount: number): DraftIngredient => ({
+  const fresh = (amount: number, name: string): DraftIngredient => ({
     ingredient: null,
     key: freshKey(draft.ingredients),
     amount,
-    proposed: NEW_INGREDIENT,
+    proposed: { ...NEW_INGREDIENT, name },
   })
   const add = (): void => {
     const unused = Object.keys(plan.ingredients).find(
       (id) => !draft.ingredients.some((x) => x.ingredient === id),
     )
     const row: DraftIngredient =
-      unused === undefined ? fresh(1) : { ingredient: ingredientId(unused), amount: 1 }
+      unused === undefined
+        ? fresh(1, NEW_INGREDIENT.name)
+        : { ingredient: ingredientId(unused), amount: 1 }
     onDraft({ ...draft, ingredients: [...draft.ingredients, row] })
   }
   const create = (i: number): void => {
@@ -101,13 +102,6 @@ export function IngredientRows({
     <div>
       {draft.ingredients.map((row, i) => {
         const ing = row.ingredient === null ? undefined : plan.ingredients[row.ingredient]
-        const pick = (v: string): void => {
-          if (v === UNSAVED) return
-          setRow(
-            i,
-            v === NEW ? fresh(row.amount) : { ingredient: ingredientId(v), amount: row.amount },
-          )
-        }
         const spice = row.ingredient === null ? row.proposed.spice : ing?.kind === "spice"
         return (
           <div key={i}>
@@ -130,17 +124,17 @@ export function IngredientRows({
                 </>
               )}
               <span className="flex min-w-0 items-center gap-1.5">
-                <SelectField
+                <Combobox
                   label="Ingrediente"
-                  value={row.ingredient === null ? UNSAVED : row.ingredient}
-                  options={[
-                    ...(row.ingredient === null
-                      ? [[UNSAVED, row.proposed.name || NEW_NAME] as Option]
-                      : []),
-                    ...catalog,
-                    [NEW, "Nuevo ingrediente…"],
-                  ]}
-                  onValue={pick}
+                  value={row.ingredient ?? UNSAVED}
+                  options={catalog}
+                  onValue={(v) => setRow(i, { ingredient: ingredientId(v), amount: row.amount })}
+                  create={{
+                    text: (typed) => `Nuevo ingrediente: ${typed}`,
+                    onCreate: (name) => setRow(i, fresh(row.amount, name)),
+                  }}
+                  placeholder={row.ingredient === null ? row.proposed.name || NEW_NAME : ""}
+                  className="min-w-0 flex-1"
                 />
                 {ing?.incomplete && (
                   <Tag title="Falta cargar su nutrición y su precio">incompleto</Tag>

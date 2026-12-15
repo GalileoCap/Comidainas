@@ -27,12 +27,7 @@ function Fields() {
     <Stack gap="md">
       <Row gap="md">
         <NumberField label="Platos" value={n} min={1} onValue={setN} />
-        <TextField
-          value={text}
-          onValue={setText}
-          placeholder="Con sugerencias"
-          suggestions={["olla", "sartén"]}
-        />
+        <TextField value={text} onValue={setText} placeholder="Texto" />
         <CommitField value={name} onCommit={setName} aria-label="Nombre" />
         <SelectField
           label="Unidad"
@@ -78,7 +73,7 @@ function Area() {
 export const entry: Entry = {
   tier: "standard",
   name: "Controles",
-  use: "Una pantalla nunca escribe un botón ni un campo nativo: usa estos. Button (de ui) para acciones con peso, LinkButton para una acción liviana, IconButton para un ícono solo con su nombre, Chip para algo prendido o apagado, PlainButton para una tarjeta o fila que actúa. NumberField toma números, CommitField pasa el texto al salir, TextField al tipear.",
+  use: "Una pantalla nunca escribe un botón ni un campo nativo: usa estos. Button (de ui) para acciones con peso, LinkButton para una acción liviana, IconButton para un ícono solo con su nombre, Chip para algo prendido o apagado, PlainButton para una tarjeta o fila que actúa. NumberField toma números, CommitField pasa el texto al salir, TextField al tipear. Para elegir de una lista larga, o crear, está el Combobox.",
   variants: [
     {
       name: "Botones livianos",
@@ -106,7 +101,7 @@ export const entry: Entry = {
     },
     {
       name: "Campos",
-      about: "Número, texto con sugerencias, texto que se confirma y select.",
+      about: "Número, texto, texto que se confirma y select nativo.",
       draw: Fields,
     },
     { name: "Búsqueda", about: "La caja de buscar de las recetas y del catálogo.", draw: Search },

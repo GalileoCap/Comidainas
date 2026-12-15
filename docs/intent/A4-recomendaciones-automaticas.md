@@ -2,7 +2,7 @@
 id: A4
 from: [O1, O5, O6, O8]
 source: owner
-status: decided 2026-12-14
+status: validated 2026-12-14
 kind: behaviour
 implemented_by: [docs/design.md]
 proven_by: [unproven]

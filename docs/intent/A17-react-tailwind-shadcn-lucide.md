@@ -2,7 +2,7 @@
 id: A17
 from: [O4]
 source: session
-status: decided 2026-12-14
+status: validated 2026-12-14
 kind: behaviour
 implemented_by: [docs/research/frontend-lane2.md]
 proven_by: [unproven]

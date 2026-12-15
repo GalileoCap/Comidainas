@@ -2,7 +2,7 @@
 id: O1
 from: [G1]
 source: inferred
-status: proposed 2026-12-14
+status: approved 2026-12-14
 ---
 
 # O1 Sé qué como en cada comida sin decidirlo ese día

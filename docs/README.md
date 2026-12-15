@@ -1,6 +1,7 @@
 # Documentos
 
 - [design.md](design.md): diseño funcional, por fases.
+- [implementacion.md](implementacion.md): el plan de la primera versión, con las decisiones del owner.
 - [flujos.md](flujos.md): las acciones principales y cuántos pasos debería llevar cada una.
 - [intent/INDEX.md](intent/INDEX.md): el registro de intent, generado.
 - [research/frontend-lane2.md](research/frontend-lane2.md): análisis del frontend de lane2 y la configuración recomendada para Comidainas.

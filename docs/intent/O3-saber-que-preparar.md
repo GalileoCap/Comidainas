@@ -2,7 +2,7 @@
 id: O3
 from: [G1]
 source: inferred
-status: proposed 2026-12-14
+status: approved 2026-12-14
 ---
 
 # O3 Sé qué preparar cada día, incluida la prep adelantada

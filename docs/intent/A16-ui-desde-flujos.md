@@ -2,7 +2,7 @@
 id: A16
 from: [O4, O1, O2, O3]
 source: owner
-status: decided 2026-12-14
+status: validated 2026-12-14
 kind: behaviour
 implemented_by: [docs/flujos.md, mocks/g-flujos.html]
 proven_by: [unproven]

@@ -2,7 +2,7 @@
 id: A10
 from: [O5]
 source: session
-status: decided 2026-12-14
+status: validated 2026-12-14
 kind: behaviour
 implemented_by: [docs/design.md, docs/research/nutricion.md]
 proven_by: [unproven]

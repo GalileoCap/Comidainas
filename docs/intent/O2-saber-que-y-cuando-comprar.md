@@ -2,7 +2,7 @@
 id: O2
 from: [G1]
 source: inferred
-status: proposed 2026-12-14
+status: approved 2026-12-14
 ---
 
 # O2 Sé qué comprar y cuándo, sin armar la lista a mano

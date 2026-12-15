@@ -12,6 +12,7 @@ La UI y los documentos van en español rioplatense. Los identificadores del cód
 
 - `docs/README.md`: índice de los documentos.
 - `docs/design.md`: el diseño funcional, carril MVP y carril final, con las preguntas abiertas.
+- `docs/implementacion.md`: el plan de la primera versión real, paso por paso.
 - `docs/flujos.md`: las acciones principales, su frecuencia y la meta de pasos de cada una. El diseño de la UI parte de acá.
 - `docs/intent/`: goals, objectives, constraints y actions, uno por archivo. `docs/intent/INDEX.md` lo genera `session-intent index`, y `session-intent check` es el gate.
 - `docs/research/`: investigaciones que sostienen decisiones: `frontend-lane2.md` (cómo se arma el frontend) y `nutricion.md` (qué nutrición se trackea) y `planificadores.md` (cómo muestran la semana otras apps).
@@ -31,6 +32,6 @@ La UI y los documentos van en español rioplatense. Los identificadores del cód
 - `O9` Sé cuánto me lleva cocinar cada día y en qué orden hacer los pasos. From `G1`.
 - `O10` Sé qué utensilios de cocina voy a usar y lavar. From `G1`.
 - `C1` Sin servidor, en GitHub Pages, offline y liviana. Sólo el scraper de precios puede tener servidor.
-- `O1` Sé qué como en cada comida sin decidirlo ese día. From `G1`. Proposed.
-- `O2` Sé qué comprar y cuándo, sin armar la lista a mano. From `G1`. Proposed.
-- `O3` Sé qué preparar cada día, incluida la prep adelantada. From `G1`. Proposed.
+- `O1` Sé qué como en cada comida sin decidirlo ese día. From `G1`.
+- `O2` Sé qué comprar y cuándo, sin armar la lista a mano. From `G1`.
+- `O3` Sé qué preparar cada día, incluida la prep adelantada. From `G1`.

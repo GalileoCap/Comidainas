@@ -114,6 +114,8 @@ Cada ingrediente del catálogo lleva grupo, subgrupo (sólo verduras), estado, g
 | 5 | Stock (con el descuento de snacks), sync, unidades, freezer. | `O2`, `A3` |
 | 6 | Precios, locales, descuentos y el scraper (`A7`, la única pieza con servidor). | `O8` |
 
+La primera versión real junta las fases 1, 2 y 3, porque implementa todo lo que muestra el mock G (`A18`, la primera versión es G). El plan está en [`implementacion.md`](implementacion.md).
+
 El orden es del owner. El modelo de datos de la fase 1 ya tiene los campos de las fases 2 y 3 como opcionales, para no migrar.
 
 ## Pantallas

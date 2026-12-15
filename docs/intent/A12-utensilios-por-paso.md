@@ -2,7 +2,7 @@
 id: A12
 from: [O10]
 source: session
-status: decided 2026-12-14
+status: validated 2026-12-14
 kind: behaviour
 implemented_by: [docs/design.md]
 proven_by: [unproven]

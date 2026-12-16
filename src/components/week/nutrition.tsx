@@ -4,11 +4,12 @@ import { ChevronDownIcon, ChevronRightIcon, CircleHelpIcon } from "lucide-react"
 import { type ReactNode, useState } from "react"
 import { recipeById } from "@/core/batches"
 import type { Day } from "@/core/days"
+import { removeCooking } from "@/core/edits"
 import { amount } from "@/core/format"
 import type { Metric, MetricKey } from "@/core/metrics"
 import { PEOPLE, type Person, type Plan, type RecipeId } from "@/core/model"
 import { type WeekNutrition, weekNutrition } from "@/core/nutrition"
-import { fixesFor, type Standing, standing } from "@/core/nutrition-fixes"
+import { cookingToDrop, fixesFor, type Standing, standing } from "@/core/nutrition-fixes"
 import { proposeRecipe } from "@/core/recommend"
 import { act, notify } from "@/effects/store"
 import { cn } from "@/lib/cn"
@@ -18,6 +19,9 @@ import { PopMenu } from "../pop-menu"
 import { Dish } from "../quantities"
 
 type Weeks = Readonly<Record<Person, WeekNutrition>>
+
+/** What a tap on a fix's recipe does: propose it in the week, or take its cooking out. */
+type OnFix = (how: "add" | "drop", r: RecipeId) => void
 
 /** A metric of each person, or nothing for someone whose week does not show it. */
 type Line = { readonly key: MetricKey; readonly of: Readonly<Record<Person, Metric | undefined>> }
@@ -102,12 +106,12 @@ function Fixes({
   plan,
   weeks,
   line,
-  onAdd,
+  onFix,
 }: {
   readonly plan: Plan
   readonly weeks: Weeks
   readonly line: Line
-  readonly onAdd: (r: RecipeId) => void
+  readonly onFix: OnFix
 }) {
   const groups = new Map<string, { who: Person[]; verb: string; ids: readonly RecipeId[] }>()
   for (const p of PEOPLE) {
@@ -134,20 +138,16 @@ function Fixes({
           : g.verb}
         :
       </Text>
-      {g.ids.map((id) =>
-        g.verb === "Sumá" ? (
-          <PlainButton
-            key={id}
-            title="Proponerla en la semana"
-            className="rounded-md px-1 hover:bg-muted"
-            onClick={() => onAdd(id)}
-          >
-            <Dish plan={plan} recipe={id} />
-          </PlainButton>
-        ) : (
-          <Dish key={id} plan={plan} recipe={id} />
-        ),
-      )}
+      {g.ids.map((id) => (
+        <PlainButton
+          key={id}
+          title={g.verb === "Sumá" ? "Proponerla en la semana" : "Sacar su cocción de la semana"}
+          className="rounded-md px-1 hover:bg-muted"
+          onClick={() => onFix(g.verb === "Sumá" ? "add" : "drop", id)}
+        >
+          <Dish plan={plan} recipe={id} />
+        </PlainButton>
+      ))}
       {g.ids.length === 0 && <Text tone="muted">ninguna receta del recetario lo trae</Text>}
     </span>
   ))
@@ -157,12 +157,12 @@ function MetricLine({
   plan,
   weeks,
   line,
-  onAdd,
+  onFix,
 }: {
   readonly plan: Plan
   readonly weeks: Weeks
   readonly line: Line
-  readonly onAdd: (r: RecipeId) => void
+  readonly onFix: OnFix
 }) {
   return (
     <div className="col-span-full grid grid-cols-subgrid items-center gap-y-1 border-b py-2">
@@ -170,7 +170,7 @@ function MetricLine({
       {PEOPLE.map((p) => (
         <Gauge key={p} m={line.of[p]} />
       ))}
-      <Fixes plan={plan} weeks={weeks} line={line} onAdd={onAdd} />
+      <Fixes plan={plan} weeks={weeks} line={line} onFix={onFix} />
     </div>
   )
 }
@@ -296,12 +296,18 @@ export function NutritionSection({
   const [scaled, setScaled] = useState(true)
   const [showMet, setShowMet] = useState(false)
   const [showNone, setShowNone] = useState(false)
-  const add = (id: RecipeId): void => {
+  const fix: OnFix = (how, id) => {
     const r = recipeById(plan, id)
     if (!r) return
-    const next = proposeRecipe(plan, week, today, r)
-    if (next) act(() => next)
-    else notify(`La semana no tiene lugar para ${r.name}`)
+    if (how === "add") {
+      const next = proposeRecipe(plan, week, today, r)
+      if (next) act(() => next)
+      else notify(`La semana no tiene lugar para ${r.name}`)
+      return
+    }
+    const c = cookingToDrop(plan, week, today, id)
+    if (c) act((p) => removeCooking(p, c))
+    else notify(`${r.name} ya está cocinada`)
   }
   const weeks: Weeks = {
     owner: weekNutrition(plan, week, { scaled, person: "owner" }),
@@ -331,7 +337,7 @@ export function NutritionSection({
       <Table plan={plan} weeks={weeks}>
         {off.length > 0 && <Heading>Para corregir</Heading>}
         {off.map((l) => (
-          <MetricLine key={l.key} plan={plan} weeks={weeks} line={l} onAdd={add} />
+          <MetricLine key={l.key} plan={plan} weeks={weeks} line={l} onFix={fix} />
         ))}
         {met.length > 0 && (
           <Heading open={showMet} onToggle={() => setShowMet(!showMet)}>
@@ -339,7 +345,7 @@ export function NutritionSection({
           </Heading>
         )}
         {showMet &&
-          met.map((l) => <MetricLine key={l.key} plan={plan} weeks={weeks} line={l} onAdd={add} />)}
+          met.map((l) => <MetricLine key={l.key} plan={plan} weeks={weeks} line={l} onFix={fix} />)}
         {none.length > 0 && (
           <Heading open={showNone} onToggle={() => setShowNone(!showNone)}>
             Sin meta ({none.length})

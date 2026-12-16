@@ -14,7 +14,7 @@ import {
   withMeal,
 } from "./model"
 import { weekNutrition } from "./nutrition"
-import { fixesFor } from "./nutrition-fixes"
+import { cookingToDrop, fixesFor } from "./nutrition-fixes"
 import { propose, proposeRecipe } from "./recommend"
 
 const day = (s: string): Day => {
@@ -203,4 +203,17 @@ test("Sumá proposes a side on a day where it goes beside a dish, which Completa
   const next = proposeRecipe(plan, [monday], day("2026-12-13"), salad)
   const added = next?.cookings.find((c) => c.recipe === salad.id)
   expect(added).toMatchObject({ day: monday, proposal: {} })
+})
+
+test("Sacá takes out a cooking not cooked yet, never one already cooked", () => {
+  const meat = recipe("bife", [{ ingredient: ingredientId("carne"), amount: 800 }])
+  const plan: Plan = {
+    ...lunchOf(meat),
+    cookings: [
+      { id: cookingId("c1"), recipe: meat.id, day: monday, mult: 1 },
+      { id: cookingId("c2"), recipe: meat.id, day: day("2026-12-17"), mult: 1 },
+    ],
+  }
+  expect(cookingToDrop(plan, week, day("2026-12-15"), meat.id)).toBe("c2")
+  expect(cookingToDrop(plan, week, day("2026-12-18"), meat.id)).toBeNull()
 })

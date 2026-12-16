@@ -1,9 +1,10 @@
-// What fixes a metric off its goal (A35): the recipes to add when the week is short of it, and the
-// week's recipes that bring the most when it goes past its maximum.
+// What fixes a metric off its goal (A35): the recipes to add when the week is short of it, the
+// week's recipes that bring the most when it goes past its maximum, and which cooking to take out.
 
-import { recipeById } from "./batches"
+import { mealAt, recipeById, sidesOf } from "./batches"
+import type { Day } from "./days"
 import type { Metric } from "./metrics"
-import type { Person, Plan, Recipe, RecipeId } from "./model"
+import { type CookingId, MEALS, type Person, type Plan, type Recipe, type RecipeId } from "./model"
 import { plateValues, type WeekNutrition } from "./nutrition"
 import { hasMeat } from "./people"
 
@@ -63,4 +64,33 @@ export function fixesFor(
     )
   }
   return []
+}
+
+/** The plates a cooking serves in the week's meals, as a dish or alongside one. */
+function platesServed(plan: Plan, week: readonly Day[], id: CookingId): number {
+  let n = 0
+  for (const day of week)
+    for (const meal of MEALS) {
+      const entry = mealAt(plan, day, meal)
+      if (entry.where !== "home") continue
+      for (const s of [...entry.servings, ...sidesOf(entry)]) if (s.cooking === id) n += s.plates
+    }
+  return n
+}
+
+/**
+ * The cooking of a recipe that "Sacá" takes out (A35): one not cooked yet, from today on, the one
+ * that serves the most plates of the week. Null when every cooking of it is already cooked.
+ */
+export function cookingToDrop(
+  plan: Plan,
+  week: readonly Day[],
+  today: Day,
+  recipe: RecipeId,
+): CookingId | null {
+  const ahead = plan.cookings.filter((c) => c.recipe === recipe && c.day >= today)
+  const ranked = ahead.toSorted(
+    (a, b) => platesServed(plan, week, b.id) - platesServed(plan, week, a.id),
+  )
+  return ranked[0]?.id ?? null
 }

@@ -4,7 +4,7 @@ from: [O5, O11]
 source: owner
 status: decided 2026-12-16
 kind: behaviour
-implemented_by: [src/core/recommend.ts, src/core/metrics.ts, src/core/nutrition.ts, src/core/nutrition-fixes.ts, src/components/week/nutrition.tsx]
+implemented_by: [src/core/recommend.ts, src/core/edits.ts, src/core/metrics.ts, src/core/nutrition.ts, src/core/nutrition-fixes.ts, src/components/week/nutrition.tsx]
 proven_by: [src/core/nutrition.test.ts]
 supersedes: []
 ---
@@ -19,6 +19,7 @@ La sección de la Semana muestra a las dos personas lado a lado. Cada métrica e
   - Si sobra, dice "Sacá" y nombra las tres recetas de la semana que más aportaron: lo de un plato por las comidas en que estuvo.
   - Si las dos personas tienen las mismas recetas, van en una línea. Si no, cada línea dice de quién es.
   - Tocar una receta de "Sumá" la propone en la semana, como lo haría Completar. Un plato va al día después de hoy donde Completar le da más puntaje. Un acompañamiento va al día en que acompaña más platos. Si la semana no tiene lugar, lo avisa.
+  - Tocar una receta de "Sacá" saca de la semana una cocción suya que todavía no se cocinó, de hoy en adelante: la que sirve más platos. Sus comidas quedan con lugar para Completar. Si todas ya están cocinadas, lo avisa y no saca nada.
 - Los números: el valor, la meta y la fuente con su evidencia quedan detrás de un signo de pregunta al lado del nombre. La barra los muestra también al pasar el mouse.
 - Las notas: quedan sólo las que piden hacer algo o avisan un riesgo. Son la carne en una comida de quien no la come, los alimentos sin datos y los sin fila de la tabla.
 

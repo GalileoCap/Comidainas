@@ -7,6 +7,8 @@ import {
   type Diners,
   diners,
   everyDay,
+  FOOD_GROUPS,
+  type FoodGroup,
   type Goal,
   type Ingredient,
   ingredientId,
@@ -16,12 +18,15 @@ import {
   type MealEntry,
   type MealKey,
   mealKey,
+  type Nutrition,
   type Plan,
   plates,
   type Recipe,
   recipeId,
   type Serving,
   type Step,
+  VEG_GROUPS,
+  type VegGroup,
   type WeekDiners,
 } from "./model"
 import { err, ok, type Result } from "./result"
@@ -119,6 +124,29 @@ const dinersOf = (v: unknown, at: string): Diners | Bad => {
   return n instanceof Bad ? n : diners(n)
 }
 
+const oneOf =
+  <T extends string>(options: readonly T[]) =>
+  (v: unknown, at: string): T | Bad =>
+    options.find((o) => o === v) ?? new Bad(at)
+
+function nutrition(v: unknown, at: string): Nutrition | Bad {
+  const o = obj(v, at)
+  if (o instanceof Bad) return o
+  const group = oneOf<FoodGroup>(FOOD_GROUPS)(o["group"], `${at}.group`)
+  const veg = optional(o["veg"], `${at}.veg`, oneOf<VegGroup>(VEG_GROUPS))
+  const gramsPerUnit = optional(o["gramsPerUnit"], `${at}.gramsPerUnit`, positive)
+  if (group instanceof Bad) return group
+  if (veg instanceof Bad) return veg
+  if (gramsPerUnit instanceof Bad) return gramsPerUnit
+  if (o["ultra"] !== undefined && o["ultra"] !== true) return new Bad(`${at}.ultra`)
+  return {
+    group,
+    ...(veg === undefined ? {} : { veg }),
+    ...(gramsPerUnit === undefined ? {} : { gramsPerUnit }),
+    ...(o["ultra"] ? { ultra: true as const } : {}),
+  }
+}
+
 function ingredient(v: unknown, at: string): Ingredient | Bad {
   const o = obj(v, at)
   if (o instanceof Bad) return o
@@ -131,9 +159,18 @@ function ingredient(v: unknown, at: string): Ingredient | Bad {
   if (o["kind"] !== "food" && o["kind"] !== undefined) return new Bad(`${at}.kind`)
   const unit = str(o["unit"], `${at}.unit`)
   const keepsDays = positive(o["keepsDays"], `${at}.keepsDays`)
+  const n = optional(o["nutrition"], `${at}.nutrition`, nutrition)
   if (unit instanceof Bad) return unit
   if (keepsDays instanceof Bad) return keepsDays
-  return { kind: "food", name, unit, keepsDays, ...mark }
+  if (n instanceof Bad) return n
+  return {
+    kind: "food",
+    name,
+    unit,
+    keepsDays,
+    ...mark,
+    ...(n === undefined ? {} : { nutrition: n }),
+  }
 }
 
 /** A file written before the window has `aheadDays`, the most days ahead, and no least. */

@@ -1,9 +1,13 @@
 // Configuración's pieces over the sample plan.
 import type { Entry } from "@/catalogue/entry"
 import { useSample } from "@/catalogue/use-sample"
+import { ingredientId } from "@/core/model"
+import { setIngredient } from "@/core/settings"
+import { act } from "@/effects/store"
 import { EraseAll, FileActs } from "./data"
 import { GoalList } from "./goals"
 import { DinersTable, IngredientList, UtensilList } from "./kitchen"
+import { NutritionFields } from "./nutrition-fields"
 
 function Kitchen({ part }: { readonly part: "diners" | "utensils" | "ingredients" }) {
   const { plan } = useSample()
@@ -17,6 +21,18 @@ function Goals() {
   return <GoalList plan={plan} />
 }
 
+function Nutrition({ id }: { readonly id: string }) {
+  const { plan } = useSample()
+  const food = plan.ingredients[ingredientId(id)]
+  if (food?.kind !== "food") return null
+  return (
+    <NutritionFields
+      food={food}
+      onFood={(f) => act((p) => setIngredient(p, ingredientId(id), f))}
+    />
+  )
+}
+
 function File() {
   const { plan, today } = useSample()
   return <FileActs plan={plan} today={today} />
@@ -25,7 +41,7 @@ function File() {
 export const entry: Entry = {
   tier: "special",
   name: "Configuración",
-  use: "Lo que edita Configuración: las personas de cada comida por día, las metas de variedad, los utensilios, el catálogo de ingredientes, el plan como archivo y borrar todo (que pregunta antes).",
+  use: "Lo que edita Configuración: las personas de cada comida por día, las metas de variedad, los utensilios, el catálogo de ingredientes con su nutrición, el plan como archivo y borrar todo (que pregunta antes).",
   variants: [
     {
       name: "Personas",
@@ -46,6 +62,17 @@ export const entry: Entry = {
       name: "Ingredientes",
       about: "Con una especia.",
       draw: () => <Kitchen part="ingredients" />,
+    },
+    {
+      name: "Nutrición de un ingrediente",
+      about:
+        "Una verdura con su color y los gramos de un atado. Está en cada fila de Ingredientes.",
+      draw: () => <Nutrition id="espinaca" />,
+    },
+    {
+      name: "Nutrición sin gramos",
+      about: "Unas tapas ultraprocesadas, sin los gramos de un paquete.",
+      draw: () => <Nutrition id="tapas" />,
     },
     { name: "Archivo", about: "Exportar e importar.", draw: File },
     { name: "Borrar todo", about: "Tocá y aparece la confirmación.", draw: EraseAll },

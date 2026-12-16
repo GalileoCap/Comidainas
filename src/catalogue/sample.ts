@@ -29,10 +29,35 @@ const step = (text: string, minutes: number, more: Partial<Step> = {}): Step => 
 })
 
 const ING: Readonly<Record<string, Ingredient>> = {
-  espinaca: { kind: "food", name: "Espinaca", unit: "atado", keepsDays: 4 },
-  tapas: { kind: "food", name: "Tapas de tarta", unit: "paq", keepsDays: 10 },
-  huevo: { kind: "food", name: "Huevo", unit: "u", keepsDays: 20 },
-  lenteja: { kind: "food", name: "Lentejas", unit: "g", keepsDays: 180 },
+  espinaca: {
+    kind: "food",
+    name: "Espinaca",
+    unit: "atado",
+    keepsDays: 4,
+    nutrition: { group: "veg", veg: "darkGreen", gramsPerUnit: 300 },
+  },
+  // Without the grams of a pack, so the week says what it could not count.
+  tapas: {
+    kind: "food",
+    name: "Tapas de tarta",
+    unit: "paq",
+    keepsDays: 10,
+    nutrition: { group: "refinedGrain", ultra: true },
+  },
+  huevo: {
+    kind: "food",
+    name: "Huevo",
+    unit: "u",
+    keepsDays: 20,
+    nutrition: { group: "egg", gramsPerUnit: 50 },
+  },
+  lenteja: {
+    kind: "food",
+    name: "Lentejas",
+    unit: "g",
+    keepsDays: 180,
+    nutrition: { group: "legume" },
+  },
   banana: { kind: "food", name: "Banana", unit: "u", keepsDays: 5, incomplete: true },
   pimenton: { kind: "spice", name: "Pimentón" },
 }

@@ -1,11 +1,13 @@
 // Semana: un día por fila, con lo que se compra y se cocina al lado de lo que se come, las
-// propuestas del recomendador y el cajón de recetas para arrastrar a un día.
+// propuestas del recomendador, la nutrición de la semana y el cajón de recetas para arrastrar a
+// un día.
 
 import { CheckIcon, CookingPotIcon, TriangleAlertIcon } from "lucide-react"
 import { useMemo, useState } from "react"
 import { type Act, type Fact, Page } from "@/components/layout"
 import { DayRow } from "@/components/week/day-row"
 import { DayRows, RecipeDrawer } from "@/components/week/drawer"
+import { NutritionSection } from "@/components/week/nutrition"
 import { holes, missingPlates } from "@/core/batches"
 import { addDays, type Day, weekOf } from "@/core/days"
 import { acceptAll, discardAll } from "@/core/edits"
@@ -120,6 +122,7 @@ export function WeekView({
           <DayRow key={d} plan={plan} day={d} today={today} onCook={onCook} onOther={other} />
         ))}
       </DayRows>
+      <NutritionSection plan={plan} week={days} />
       {drawer && <RecipeDrawer plan={plan} onClose={() => setDrawer(false)} />}
     </Page>
   )

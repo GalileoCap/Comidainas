@@ -5,6 +5,7 @@ import { type Day, diffDays } from "./days"
 import { removeCooking } from "./edits"
 import { countsToward, weekGoals } from "./goals"
 import { type Cooking, type CookingId, cookingId, nextId, type Plan, type Recipe } from "./model"
+import { weekNutrition } from "./nutrition"
 import { share } from "./share"
 
 export type Score = { readonly score: number; readonly reasons: readonly string[] }
@@ -18,6 +19,8 @@ export const WEIGHTS = {
   plateLost: 15,
   goalHelped: 8,
   goalOverMax: 20,
+  guideHelped: 4,
+  guideOverMax: 10,
   liking: 2,
   noCookDay: 10,
   repeatedRecipe: 6,
@@ -68,6 +71,7 @@ export function score(
       reasons.push(`pasa ${g.which} ≤ ${g.max}`)
     }
   }
+  s += guides(plan, sim, week, reasons)
   s += WEIGHTS.liking * recipe.liking
   if (recipe.liking === 3) reasons.push("te gusta mucho")
   if (plan.noCookDays.includes(day)) s -= WEIGHTS.noCookDay
@@ -79,6 +83,35 @@ export function score(
   }
   s -= WEIGHTS.sameCategory * near.filter((b) => b.recipe.category === recipe.category).length
   return { score: s, reasons }
+}
+
+/** Where a metric with no value before the candidate starts. */
+const NOTHING_BEFORE = 0
+
+/**
+ * What the week's nutrition gives a candidate (A10): each goal below its minimum that it raises
+ * adds, and each maximum it pushes past takes away. The reasons name them.
+ */
+function guides(plan: Plan, sim: Plan, week: readonly Day[], reasons: string[]): number {
+  const before = weekNutrition(plan, week).metrics
+  let s = 0
+  for (const after of weekNutrition(sim, week).metrics) {
+    const was = before.find((m) => m.key === after.key)
+    if (after.value === null) continue
+    // A metric with no value before, such as the share of whole grains, starts from nothing.
+    const from = was?.value ?? NOTHING_BEFORE
+    if (after.value <= from) continue
+    const name = after.name.toLowerCase()
+    if (after.min !== undefined && from < after.min) {
+      s += WEIGHTS.guideHelped
+      reasons.push(`suma ${name}`)
+    }
+    if (after.max !== undefined && after.value > after.max) {
+      s -= WEIGHTS.guideOverMax
+      reasons.push(`pasa ${name} ≤ ${after.max}`)
+    }
+  }
+  return s
 }
 
 type Candidate = Score & { readonly recipe: Recipe; readonly day: Day; readonly mult: number }

@@ -1,0 +1,111 @@
+// The week's nutrition is wrong in silence when it miscounts, so its counting rules are held here.
+import { expect, test } from "vitest"
+import { type Day, parseDay, weekOf } from "./days"
+import {
+  cookingId,
+  diners,
+  emptyPlan,
+  type Ingredient,
+  ingredientId,
+  type Plan,
+  plates,
+  type Recipe,
+  recipeId,
+  withMeal,
+} from "./model"
+import { weekNutrition } from "./nutrition"
+import { propose } from "./recommend"
+
+const day = (s: string): Day => {
+  const d = parseDay(s)
+  if (!d.ok) return expect.unreachable(s)
+  return d.value
+}
+const monday = day("2026-12-14")
+const week = weekOf(monday)
+
+const recipe = (id: string, ingredients: Recipe["ingredients"]): Recipe => ({
+  id: recipeId(id),
+  name: id,
+  kind: "meal",
+  category: id,
+  liking: 2,
+  plates: plates(4),
+  keepsDays: 1,
+  ingredients,
+  steps: [],
+})
+
+const INGREDIENTS: Readonly<Record<string, Ingredient>> = {
+  lenteja: {
+    kind: "food",
+    name: "Lentejas",
+    unit: "g",
+    keepsDays: 90,
+    nutrition: { group: "legume" },
+  },
+  arroz: {
+    kind: "food",
+    name: "Arroz",
+    unit: "g",
+    keepsDays: 90,
+    nutrition: { group: "refinedGrain" },
+  },
+  tapas: {
+    kind: "food",
+    name: "Tapas",
+    unit: "paq",
+    keepsDays: 9,
+    nutrition: { group: "refinedGrain" },
+  },
+}
+
+const base = (recipes: readonly Recipe[]): Plan => ({
+  ...emptyPlan(),
+  ingredients: Object.fromEntries(
+    Object.entries(INGREDIENTS).map(([k, v]) => [ingredientId(k), v]),
+  ),
+  recipes,
+})
+
+/** Monday's lunch served from one cooking of `r`, one plate for one diner. */
+const lunchOf = (r: Recipe): Plan => {
+  const plan: Plan = {
+    ...base([r]),
+    cookings: [{ id: cookingId("c1"), recipe: r.id, day: monday, mult: 1 }],
+  }
+  return withMeal(plan, monday, "lunch", {
+    where: "home",
+    diners: diners(1),
+    servings: [{ cooking: cookingId("c1"), plates: plates(1) }],
+    manual: true,
+  })
+}
+
+const valueOf = (plan: Plan, key: string): number | null | undefined =>
+  weekNutrition(plan, week).metrics.find((m) => m.key === key)?.value
+
+test("the owner's plate brings its share of the recipe: 240 g of lentils in 4 plates is a legume meal", () => {
+  const r = recipe("guiso", [{ ingredient: ingredientId("lenteja"), amount: 240 }])
+  expect(valueOf(lunchOf(r), "legume")).toBe(1)
+})
+
+test("a plate under 50 g of a group does not count as a meal of it", () => {
+  const r = recipe("guiso", [{ ingredient: ingredientId("lenteja"), amount: 160 }])
+  expect(valueOf(lunchOf(r), "legume")).toBe(0)
+})
+
+test("a food with no grams for its unit adds nothing and is named as missing", () => {
+  const r = recipe("tarta", [{ ingredient: ingredientId("tapas"), amount: 1 }])
+  const n = weekNutrition(lunchOf(r), week)
+  expect(n.metrics.find((m) => m.key === "wholeGrain")?.met).toBeNull()
+  expect(n.missing).toEqual(["Tapas"])
+})
+
+test("Completar prefers the recipe that raises a nutrition goal below its minimum", () => {
+  const plain = recipe("arroz", [{ ingredient: ingredientId("arroz"), amount: 400 }])
+  const legume = recipe("guiso", [{ ingredient: ingredientId("lenteja"), amount: 400 }])
+  const plan = base([plain, legume])
+  const proposed = propose(plan, [monday], day("2026-12-13"))
+  expect(proposed.cookings[0]?.recipe).toBe(legume.id)
+})

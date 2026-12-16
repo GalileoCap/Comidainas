@@ -1,6 +1,6 @@
 // How numbers, days and durations read in Spanish.
 import { addDays, type Day, dayOfMonth, monthOf, weekday } from "./days"
-import type { AheadDays, Ingredient, RecipeKind } from "./model"
+import type { AheadDays, FoodGroup, Ingredient, RecipeKind, VegGroup } from "./model"
 
 export const WEEKDAY_SHORT = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"] as const
 export const WEEKDAY_LONG = [
@@ -28,6 +28,31 @@ export const MONTHS = [
 ] as const
 export const LIKING = { 1: "poco", 2: "normal", 3: "mucho" } as const
 export const MEAL_NAME = { lunch: "Almuerzo", dinner: "Cena" } as const
+
+export const GROUP_NAME: Readonly<Record<FoodGroup, string>> = {
+  veg: "Verdura",
+  starchy: "Verdura feculenta (papa, batata, choclo)",
+  fruit: "Fruta",
+  legume: "Legumbre",
+  wholeGrain: "Cereal integral",
+  refinedGrain: "Cereal refinado",
+  dairy: "Lácteo",
+  redMeat: "Carne roja",
+  poultry: "Ave",
+  fish: "Pescado",
+  egg: "Huevo",
+  processedMeat: "Carne procesada (fiambre, embutido)",
+  nuts: "Frutos secos y semillas",
+  fat: "Aceite y grasa",
+  sugar: "Azúcar y dulces",
+  other: "Otro",
+}
+
+export const VEG_NAME: Readonly<Record<VegGroup, string>> = {
+  darkGreen: "Verde oscura",
+  redOrange: "Roja o naranja",
+  otherVeg: "Otra",
+}
 
 export const KIND_NAME: Readonly<Record<RecipeKind, string>> = {
   meal: "Comida",

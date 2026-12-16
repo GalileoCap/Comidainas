@@ -1,4 +1,5 @@
-// The kitchen as Configuración edits it: the diners of each meal, the utensils and the ingredients.
+// The kitchen as Configuración edits it: the diners of each meal, the utensils and the ingredients,
+// with what the week's nutrition reads from each.
 import { XIcon } from "lucide-react"
 import { type ReactNode, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -24,6 +25,7 @@ import {
   TextField,
 } from "../controls"
 import { Explain, Text } from "../layout"
+import { NutritionFields } from "./nutrition-fields"
 
 /** The week as the Semana shows it, Monday first. */
 export const WEEK: readonly Weekday[] = [1, 2, 3, 4, 5, 6, 0]
@@ -223,6 +225,11 @@ function IngredientRow({
         className="max-md:col-start-3 max-md:row-start-1"
         onClick={onRemove}
       />
+      {ing.kind === "food" && (
+        <span className="col-span-full pl-1.5">
+          <NutritionFields food={ing} onFood={onIngredient} />
+        </span>
+      )}
     </div>
   )
 }

@@ -99,7 +99,7 @@ Se basa en [`research/nutricion.md`](research/nutricion.md), donde están las fu
 
 Las metas nutricionales son metas semanales con fuente "guía": verdura y fruta ≥ 5 porciones por día, legumbres ≥ 3 comidas, pescado ≥ 2, carne roja ≤ 3, fibra ≥ 25 g por día, entre otras. El recomendador las suma a su puntaje como a las de variedad.
 
-Se mide para el owner. Cada plato es una porción de la receta (la receta dividida por los platos que rinde), y los totales de la semana suman los platos de las comidas en casa. Desayuno, merienda y postre quedan fuera del calendario, así que las metas de fruta, lácteos y frutos secos se muestran con esa salvedad. Los snacks no cuentan hasta que se descuenten.
+Se mide para el owner (`A29`), y el plan de la fase está en [`plan-nutricion.md`](plan-nutricion.md). Cada plato es una porción de la receta (la receta dividida por los platos que rinde), y los totales de la semana suman los platos de las comidas en casa. Desayuno, merienda y postre quedan fuera del calendario, así que las metas de fruta, lácteos y frutos secos se muestran con esa salvedad. Los snacks no cuentan hasta que se descuenten.
 
 Cada ingrediente del catálogo lleva grupo, subgrupo (sólo verduras), estado, gramos por unidad, ultraprocesado y un id de USDA FoodData Central que completa proteína, fibra, kcal y sodio por 100 g. La app incluye un subconjunto de unos 300 a 500 alimentos de FDC (dominio público), con nombres en español. Los productos envasados se cargan desde la etiqueta.
 

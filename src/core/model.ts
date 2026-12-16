@@ -31,6 +31,42 @@ export type Liking = 1 | 2 | 3
 /** Created from a recipe, with its nutrition and price still to load. */
 type Incomplete = { readonly incomplete?: true }
 
+/** The food groups the week's nutrition counts (A10), from docs/research/nutricion.md. */
+export const FOOD_GROUPS = [
+  "veg",
+  "starchy",
+  "fruit",
+  "legume",
+  "wholeGrain",
+  "refinedGrain",
+  "dairy",
+  "redMeat",
+  "poultry",
+  "fish",
+  "egg",
+  "processedMeat",
+  "nuts",
+  "fat",
+  "sugar",
+  "other",
+] as const
+export type FoodGroup = (typeof FOOD_GROUPS)[number]
+
+/** A vegetable's subgroup: the guides count dark green and red or orange apart. */
+export const VEG_GROUPS = ["darkGreen", "redOrange", "otherVeg"] as const
+export type VegGroup = (typeof VEG_GROUPS)[number]
+
+/** What the week's nutrition reads from an ingredient. */
+export type Nutrition = {
+  readonly group: FoodGroup
+  /** Only for a vegetable. */
+  readonly veg?: VegGroup
+  /** Grams of one unit, for a unit that is not a weight or a volume. */
+  readonly gramsPerUnit?: number
+  /** Ultra-processed (NOVA 4). */
+  readonly ultra?: true
+}
+
 /** Bought for each cooking, in an amount of its unit, and fresh for `keepsDays` (A6). */
 export type Food = Incomplete & {
   readonly kind: "food"
@@ -38,6 +74,8 @@ export type Food = Incomplete & {
   readonly unit: string
   /** Days it keeps fresh from the day it is bought. */
   readonly keepsDays: number
+  /** Loaded in Configuración: without it the ingredient adds nothing to the week's nutrition. */
+  readonly nutrition?: Nutrition
 }
 
 /** A pantry ingredient added to taste. It has no amount or expiry, and shopping skips it (A20). */

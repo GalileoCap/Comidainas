@@ -2,6 +2,7 @@
 
 - [design.md](design.md): diseño funcional, por fases.
 - [implementacion.md](implementacion.md): el plan de la primera versión, con las decisiones del owner.
+- [plan-nutricion.md](plan-nutricion.md): el plan de la fase 4, nutrición, en tres tandas, con las decisiones de la sesión.
 - [flujos.md](flujos.md): las acciones principales y cuántos pasos debería llevar cada una.
 - [suppressions.md](suppressions.md): cada supresión y escape de tipos del código con su razón, generado.
 - [intent/INDEX.md](intent/INDEX.md): el registro de intent, generado.

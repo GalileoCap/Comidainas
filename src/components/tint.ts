@@ -6,6 +6,8 @@ declare module "react" {
   interface CSSProperties {
     /** The recipe color that the looks mix with `var(--c)`. */
     "--c"?: string
+    /** How much of a bar is filled, as a width. */
+    "--fill"?: string
   }
 }
 

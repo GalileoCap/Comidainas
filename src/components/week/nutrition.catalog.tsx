@@ -12,7 +12,7 @@ function Week() {
 export const entry: Entry = {
   tier: "special",
   name: "Nutrición de la semana",
-  use: "Debajo de los días de la Semana: cada métrica con su valor, su meta y su fuente, y lo que la semana no pudo contar.",
+  use: "Debajo de los días de la Semana: las dos personas lado a lado, cada métrica como una barra, primero lo que falta o sobra con las recetas que lo corrigen.",
   variants: [
     {
       name: "Semana de muestra",

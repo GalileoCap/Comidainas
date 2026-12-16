@@ -1,59 +1,250 @@
-// The week's nutrition under its days (A10): each metric with its value, its goal and where the
-// goal comes from, and what the week could not count.
-import { CheckIcon, MinusIcon, TriangleAlertIcon } from "lucide-react"
-import { useState } from "react"
+// The week's nutrition under its days (A10, A35): the two people side by side, each metric as a bar
+// that says whether it is met, short or over, what is off first, and the recipes that fix it.
+import { CircleHelpIcon } from "lucide-react"
+import { type ReactNode, useState } from "react"
 import type { Day } from "@/core/days"
 import { amount } from "@/core/format"
-import { PEOPLE, type Person, type Plan } from "@/core/model"
-import { type Metric, weekNutrition } from "@/core/nutrition"
+import type { Metric, MetricKey } from "@/core/metrics"
+import { PEOPLE, type Person, type Plan, type RecipeId } from "@/core/model"
+import { type WeekNutrition, weekNutrition } from "@/core/nutrition"
+import { fixesFor, type Standing, standing } from "@/core/nutrition-fixes"
 import { cn } from "@/lib/cn"
 import { Chip } from "../controls"
-import { Explain, Row, Section, Text } from "../layout"
-import { ICON } from "../shared-looks"
+import { Explain, Row, Section, Stack, Text } from "../layout"
+import { PopMenu } from "../pop-menu"
+import { Dish } from "../quantities"
+
+type Weeks = Readonly<Record<Person, WeekNutrition>>
+
+/** A metric of each person, or nothing for someone whose week does not show it. */
+type Line = { readonly key: MetricKey; readonly of: Readonly<Record<Person, Metric | undefined>> }
+
+const STATUS: Readonly<Record<Standing, string>> = {
+  met: "Bien",
+  short: "Falta",
+  over: "Sobra",
+  none: "",
+}
 
 const goalText = (m: Metric): string =>
-  m.value === null
-    ? "sin datos todavía"
-    : m.min !== undefined && m.max !== undefined
-      ? `entre ${amount(m.min)} y ${amount(m.max)}`
-      : m.min !== undefined
-        ? `al menos ${amount(m.min)}`
-        : m.max !== undefined
-          ? `como mucho ${amount(m.max)}`
-          : "sin meta"
+  m.min !== undefined && m.max !== undefined
+    ? `entre ${amount(m.min)} y ${amount(m.max)}`
+    : m.min !== undefined
+      ? `al menos ${amount(m.min)}`
+      : m.max !== undefined
+        ? `como mucho ${amount(m.max)}`
+        : "sin meta"
 
-function MetricRow({ m }: { readonly m: Metric }) {
-  const Icon = m.met === null ? MinusIcon : m.met ? CheckIcon : TriangleAlertIcon
+const valueText = (m: Metric): string =>
+  m.value === null ? "sin datos" : `${amount(m.value)} ${m.unit}`.trim()
+
+/** How far along its goal a metric is, as the share of the bar it fills. */
+function fill(m: Metric): number {
+  const goal = m.min ?? m.max
+  if (m.value === null || goal === undefined) return 0
+  return goal === 0 ? (m.value > 0 ? 1 : 0) : Math.min(1, m.value / goal)
+}
+
+function Gauge({ m }: { readonly m: Metric | undefined }) {
+  if (!m) return <Text tone="faint">—</Text>
+  const s = standing(m)
   return (
-    <div className="col-span-full grid grid-cols-subgrid items-baseline gap-x-3 border-b py-1.5">
-      <Icon
-        className={cn(
-          ICON,
-          "translate-y-0.5 self-start",
-          m.met === null ? "text-muted-foreground" : m.met ? "text-good" : "text-bad",
-        )}
-      />
-      <span>{m.name}</span>
-      <span className="text-right tabular-nums">
-        {m.value === null ? (
-          <Text tone="muted">—</Text>
-        ) : (
-          <>
-            <b className="font-semibold">{amount(m.value)}</b> <Text tone="muted">{m.unit}</Text>
-          </>
-        )}
+    <span className="flex flex-col gap-0.5" title={`${valueText(m)}, ${goalText(m)}`}>
+      <span className="h-2 overflow-hidden rounded-full bg-muted">
+        <span
+          className={cn("block h-full w-(--fill) rounded-full", s === "met" ? "bg-good" : "bg-bad")}
+          style={{ "--fill": `${Math.round(fill(m) * 100)}%` }}
+        />
       </span>
-      {/* On the phone the goal and the source go under the name. */}
-      <span className="max-md:col-start-2">
-        <Text tone="muted">{goalText(m)}</Text>
-      </span>
-      <span className="max-md:col-span-2 max-md:col-start-2">
-        <Text tone="faint" small>
-          {m.source}, evidencia {m.evidence}
-        </Text>
-      </span>
+      <Text tone={s === "met" ? "good" : "bad"} small>
+        {STATUS[s]}
+      </Text>
+    </span>
+  )
+}
+
+/** The metric's numbers for each person and where its goal comes from, behind a question mark. */
+function About({ plan, line }: { readonly plan: Plan; readonly line: Line }) {
+  const any = PEOPLE.map((p) => line.of[p]).find((m) => m !== undefined)
+  if (!any) return null
+  return (
+    <PopMenu
+      label={`De dónde sale ${any.name.toLowerCase()}`}
+      className="inline-flex text-muted-foreground hover:text-foreground"
+      renderMenu={() => (
+        <Stack gap="xs">
+          {PEOPLE.map((p) => {
+            const m = line.of[p]
+            return (
+              m && (
+                <span key={p}>
+                  {plan.people[p].name}: {valueText(m)}, {goalText(m)}
+                </span>
+              )
+            )
+          })}
+          <Text tone="muted" small>
+            {any.source}, evidencia {any.evidence}
+          </Text>
+        </Stack>
+      )}
+    >
+      <CircleHelpIcon className="size-3.5" />
+    </PopMenu>
+  )
+}
+
+/** The recipes that fix a line, once for everyone who has the same ones. */
+function Fixes({
+  plan,
+  weeks,
+  line,
+}: {
+  readonly plan: Plan
+  readonly weeks: Weeks
+  readonly line: Line
+}) {
+  const groups = new Map<string, { who: Person[]; verb: string; ids: readonly RecipeId[] }>()
+  for (const p of PEOPLE) {
+    const m = line.of[p]
+    if (!m) continue
+    const s = standing(m)
+    if (s !== "short" && s !== "over") continue
+    const ids = fixesFor(plan, weeks[p], m, p)
+    const verb = s === "short" ? "Sumá" : "Sacá"
+    const k = `${verb} ${ids.join()}`
+    const g = groups.get(k)
+    if (g) g.who.push(p)
+    else groups.set(k, { who: [p], verb, ids })
+  }
+  const several = groups.size > 1
+  return [...groups.values()].map((g) => (
+    <span
+      key={g.who.join()}
+      className="col-span-full flex flex-wrap items-center gap-x-3 pb-1 text-small"
+    >
+      <Text tone="muted">
+        {several
+          ? `${g.who.map((p) => plan.people[p].name).join(" y ")}, ${g.verb.toLowerCase()}`
+          : g.verb}
+        :
+      </Text>
+      {g.ids.map((id) => (
+        <Dish key={id} plan={plan} recipe={id} />
+      ))}
+      {g.ids.length === 0 && <Text tone="muted">ninguna receta del recetario lo trae</Text>}
+    </span>
+  ))
+}
+
+function MetricLine({
+  plan,
+  weeks,
+  line,
+}: {
+  readonly plan: Plan
+  readonly weeks: Weeks
+  readonly line: Line
+}) {
+  return (
+    <div className="col-span-full grid grid-cols-subgrid items-center gap-y-1 border-b py-2">
+      <Name plan={plan} line={line} />
+      {PEOPLE.map((p) => (
+        <Gauge key={p} m={line.of[p]} />
+      ))}
+      <Fixes plan={plan} weeks={weeks} line={line} />
     </div>
   )
+}
+
+/** A metric's name, with the question mark that opens its numbers. */
+function Name({ plan, line }: { readonly plan: Plan; readonly line: Line }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      {PEOPLE.map((p) => line.of[p]?.name).find((n) => n !== undefined)}
+      <About plan={plan} line={line} />
+    </span>
+  )
+}
+
+/** A metric with no goal: only its value, for each person. */
+function ValueLine({ plan, line }: { readonly plan: Plan; readonly line: Line }) {
+  return (
+    <div className="col-span-full grid grid-cols-subgrid items-baseline border-b py-1.5">
+      <Name plan={plan} line={line} />
+      {PEOPLE.map((p) => {
+        const m = line.of[p]
+        return (
+          <Text key={p} tone="muted">
+            {m ? valueText(m) : "—"}
+          </Text>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Where a line goes: off its goal for someone, on it for everyone, or with no goal. */
+function placeOf(line: Line): "off" | "met" | "none" {
+  const s = PEOPLE.flatMap((p) => {
+    const m = line.of[p]
+    return m ? [standing(m)] : []
+  })
+  if (s.some((x) => x === "short" || x === "over")) return "off"
+  return s.includes("met") ? "met" : "none"
+}
+
+function Table({
+  plan,
+  weeks,
+  children,
+}: {
+  readonly plan: Plan
+  readonly weeks: Weeks
+  readonly children: ReactNode
+}) {
+  return (
+    <div className="grid max-w-2xl grid-cols-[minmax(7rem,1fr)_minmax(3.5rem,8rem)_minmax(3.5rem,8rem)] gap-x-4">
+      <span />
+      {PEOPLE.map((p) => (
+        <span key={p} className="flex flex-col">
+          <Text strong>{plan.people[p].name}</Text>
+          <Text tone="muted" small>
+            {weeks[p].counted} de {weeks[p].meals} comidas
+          </Text>
+        </span>
+      ))}
+      {children}
+    </div>
+  )
+}
+
+function Heading({ children }: { readonly children: ReactNode }) {
+  return <h3 className="col-span-full pt-3 font-semibold">{children}</h3>
+}
+
+/** What the week could not count or should know, for each person. */
+function notesOf(plan: Plan, weeks: Weeks): readonly string[] {
+  const out = new Set<string>()
+  for (const p of PEOPLE) {
+    const n = weeks[p]
+    const info = plan.people[p]
+    if (n.meatMeals > 0)
+      out.add(
+        `${info.name} no come carne ni pescado, y ${n.meatMeals === 1 ? "una comida suya tiene" : `${n.meatMeals} comidas suyas tienen`}.`,
+      )
+    if (info.vegetarian)
+      out.add(
+        `Sin carne ni pescado, la vitamina B12 llega sólo del huevo, los lácteos o un suplemento, y la app no la mide (Melina 2016, evidencia fuerte).`,
+      )
+    if (n.missing.length > 0)
+      out.add(`Faltan los datos de ${n.missing.join(", ")}: cargalos en Configuración.`)
+    if (n.untabled.length > 0)
+      out.add(
+        `Fibra, proteína, energía y sodio no cuentan ${n.untabled.join(", ")}, que no tienen fila de la tabla: elegila en Configuración.`,
+      )
+  }
+  return [...out]
 }
 
 export function NutritionSection({
@@ -64,55 +255,46 @@ export function NutritionSection({
   readonly week: readonly Day[]
 }) {
   const [scaled, setScaled] = useState(true)
-  const [person, setPerson] = useState<Person>("owner")
-  const n = weekNutrition(plan, week, { scaled, person })
-  const info = plan.people[person]
-  const notes = [
-    `Cuenta un plato por cada comida en casa o de vianda, y una vacía por cada una sin comer: ${n.counted} de ${n.meals} esta semana.`,
-    n.unknownMeals === 1
-      ? "La comida afuera o pedida no suma, porque no se sabe qué tenía."
-      : n.unknownMeals > 1
-        ? `Las ${n.unknownMeals} comidas afuera o pedidas no suman, porque no se sabe qué tenían.`
-        : "",
-    n.meatMeals > 0
-      ? `${info.name} no come carne ni pescado, y ${n.meatMeals === 1 ? "una comida suya tiene" : `${n.meatMeals} comidas suyas tienen`}.`
-      : "",
-    info.vegetarian
-      ? "Sin carne ni pescado, la vitamina B12 llega sólo del huevo, los lácteos o un suplemento, y la app no la mide (Melina 2016, evidencia fuerte)."
-      : "",
-    n.missing.length > 0
-      ? `Faltan los datos de ${n.missing.join(", ")}: cargalos en Configuración.`
-      : "",
-    n.untabled.length > 0
-      ? `Fibra, proteína, energía y sodio no cuentan ${n.untabled.join(", ")}, que no tienen fila de la tabla: elegila en Configuración.`
-      : "",
-  ].filter((s) => s !== "")
+  const weeks: Weeks = {
+    owner: weekNutrition(plan, week, { scaled, person: "owner" }),
+    partner: weekNutrition(plan, week, { scaled, person: "partner" }),
+  }
+  const keys = [...new Set(PEOPLE.flatMap((p) => weeks[p].metrics.map((m) => m.key)))]
+  const lines: readonly Line[] = keys.map((key) => ({
+    key,
+    of: {
+      owner: weeks.owner.metrics.find((m) => m.key === key),
+      partner: weeks.partner.metrics.find((m) => m.key === key),
+    },
+  }))
+  const off = lines.filter((l) => placeOf(l) === "off")
+  const met = lines.filter((l) => placeOf(l) === "met")
+  const none = lines.filter((l) => placeOf(l) === "none")
   return (
-    <Section
-      title="Nutrición de la semana"
-      explain="Las metas son las de las guías alimentarias y las revisiones para un adulto, cada una con su fuente, y en Configuración se elige quién no come carne ni pescado. Las guías piden para todos los almuerzos y cenas de la semana: escaladas, las metas son para las comidas que se cuentan. El desayuno y la merienda no están en el calendario, así que fruta no tiene meta, y fibra, proteína y energía cuentan sólo el almuerzo y la cena. Los nutrientes salen de USDA FoodData Central."
-    >
-      <Row gap="sm">
-        {PEOPLE.map((p) => (
-          <Chip key={p} on={person === p} onClick={() => setPerson(p)}>
-            {plan.people[p].name}
-          </Chip>
-        ))}
-      </Row>
+    <Section title="Nutrición de la semana">
       <Row gap="sm">
         <Chip on={scaled} onClick={() => setScaled(true)}>
-          Para {n.counted} comidas contadas
+          Metas para las comidas contadas
         </Chip>
         <Chip on={!scaled} onClick={() => setScaled(false)}>
           Para la semana entera
         </Chip>
       </Row>
-      <div className="grid max-w-3xl grid-cols-[auto_1fr_auto] md:grid-cols-[auto_auto_auto_auto_1fr]">
-        {n.metrics.map((m) => (
-          <MetricRow key={m.key} m={m} />
+      <Table plan={plan} weeks={weeks}>
+        {off.length > 0 && <Heading>Para corregir</Heading>}
+        {off.map((l) => (
+          <MetricLine key={l.key} plan={plan} weeks={weeks} line={l} />
         ))}
-      </div>
-      {notes.map((s) => (
+        {met.length > 0 && <Heading>Cumplido</Heading>}
+        {met.map((l) => (
+          <MetricLine key={l.key} plan={plan} weeks={weeks} line={l} />
+        ))}
+        {none.length > 0 && <Heading>Sin meta</Heading>}
+        {none.map((l) => (
+          <ValueLine key={l.key} plan={plan} line={l} />
+        ))}
+      </Table>
+      {notesOf(plan, weeks).map((s) => (
         <Explain key={s}>{s}</Explain>
       ))}
     </Section>

@@ -14,6 +14,7 @@ import {
   withMeal,
 } from "./model"
 import { weekNutrition } from "./nutrition"
+import { fixesFor } from "./nutrition-fixes"
 import { propose } from "./recommend"
 
 const day = (s: string): Day => {
@@ -165,4 +166,29 @@ test("a vegetarian's week asks twice the legumes, shows no meat, and Completar p
   expect(n.metrics.map((m) => m.key)).not.toContain("redMeat")
   const proposed = propose(plan, [monday], day("2026-12-13"))
   expect(proposed.cookings.map((c) => c.recipe)).not.toContain(meat.id)
+})
+
+/** What fixes the owner's metric `key`. */
+const fix = (p: Plan, key: string) => {
+  const n = weekNutrition(p, week, { scaled: true, person: "owner" })
+  const m = n.metrics.find((x) => x.key === key)
+  return m ? fixesFor(p, n, m, "owner") : expect.unreachable(key)
+}
+
+test("a metric off its goal names its fix: the legume recipes when short, none with meat for a vegetarian, and the week's meat when over", () => {
+  const meat = recipe("bife", [{ ingredient: ingredientId("carne"), amount: 800 }])
+  const stew = recipe("guiso", [
+    { ingredient: ingredientId("lenteja"), amount: 400 },
+    { ingredient: ingredientId("carne"), amount: 400 },
+  ])
+  const lentils = recipe("lentejas", [{ ingredient: ingredientId("lenteja"), amount: 240 }])
+  const plain = recipe("arroz", [{ ingredient: ingredientId("arroz"), amount: 400 }])
+  const plan: Plan = { ...lunchOf(meat), recipes: [meat, stew, lentils, plain] }
+  expect(fix(plan, "legume")).toEqual([stew.id, lentils.id])
+  expect(fix(plan, "redMeat")).toEqual([meat.id])
+  const vegetarian = {
+    ...plan,
+    people: { ...DEFAULT_PEOPLE, owner: { name: "Vos", vegetarian: true as const } },
+  }
+  expect(fix(vegetarian, "legume")).toEqual([lentils.id])
 })

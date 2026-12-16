@@ -4,7 +4,7 @@ from: [O5]
 source: session
 status: decided 2026-12-15
 kind: behaviour
-implemented_by: [src/core/nutrition.ts, src/core/recommend.ts, src/components/week/nutrition.tsx, src/components/settings/nutrition-fields.tsx]
+implemented_by: [src/core/metrics.ts, src/core/nutrition.ts, src/core/recommend.ts, src/components/week/nutrition.tsx, src/components/settings/nutrition-fields.tsx]
 proven_by: [src/core/nutrition.test.ts]
 supersedes: []
 ---

@@ -50,14 +50,14 @@ Cómo queda, propuesto por la sesión:
 5. Completar sólo propone recetas sin carne para las comidas de ella, también la vianda. El reparto no sirve una tanda con carne en una comida de ella, y si una tiene carne, la Semana lo avisa.
 6. La Semana muestra la nutrición de cada uno, con sus metas y su escala. Va junto con el rediseño de la sección que el owner va a pedir.
 
-La tanda quedó hecha el 2026-12-16 (`A34`), menos la vista lado a lado del paso 6: hoy la Semana elige de quién mostrar la nutrición. La marca de vegetariano se llama "Sin carne ni pescado" y es de cada persona (`A33`).
+La tanda quedó hecha el 2026-12-16 (`A34`). La vista lado a lado del paso 6 llegó con el rediseño de la sección (`A35`). La marca de vegetariano se llama "Sin carne ni pescado" y es de cada persona (`A33`).
 
 Para después de 4d: el hierro, el nutriente de más riesgo para una mujer vegetariana (`docs/research/nutricion.md`, sección 3, "Para después"). FDC lo trae, así que sumarlo a la tabla cuesta poco.
 
 ## Después
 
 - Que Completar proponga un acompañamiento ("Suele acompañar", `A31`) cuando falta verdura en la semana.
-- Otra forma de mostrar la nutrición de la semana. El owner dijo que la lista actual es muy ineficiente y difícil de usar, y va a decir qué cambiar. Va junto con el paso 6 de 4d.
+- Que "Sumá" de la nutrición de la semana (`A35`) agregue la receta al plan con un toque.
 
 ## Decisiones de la sesión
 

@@ -24,7 +24,11 @@ export type TableFood = {
   readonly veg?: VegGroup
   readonly ultra?: true
   readonly per100g: Per100g
+  /** A piece of it as FDC weighs it, such as a medium potato, to offer as the grams of a unit. */
+  readonly piece?: Piece
 }
+
+export type Piece = { readonly name: string; readonly grams: number }
 
 /** Where the numbers come from, as the license asks to cite it. */
 export const TABLE_SOURCE: string = table.source
@@ -49,6 +53,7 @@ function decode(r: Raw): TableFood | null {
     ...(veg === undefined ? {} : { veg }),
     ...("ultra" in r && r.ultra ? { ultra: true as const } : {}),
     per100g: { kcal: r.kcal, protein: r.protein, fiber: r.fiber, sodium: r.sodium },
+    ...("piece" in r && "pieceGrams" in r ? { piece: { name: r.piece, grams: r.pieceGrams } } : {}),
   }
 }
 

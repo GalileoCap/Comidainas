@@ -5,6 +5,8 @@ Usage: python3 -I scripts/fdc/table.py <SR Legacy CSV directory>
 
 Every row of foods.tsv must match one food by its exact description, or nothing is written.
 A food of animal origin with no fiber row has none: SR Legacy leaves the row out.
+A row gets one portion that is a piece (a medium apple, a slice, a fillet), the medium size first,
+when food_portion.csv has one that PIECES names. Cups, spoons and weights are left out.
 """
 
 import csv
@@ -23,6 +25,52 @@ GROUPS = {
 }
 VEGS = {"darkGreen", "redOrange", "otherVeg"}
 NO_FIBER = {"dairy", "redMeat", "poultry", "fish", "egg", "processedMeat", "fat"}
+
+# The first word of a portion's modifier, and what the app calls that piece.
+PIECES = {
+    "medium": "una unidad mediana", "large": "una unidad grande", "small": "una unidad chica",
+    "fruit": "una unidad", "unit": "una unidad", "piece": "una pieza", "slice": "una feta o rodaja",
+    "leaf": "una hoja", "head": "una cabeza", "fillet": "un filete", "steak": "un bife",
+    "stalk": "un tallo", "spear": "un espárrago", "pepper": "una unidad", "breast": "una pechuga",
+    "thigh": "un muslo", "drumstick": "una pata", "chop": "una costeleta", "clove": "un diente",
+    "tortilla": "una tortilla", "croissant": "una medialuna", "muffin": "una unidad",
+    "ear": "una mazorca", "leek": "un puerro", "beet": "una remolacha", "eggplant": "una berenjena",
+    "artichoke": "un alcaucil", "mushroom": "un hongo", "bunch": "un atado", "link": "una unidad",
+    "cookie": "una galletita", "cracker": "una galletita", "doughnut": "una unidad",
+    "melon": "un melón", "wedge": "una tajada", "date": "un dátil", "bar": "una barra",
+    "stick": "una barra", "pat": "un trozo", "tomato": "un tomate", "onion": "una cebolla",
+    "potato": "una papa", "egg": "un huevo", "squash": "un zapallo", "sprig": "una ramita",
+    "roll": "un pan", "bagel": "una unidad", "pita": "una unidad", "frank": "una salchicha", "avocado": "una palta",
+}
+
+
+def piece(modifier):
+    """The app's name for a portion's piece, or None for a cup, a spoon or a weight."""
+    word = modifier.lower().replace(",", " ").replace("(", " ").split()
+    if not word or {"box", "package", "container", "can"} & set(word):
+        return None
+    # "Potato medium (2-1/4" to 3-1/4" dia)" is a medium one, like "medium".
+    if "medium" in word[:2]:
+        return PIECES["medium"]
+    if word[0] == "extra" and len(word) > 1 and word[1] == "large":
+        return "una unidad muy grande"
+    return PIECES.get(word[0].rstrip("s") if word[0] not in PIECES else word[0])
+
+
+def portions(sr, ids):
+    """Each food's piece: (name, grams of one), the medium one first, then the first listed."""
+    found = {}
+    for r in csv.DictReader(open(sr / "food_portion.csv", newline="")):
+        if r["fdc_id"] not in ids:
+            continue
+        name, amount = piece(r["modifier"]), float(r["amount"] or 0)
+        if name is None or amount <= 0:
+            continue
+        grams = float(r["gram_weight"]) / amount
+        old = found.get(r["fdc_id"])
+        if old is None or (name == PIECES["medium"] and old[0] != name):
+            found[r["fdc_id"]] = (name, round(grams))
+    return found
 
 
 def curated():
@@ -59,6 +107,7 @@ def main(sr):
         key = NUTRIENTS.get(v["nutrient_id"])
         if key and v["fdc_id"] in ids:
             values.setdefault(v["fdc_id"], {})[key] = float(v["amount"])
+    pieces = portions(sr, ids)
     seen, foods, gaps = set(), [], []
     for n, desc, name, state, group, veg, ultra in rows:
         fdc = by_desc[desc][0]
@@ -86,6 +135,8 @@ def main(sr):
             "fiber": round(got["fiber"], 1),
             "sodium": round(got["sodium"]),
         }
+        if fdc in pieces:
+            food["piece"], food["pieceGrams"] = pieces[fdc]
         foods.append(food)
     for g in gaps:
         print(g, file=sys.stderr)

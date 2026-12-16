@@ -101,7 +101,7 @@ Las metas nutricionales son metas semanales con fuente "guía": verdura y fruta 
 
 Se mide para el owner (`A29`), y el plan de la fase está en [`plan-nutricion.md`](plan-nutricion.md). Cada plato es una porción de la receta (la receta dividida por los platos que rinde), y los totales de la semana suman los platos de las comidas en casa. Desayuno, merienda y postre quedan fuera del calendario, así que las metas de fruta, lácteos y frutos secos se muestran con esa salvedad. Los snacks no cuentan hasta que se descuenten.
 
-Cada ingrediente del catálogo lleva grupo, subgrupo (sólo verduras), estado, gramos por unidad, ultraprocesado y un id de USDA FoodData Central que completa proteína, fibra, kcal y sodio por 100 g (`A30`). La app incluye 453 alimentos de FDC SR Legacy (dominio público), con nombres en español. Los productos envasados se cargarán desde la etiqueta.
+Cada ingrediente del catálogo lleva grupo, subgrupo (sólo verduras), estado, gramos por unidad, ultraprocesado y un id de USDA FoodData Central que completa proteína, fibra, kcal y sodio por 100 g (`A30`). La app incluye 455 alimentos de FDC SR Legacy (dominio público), con nombres en español. Los productos envasados se cargarán desde la etiqueta.
 
 ## Fases
 

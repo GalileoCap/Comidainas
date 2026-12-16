@@ -54,6 +54,12 @@ export function NutritionFields({
   readonly onFood: (f: Food) => void
 }) {
   const n = food.nutrition
+  const chosen = n?.fdc === undefined ? undefined : tableRow(n.fdc)
+  // The table's piece, offered while the grams of a unit are not already its grams.
+  const piece =
+    chosen?.piece && !weighsItself(food.unit) && n?.gramsPerUnit !== chosen.piece.grams
+      ? chosen.piece
+      : undefined
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5 text-muted-foreground">
       <Combobox
@@ -105,6 +111,19 @@ export function NutritionFields({
         >
           Ultraprocesado
         </Chip>
+      )}
+      {piece && (
+        <>
+          <Text tone="faint" small>
+            En la tabla, {piece.name} pesa {piece.grams} g
+          </Text>
+          <Chip
+            on={false}
+            onClick={() => n && onFood({ ...food, nutrition: { ...n, gramsPerUnit: piece.grams } })}
+          >
+            Usar {piece.grams} g
+          </Chip>
+        </>
       )}
       {n?.per100g && (
         <Text tone="faint" small>

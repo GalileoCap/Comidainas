@@ -1,5 +1,6 @@
-// "Otra" offers another recipe: the same recipe at another multiplier is not another.
+// "Otra" offers another recipe, and Completar fills every meal it can without throwing plates away.
 import { expect, test } from "vitest"
+import { batches, holes, lost } from "./batches"
 import { type Day, parseDay, weekOf } from "./days"
 import { emptyPlan, type Liking, type Plan, plates, type Recipe, recipeId } from "./model"
 import { another, proposalKey, propose } from "./recommend"
@@ -10,14 +11,14 @@ const day = (s: string): Day => {
   return d.value
 }
 
-const recipe = (id: string, liking: Liking): Recipe => ({
+const recipe = (id: string, liking: Liking, yields = 2, keepsDays = 1): Recipe => ({
   id: recipeId(id),
   name: id,
   kind: "meal",
   category: id,
   liking,
-  plates: plates(2),
-  keepsDays: 1,
+  plates: plates(yields),
+  keepsDays,
   ingredients: [],
   steps: [],
 })
@@ -33,4 +34,22 @@ test("Otra offers another recipe, not the same one at another multiplier", () =>
   const offered = next.plan.cookings.at(-1)
   expect(next.replaced).not.toBeNull()
   expect(offered?.recipe).not.toBe(first.recipe)
+})
+
+// Big batches: no mix of them fills the week to the plate, and the last meal left short scores below zero.
+const bigBatches = (): Plan => ({
+  ...emptyPlan(),
+  recipes: [recipe("guiso", 2, 8, 4), recipe("pollo", 3, 5, 3), recipe("pescado", 2, 3, 1)],
+})
+
+test("Completar fills a meal left short even when every recipe that covers it scores low", () => {
+  const week = weekOf(day("2026-12-14"))
+  const proposed = propose(bigBatches(), week, day("2026-12-13"))
+  expect(holes(proposed, week)).toEqual([])
+})
+
+test("Completar cooks a batch that wastes nothing over a bigger one that throws plates away", () => {
+  const week = weekOf(day("2026-12-14"))
+  const proposed = propose(bigBatches(), week, day("2026-12-13"))
+  expect(batches(proposed).map((b) => lost(proposed, b))).toEqual(batches(proposed).map(() => 0))
 })

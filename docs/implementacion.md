@@ -31,7 +31,6 @@ Cargar una receta con el editor de texto, planificar una semana con Completar, a
 
 - El set base de recetas reales.
 - La pantalla de Ajustes (personas por comida, días en que no se puede comprar).
-- Mejorar el recomendador: deja la cena del domingo con un plato de menos y tira platos.
 - Archivar los mocks A a F y v1.
 - Metas de variedad en Configuración: el recomendador ya las usa, pero no hay pantalla para cargarlas.
 - Sync entre dispositivos, adelantado de la fase 5. El owner lo dejó para más adelante el 2026-12-15 sin elegir proveedor. Lo que se habló:

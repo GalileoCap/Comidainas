@@ -9,10 +9,13 @@ import { share } from "./share"
 
 export type Score = { readonly score: number; readonly reasons: readonly string[] }
 
-/** The weights of the score, kept together so they can be tuned. */
+/**
+ * The weights of the score, kept together so they can be tuned. A plate thrown away costs five
+ * plates eaten: a smaller batch that wastes nothing wins over a bigger one that covers more.
+ */
 export const WEIGHTS = {
   platePlaced: 3,
-  plateLost: 4,
+  plateLost: 15,
   goalHelped: 8,
   goalOverMax: 20,
   liking: 2,
@@ -60,7 +63,10 @@ export function score(
       s += WEIGHTS.goalHelped
       reasons.push(`cumple ${g.which} ≥ ${g.min}`)
     }
-    if (g.max !== undefined && g.count >= g.max) s -= WEIGHTS.goalOverMax
+    if (g.max !== undefined && g.count >= g.max) {
+      s -= WEIGHTS.goalOverMax
+      reasons.push(`pasa ${g.which} ≤ ${g.max}`)
+    }
   }
   s += WEIGHTS.liking * recipe.liking
   if (recipe.liking === 3) reasons.push("te gusta mucho")
@@ -109,13 +115,17 @@ function addProposal(plan: Plan, c: Candidate): Plan {
   return share({ ...next, cookings: [...next.cookings, cooking] })
 }
 
-/** Propose cookings for the week's days after `today` until no hole is left or nothing scores above zero. */
+/**
+ * Propose cookings for the week's days after `today` until no hole is left or no recipe covers a
+ * plate. A low score only ranks: the best candidate fills the hole, with its reasons saying what
+ * it costs.
+ */
 export function propose(plan: Plan, week: readonly Day[], today: Day): Plan {
   let out = share(plan)
   const days = week.filter((d) => d > today)
   for (let round = 0; round < MAX_ROUNDS && holes(out, week).length > 0; round++) {
     const c = best(out, week, days, () => false)
-    if (!c || c.score <= 0) break
+    if (!c) break
     out = addProposal(out, c)
   }
   return out

@@ -77,9 +77,9 @@ El día muestra una línea de tiempo, la duración total, la suma de los pasos (
 
 ### Recomendador (`A4`, recomendaciones automáticas)
 
-Llena los huecos de la semana (comidas en casa sin platos) con cocciones de recetas de tipo comida, de a una, eligiendo cada vez la de mayor puntaje entre todas las recetas y días posibles. Para puntuar una candidata simula el reparto completo con ella agregada. El puntaje suma:
+Llena los huecos de la semana (comidas en casa sin platos) con cocciones de recetas de tipo comida, de a una, eligiendo cada vez la de mayor puntaje entre todas las recetas y días posibles. Sigue mientras alguna receta cubra un plato: el puntaje ordena y no frena (`A27`). Para puntuar una candidata simula el reparto completo con ella agregada. El puntaje suma:
 
-- Platos que se comen, y resta los que se perderían (`A15`).
+- Platos que se comen, y resta los que se perderían (`A15`): cada plato tirado pesa como cinco comidos.
 - Metas semanales que ayuda a cumplir.
 - Cuánto le gusta la receta al owner.
 - Resta si cae en un día sin cocinar (`A14`), si la misma receta se cocinó hace pocos días o si la categoría ya está en la semana.

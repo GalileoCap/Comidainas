@@ -30,9 +30,7 @@ Cargar una receta con el editor de texto, planificar una semana con Completar, a
 ## Después
 
 - El set base de recetas reales.
-- La pantalla de Ajustes (personas por comida, días en que no se puede comprar).
 - Archivar los mocks A a F y v1.
-- Metas de variedad en Configuración: el recomendador ya las usa, pero no hay pantalla para cargarlas.
 - Sync entre dispositivos, adelantado de la fase 5. El owner lo dejó para más adelante el 2026-12-15 sin elegir proveedor. Lo que se habló:
   - Dropbox, en la carpeta de la app: una sesión por dispositivo con un token que se renueva solo, y la puede usar cualquiera. Es la recomendada. Falta confirmar en la documentación de Dropbox que el token se renueva sin servidor.
   - Un repo privado de GitHub con un token fine-grained: la más simple, pero sólo la puede usar alguien que sepa crear un token.

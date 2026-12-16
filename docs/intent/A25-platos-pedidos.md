@@ -25,4 +25,4 @@ El owner pidió el 2026-12-15 poder marcar "el jueves a la noche pedimos tequeñ
 
 ## Consequences
 
-Las metas por categoría cuentan cocciones, así que un pedido todavía no suma a la variedad (`O6`). El recomendador no propone pedidos. Pasar una receta con cocciones a Pedido deja esas cocciones como estaban.
+Un pedido suma a las metas de su categoría y su receta (`A28`). El recomendador no propone pedidos. Pasar una receta con cocciones a Pedido deja esas cocciones como estaban.

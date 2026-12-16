@@ -50,7 +50,7 @@ Todos son funciones puras del documento de datos y la fecha de hoy (`A2`, núcle
 | Idas a comprar | Ver abajo. Incluye los snacks. |
 | Prep | Un paso adelantable va al último día de su ventana, antes de la cocción, en que ya se cocina otra cosa. Sin ninguno, va lo más tarde que deja la ventana (`A19`). |
 | Orden de cocina | Ver abajo. |
-| Metas | Cuenta las cocciones de la semana por categoría y receta, y compara con cada meta. |
+| Metas | Cuenta las cocciones y los pedidos de la semana por categoría y receta, y compara con cada meta (`A28`). |
 | Recomendador | Ver abajo. |
 
 ### Idas a comprar (`A6`, mínimo de idas)

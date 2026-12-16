@@ -1,6 +1,6 @@
-// The plan the catalogue draws with: three recipes and an order, cooked around today, with a
-// proposal, a meal eaten out, a meal ordered, a spice and an incomplete ingredient, so each piece
-// shows its states.
+// The plan the catalogue draws with: three recipes and an order, cooked around today, with two
+// goals, a proposal, a meal eaten out, a meal ordered, a spice and an incomplete ingredient, so
+// each piece shows its states.
 import { addDays, type Day } from "@/core/days"
 import {
   cookingId,
@@ -123,6 +123,10 @@ export function samplePlan(today: Day): Plan {
     seq: 10,
     ingredients: Object.fromEntries(Object.entries(ING).map(([k, v]) => [ingredientId(k), v])),
     recipes: RECIPES,
+    goals: [
+      { counts: "category", which: "Tartas", min: 1, source: "owner" },
+      { counts: "recipe", which: "lentejas", min: 1, max: 2, source: "owner" },
+    ],
     cookings: [
       { id: cookingId("c1"), recipe: recipeId("tarta"), day: today, mult: 1 },
       { id: cookingId("c2"), recipe: recipeId("budin"), day: addDays(today, 1), mult: 1 },

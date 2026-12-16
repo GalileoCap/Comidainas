@@ -1,8 +1,9 @@
-// Configuración: el tema, las personas de cada comida por día, los días sin compras, los utensilios,
-// los ingredientes, y el plan como archivo.
+// Configuración: el tema, las personas de cada comida por día, los días sin compras, las metas de
+// variedad, los utensilios, los ingredientes, y el plan como archivo.
 import { Chip } from "@/components/controls"
 import { Page, Row, Section } from "@/components/layout"
 import { EraseAll, FileActs } from "@/components/settings/data"
+import { GoalList } from "@/components/settings/goals"
 import { DinersTable, IngredientList, UtensilList, WEEK } from "@/components/settings/kitchen"
 import type { Day } from "@/core/days"
 import { plural, WEEKDAY_SHORT } from "@/core/format"
@@ -48,6 +49,12 @@ export function SettingsView({ plan, today }: { readonly plan: Plan; readonly to
             </Chip>
           ))}
         </Row>
+      </Section>
+      <Section
+        title="Metas de variedad"
+        explain="Cuántas veces por semana querés comer una categoría o una receta, contando lo que se cocina y lo que se pide. Completar las busca cumplir, y la Semana muestra cómo vas."
+      >
+        <GoalList plan={plan} />
       </Section>
       <Section
         title="Utensilios"

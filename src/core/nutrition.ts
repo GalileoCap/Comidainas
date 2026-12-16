@@ -8,6 +8,7 @@ import {
   type FoodGroup,
   type IngredientId,
   MEALS,
+  type Per100g,
   type Plan,
   type VegGroup,
 } from "./model"
@@ -23,6 +24,18 @@ export const EGG_GRAMS = 50
 
 /** Grams of a handful of nuts or seeds. */
 export const HANDFUL_GRAMS = 30
+
+/**
+ * What a gram of a dry legume or grain weighs cooked: 100 g of dry lentils are about 250 g cooked
+ * (docs/research/nutricion.md, section 2). The goals and the 50 g of a meal are cooked weights.
+ */
+export const COOKED_PER_DRY = 2.5
+
+/** The groups that take water when they cook, so that their dry weight is not what is eaten. */
+const SWELLS: readonly FoodGroup[] = ["legume", "wholeGrain", "refinedGrain"]
+
+/** Milligrams in a gram, for sodium. */
+const MG_PER_G = 1000
 
 /** What a group, a subgroup or an ingredient sums before anything of it is eaten. */
 const NOTHING = 0
@@ -96,13 +109,22 @@ function plateAt(plan: Plan, day: Day, meal: (typeof MEALS)[number]): Plate | nu
   return out
 }
 
-/** A plate's grams by group and vegetable subgroup, with the foods it could not weigh. */
+/** A nutrient of the table, which the week sums from each food's numbers per 100 g. */
+type Nutrient = keyof Per100g
+const NUTRIENTS: readonly Nutrient[] = ["kcal", "protein", "fiber", "sodium"]
+
+/**
+ * A plate's grams by group and vegetable subgroup, what it brings of each nutrient, the foods it
+ * could not weigh, and the foods weighed with no numbers from the table.
+ */
 type Weighed = {
   readonly group: ReadonlyMap<FoodGroup, number>
   readonly veg: ReadonlyMap<VegGroup, number>
+  readonly nutrients: ReadonlyMap<Nutrient, number>
   readonly ultra: boolean
   readonly plants: readonly IngredientId[]
   readonly unknown: readonly IngredientId[]
+  readonly untabled: readonly IngredientId[]
 }
 
 const PLANTS: readonly FoodGroup[] = ["veg", "starchy", "fruit", "legume", "nuts", "wholeGrain"]
@@ -110,8 +132,10 @@ const PLANTS: readonly FoodGroup[] = ["veg", "starchy", "fruit", "legume", "nuts
 function weigh(plan: Plan, plate: Plate): Weighed {
   const group = new Map<FoodGroup, number>()
   const veg = new Map<VegGroup, number>()
+  const nutrients = new Map<Nutrient, number>()
   const plants: IngredientId[] = []
   const unknown: IngredientId[] = []
+  const untabled: IngredientId[] = []
   let ultra = false
   for (const [id, amount] of plate) {
     const ing = plan.ingredients[id]
@@ -123,11 +147,15 @@ function weigh(plan: Plan, plate: Plate): Weighed {
       unknown.push(id)
       continue
     }
-    addTo(group, n.group, g)
-    if (n.group === "veg" && n.veg) addTo(veg, n.veg, g)
+    const eaten = n.state === "dry" && SWELLS.includes(n.group) ? g * COOKED_PER_DRY : g
+    addTo(group, n.group, eaten)
+    if (n.group === "veg" && n.veg) addTo(veg, n.veg, eaten)
     if (PLANTS.includes(n.group)) plants.push(id)
+    const per = n.per100g
+    if (per) for (const k of NUTRIENTS) addTo(nutrients, k, (g * per[k]) / 100)
+    else untabled.push(id)
   }
-  return { group, veg, ultra, plants, unknown }
+  return { group, veg, nutrients, ultra, plants, unknown, untabled }
 }
 
 /** How sure the evidence is, as docs/research/nutricion.md grades it. */
@@ -149,6 +177,10 @@ export const METRIC_KEYS = [
   "nuts",
   "sugar",
   "fruit",
+  "fiber",
+  "protein",
+  "kcal",
+  "sodium",
 ] as const
 export type MetricKey = (typeof METRIC_KEYS)[number]
 
@@ -176,6 +208,8 @@ export type WeekNutrition = {
   readonly unknownMeals: number
   /** Foods eaten this week with no nutrition loaded, or no grams for their unit, by name. */
   readonly missing: readonly string[]
+  /** Foods weighed this week with no row of the table: fiber, protein, kcal and sodium miss them. */
+  readonly untabled: readonly string[]
 }
 
 type Goal = { readonly min?: number; readonly max?: number }
@@ -270,6 +304,16 @@ const DEFINITIONS: Readonly<Record<MetricKey, Definition>> = {
     evidence: "fuerte",
   },
   fruit: { name: "Fruta", unit: "porciones", goal: {}, source: "GAPA", evidence: "fuerte" },
+  fiber: {
+    name: "Fibra",
+    unit: "g",
+    goal: { min: 175 },
+    source: "OMS 2023, Reynolds 2019",
+    evidence: "fuerte",
+  },
+  protein: { name: "Proteína", unit: "g", goal: {}, source: "EFSA 2012", evidence: "fuerte" },
+  kcal: { name: "Energía", unit: "kcal", goal: {}, source: "GAPA", evidence: "opinión" },
+  sodium: { name: "Sodio", unit: "g", goal: { max: 14 }, source: "OMS 2012", evidence: "fuerte" },
 }
 
 /** A metric with its value, or with none when there is nothing to measure it on yet. */
@@ -285,6 +329,12 @@ function metric(key: MetricKey, value: number | null): Metric {
 
 const round = (n: number): number => Math.round(n * 10) / 10
 
+/** A table nutrient's week, rounded, or nothing when no food eaten has numbers from the table. */
+const whole = (n: number | null): number | null => (n === null ? null : Math.round(n))
+
+/** Sodium's milligrams as grams with one decimal. */
+const grams = (mg: number | null): number | null => (mg === null ? null : round(mg / MG_PER_G))
+
 /** The week's nutrition for the owner, a plate per meal at home. */
 export function weekNutrition(plan: Plan, week: readonly Day[]): WeekNutrition {
   const sum = new Map<FoodGroup, number>()
@@ -292,6 +342,9 @@ export function weekNutrition(plan: Plan, week: readonly Day[]): WeekNutrition {
   const meals = new Map<FoodGroup, number>()
   const plants = new Set<IngredientId>()
   const unknown = new Set<IngredientId>()
+  const nutrients = new Map<Nutrient, number>()
+  const untabled = new Set<IngredientId>()
+  let tabled = false
   let counted = 0
   let unknownMeals = 0
   let ultraMeals = 0
@@ -310,10 +363,15 @@ export function weekNutrition(plan: Plan, week: readonly Day[]): WeekNutrition {
       for (const [v, n] of w.veg) addTo(veg, v, n)
       for (const p of w.plants) plants.add(p)
       for (const u of w.unknown) unknown.add(u)
+      for (const [k, n] of w.nutrients) addTo(nutrients, k, n)
+      for (const u of w.untabled) untabled.add(u)
+      if (w.nutrients.size > 0) tabled = true
       if (w.ultra) ultraMeals++
     }
   }
   const g = (k: FoodGroup): number => sumOf(sum, k)
+  // Nothing to say of a nutrient until some food eaten has numbers from the table.
+  const t = (k: Nutrient): number | null => (tabled ? sumOf(nutrients, k) : null)
   const grains = g("wholeGrain") + g("refinedGrain")
   const values: Readonly<Record<MetricKey, number | null>> = {
     veg: round(g("veg") / PORTION_GRAMS),
@@ -330,11 +388,16 @@ export function weekNutrition(plan: Plan, week: readonly Day[]): WeekNutrition {
     nuts: round(g("nuts") / HANDFUL_GRAMS),
     sugar: Math.round(g("sugar")),
     fruit: round(g("fruit") / PORTION_GRAMS),
+    fiber: whole(t("fiber")),
+    protein: whole(t("protein")),
+    kcal: whole(t("kcal")),
+    sodium: grams(t("sodium")),
   }
   const metrics = METRIC_KEYS.map((k) => metric(k, values[k]))
-  const missing = [...unknown].flatMap((id) => {
-    const ing = plan.ingredients[id]
-    return ing ? [ing.name] : []
-  })
-  return { metrics, counted, unknownMeals, missing }
+  const names = (ids: ReadonlySet<IngredientId>): readonly string[] =>
+    [...ids].flatMap((id) => {
+      const ing = plan.ingredients[id]
+      return ing ? [ing.name] : []
+    })
+  return { metrics, counted, unknownMeals, missing: names(unknown), untabled: names(untabled) }
 }

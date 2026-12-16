@@ -72,11 +72,14 @@ export function NutritionSection({
     n.missing.length > 0
       ? `Faltan los datos de ${n.missing.join(", ")}: cargalos en Configuración.`
       : "",
+    n.untabled.length > 0
+      ? `Fibra, proteína, energía y sodio no cuentan ${n.untabled.join(", ")}, que no tienen fila de la tabla: elegila en Configuración.`
+      : "",
   ].filter((s) => s !== "")
   return (
     <Section
       title="Nutrición de la semana"
-      explain="Las metas son las de las guías alimentarias y las revisiones para un adulto, cada una con su fuente. Fruta no tiene meta: el desayuno y la merienda no están en el calendario."
+      explain="Las metas son las de las guías alimentarias y las revisiones para un adulto, cada una con su fuente. El desayuno y la merienda no están en el calendario, así que fruta no tiene meta, y fibra, proteína y energía cuentan sólo el almuerzo y la cena. Los nutrientes salen de USDA FoodData Central."
     >
       <div className="grid max-w-3xl grid-cols-[auto_1fr_auto] md:grid-cols-[auto_auto_auto_auto_1fr]">
         {n.metrics.map((m) => (

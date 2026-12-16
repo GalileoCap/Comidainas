@@ -1,6 +1,6 @@
 // How numbers, days and durations read in Spanish.
 import { addDays, type Day, dayOfMonth, monthOf, weekday } from "./days"
-import type { AheadDays, FoodGroup, Ingredient, RecipeKind, VegGroup } from "./model"
+import type { AheadDays, FoodGroup, FoodState, Ingredient, RecipeKind, VegGroup } from "./model"
 
 export const WEEKDAY_SHORT = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"] as const
 export const WEEKDAY_LONG = [
@@ -46,6 +46,13 @@ export const GROUP_NAME: Readonly<Record<FoodGroup, string>> = {
   fat: "Aceite y grasa",
   sugar: "Azúcar y dulces",
   other: "Otro",
+}
+
+/** A table row's state, as the weight a recipe gives: dry lentils or cooked lentils. */
+export const STATE_NAME: Readonly<Record<FoodState, string>> = {
+  raw: "peso en crudo",
+  cooked: "peso cocido",
+  dry: "peso en seco",
 }
 
 export const VEG_NAME: Readonly<Record<VegGroup, string>> = {

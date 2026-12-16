@@ -34,9 +34,16 @@ const ING: Readonly<Record<string, Ingredient>> = {
     name: "Espinaca",
     unit: "atado",
     keepsDays: 4,
-    nutrition: { group: "veg", veg: "darkGreen", gramsPerUnit: 300 },
+    nutrition: {
+      group: "veg",
+      veg: "darkGreen",
+      gramsPerUnit: 300,
+      fdc: 168462,
+      state: "raw",
+      per100g: { kcal: 23, protein: 2.9, fiber: 2.2, sodium: 79 },
+    },
   },
-  // Without the grams of a pack, so the week says what it could not count.
+  // Without the grams of a pack or a row of the table, so the week says what it could not count.
   tapas: {
     kind: "food",
     name: "Tapas de tarta",
@@ -49,14 +56,25 @@ const ING: Readonly<Record<string, Ingredient>> = {
     name: "Huevo",
     unit: "u",
     keepsDays: 20,
-    nutrition: { group: "egg", gramsPerUnit: 50 },
+    nutrition: {
+      group: "egg",
+      gramsPerUnit: 50,
+      fdc: 171287,
+      state: "raw",
+      per100g: { kcal: 143, protein: 12.6, fiber: 0, sodium: 142 },
+    },
   },
   lenteja: {
     kind: "food",
     name: "Lentejas",
     unit: "g",
     keepsDays: 180,
-    nutrition: { group: "legume" },
+    nutrition: {
+      group: "legume",
+      fdc: 172420,
+      state: "dry",
+      per100g: { kcal: 352, protein: 24.6, fiber: 10.7, sodium: 6 },
+    },
   },
   banana: { kind: "food", name: "Banana", unit: "u", keepsDays: 5, incomplete: true },
   pimenton: { kind: "spice", name: "Pimentón" },

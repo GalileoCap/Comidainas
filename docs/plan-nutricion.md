@@ -14,7 +14,15 @@ Las métricas de 4a son verdura, verdura verde oscura, verdura roja o naranja, v
 
 ## 4b: la tabla de composición
 
-Un subconjunto de USDA FoodData Central, de 300 a 500 alimentos, con nombres en español. Completa fibra, proteína, kcal y sodio por 100 g, y suma el estado (crudo, cocido o seco) para elegir la fila. Bajar los archivos de FDC necesita el permiso del owner.
+Un subconjunto de USDA FoodData Central, de 300 a 500 alimentos, con nombres en español. Completa fibra, proteína, kcal y sodio por 100 g, y suma el estado (crudo, cocido o seco) para elegir la fila. El owner dio permiso para bajar los archivos de FDC el 2026-12-15.
+
+La tanda quedó hecha el 2026-12-15 (`A30`). La lista curada está en `scripts/fdc/foods.tsv`, y `scripts/fdc/table.py` escribe `generated/fdc-foods.json` desde los CSV de SR Legacy:
+
+```bash
+python3 -I scripts/fdc/table.py <directorio de los CSV de SR Legacy>
+```
+
+Pendiente para después: proponer los gramos por unidad desde las porciones de FDC (`food_portion.csv`), y las filas que se sacaron por no tener fibra (pasta fresca, tempeh).
 
 ## 4c: proteína por peso
 
@@ -33,3 +41,8 @@ Cada una puede cambiar cuando el owner las mire.
 | Huevo | Una unidad son 50 g. | Conversión práctica. |
 | Ingrediente sin grupo o sin gramos por unidad | No suma, y el panel dice cuántos faltan cargar. | Contar mal es peor que avisar. |
 | Dónde va el panel | Una sección debajo de los días de la Semana. | Se ve en la compu y en el teléfono. Un cajón al costado no entra en el teléfono. |
+| De qué tabla de FDC | SR Legacy, no Foundation Foods. | A Foundation le falta la fibra o las kcal en muchas filas. |
+| Dónde viven los números | Copiados en el ingrediente al elegir la fila, con el id y el estado. | La Semana no carga la tabla, que va sólo con Configuración, y una etiqueta puede cargarlos igual más adelante. |
+| Una legumbre o un cereal en seco | Cuentan 2,5 veces su peso para los grupos, y su peso tal cual para los nutrientes. | Las metas por grupo son de peso cocido, y la fila en seco da los nutrientes del peso en seco. |
+| Metas de fibra y sodio | Las del día entero por siete: 175 g de fibra como mínimo y 14 g de sodio como máximo. | Son las de la investigación. La sección avisa que sólo cuentan el almuerzo y la cena. |
+| Proteína y energía | Sin meta. | La proteína espera el peso de 4c, y la energía no tiene meta en la investigación. |

@@ -1,0 +1,568 @@
+# The foods of the composition table (A30): the SR Legacy row, the name in Spanish, the state and the group.
+# Columns: description in FDC SR Legacy, name, state (raw, cooked, dry or -), group (veg:<subgroup> for a vegetable), ultra when NOVA 4.
+# Verduras de hoja y verdes oscuras
+Spinach, raw	Espinaca	raw	veg:darkGreen
+Spinach, cooked, boiled, drained, without salt	Espinaca	cooked	veg:darkGreen
+Spinach, frozen, chopped or leaf, cooked, boiled, drained, without salt	Espinaca congelada	cooked	veg:darkGreen
+Chard, swiss, raw	Acelga	raw	veg:darkGreen
+Chard, swiss, cooked, boiled, drained, without salt	Acelga	cooked	veg:darkGreen
+Kale, raw	Kale	raw	veg:darkGreen
+Kale, cooked, boiled, drained, without salt	Kale	cooked	veg:darkGreen
+Broccoli, raw	Brócoli	raw	veg:darkGreen
+Broccoli, cooked, boiled, drained, without salt	Brócoli	cooked	veg:darkGreen
+Broccoli, frozen, chopped, cooked, boiled, drained, without salt	Brócoli congelado	cooked	veg:darkGreen
+Arugula, raw	Rúcula	raw	veg:darkGreen
+Lettuce, cos or romaine, raw	Lechuga morada o romana	raw	veg:darkGreen
+Lettuce, red leaf, raw	Lechuga morada	raw	veg:darkGreen
+Lettuce, green leaf, raw	Lechuga criolla	raw	veg:darkGreen
+Watercress, raw	Berro	raw	veg:darkGreen
+Collards, raw	Repollo crespo (berza)	raw	veg:darkGreen
+Beet greens, raw	Hojas de remolacha	raw	veg:darkGreen
+Beet greens, cooked, boiled, drained, without salt	Hojas de remolacha	cooked	veg:darkGreen
+Mustard greens, raw	Hojas de mostaza	raw	veg:darkGreen
+Turnip greens, raw	Hojas de nabo	raw	veg:darkGreen
+Dandelion greens, raw	Diente de león	raw	veg:darkGreen
+Chicory greens, raw	Achicoria	raw	veg:darkGreen
+Endive, raw	Escarola	raw	veg:darkGreen
+Cabbage, chinese (pak-choi), raw	Bok choy	raw	veg:darkGreen
+Cabbage, chinese (pak-choi), cooked, boiled, drained, without salt	Bok choy	cooked	veg:darkGreen
+Broccoli raab, raw	Grelos (rapini)	raw	veg:darkGreen
+Parsley, fresh	Perejil	raw	veg:darkGreen
+Coriander (cilantro) leaves, raw	Cilantro	raw	veg:darkGreen
+Basil, fresh	Albahaca	raw	veg:darkGreen
+Chives, raw	Ciboulette	raw	veg:darkGreen
+Asparagus, raw	Espárrago	raw	veg:darkGreen
+Asparagus, cooked, boiled, drained	Espárrago	cooked	veg:darkGreen
+# Verduras rojas o naranjas
+Tomatoes, red, ripe, raw, year round average	Tomate	raw	veg:redOrange
+Tomatoes, red, ripe, cooked	Tomate	cooked	veg:redOrange
+Tomatoes, red, ripe, canned, packed in tomato juice	Tomate perita en lata	-	veg:redOrange
+Tomatoes, crushed, canned	Tomate triturado	-	veg:redOrange
+Tomato products, canned, puree, without salt added	Puré de tomate	-	veg:redOrange
+Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)	Extracto de tomate	-	veg:redOrange
+Tomato products, canned, sauce	Salsa de tomate envasada	-	veg:redOrange
+Tomatoes, sun-dried	Tomate seco	dry	veg:redOrange
+Tomatoes, yellow, raw	Tomate amarillo	raw	veg:redOrange
+Carrots, raw	Zanahoria	raw	veg:redOrange
+Carrots, cooked, boiled, drained, without salt	Zanahoria	cooked	veg:redOrange
+Carrots, frozen, cooked, boiled, drained, without salt	Zanahoria congelada	cooked	veg:redOrange
+Peppers, sweet, red, raw	Morrón rojo	raw	veg:redOrange
+Peppers, sweet, red, cooked, boiled, drained, without salt	Morrón rojo	cooked	veg:redOrange
+Peppers, sweet, red, sauteed	Morrón rojo salteado	cooked	veg:redOrange
+Peppers, sweet, yellow, raw	Morrón amarillo	raw	veg:redOrange
+Pumpkin, raw	Zapallo	raw	veg:redOrange
+Pumpkin, cooked, boiled, drained, without salt	Zapallo	cooked	veg:redOrange
+Squash, winter, butternut, raw	Calabaza (anco)	raw	veg:redOrange
+Squash, winter, butternut, cooked, baked, without salt	Calabaza (anco)	cooked	veg:redOrange
+Squash, winter, all varieties, raw	Zapallo de invierno	raw	veg:redOrange
+Squash, winter, all varieties, cooked, baked, without salt	Zapallo de invierno	cooked	veg:redOrange
+Peppers, hot chili, red, raw	Ají picante rojo	raw	veg:redOrange
+Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)	Batata	raw	starchy
+Sweet potato, cooked, boiled, without skin	Batata	cooked	starchy
+Sweet potato, cooked, baked in skin, flesh, without salt	Batata al horno	cooked	starchy
+# Otras verduras
+Onions, raw	Cebolla	raw	veg:otherVeg
+Onions, cooked, boiled, drained, without salt	Cebolla	cooked	veg:otherVeg
+Onions, yellow, sauteed	Cebolla rehogada	cooked	veg:otherVeg
+Onions, spring or scallions (includes tops and bulb), raw	Cebolla de verdeo	raw	veg:otherVeg
+Onions, sweet, raw	Cebolla dulce	raw	veg:otherVeg
+Shallots, raw	Echalote	raw	veg:otherVeg
+Leeks, (bulb and lower leaf-portion), raw	Puerro	raw	veg:otherVeg
+Leeks, (bulb and lower leaf-portion), cooked, boiled, drained, without salt	Puerro	cooked	veg:otherVeg
+Garlic, raw	Ajo	raw	veg:otherVeg
+Peppers, sweet, green, raw	Morrón verde	raw	veg:otherVeg
+Peppers, sweet, green, cooked, boiled, drained, without salt	Morrón verde	cooked	veg:otherVeg
+Peppers, jalapeno, raw	Jalapeño	raw	veg:otherVeg
+Peppers, hot chili, green, raw	Ají picante verde	raw	veg:otherVeg
+Squash, summer, zucchini, includes skin, raw	Zucchini	raw	veg:otherVeg
+Squash, summer, zucchini, includes skin, cooked, boiled, drained, without salt	Zucchini	cooked	veg:otherVeg
+Squash, summer, all varieties, raw	Zapallito	raw	veg:otherVeg
+Squash, summer, all varieties, cooked, boiled, drained, without salt	Zapallito	cooked	veg:otherVeg
+Eggplant, raw	Berenjena	raw	veg:otherVeg
+Eggplant, cooked, boiled, drained, without salt	Berenjena	cooked	veg:otherVeg
+Cucumber, with peel, raw	Pepino	raw	veg:otherVeg
+Cucumber, peeled, raw	Pepino pelado	raw	veg:otherVeg
+Lettuce, iceberg (includes crisphead types), raw	Lechuga capuchina (iceberg)	raw	veg:otherVeg
+Lettuce, butterhead (includes boston and bibb types), raw	Lechuga mantecosa	raw	veg:otherVeg
+Cabbage, raw	Repollo blanco	raw	veg:otherVeg
+Cabbage, cooked, boiled, drained, without salt	Repollo blanco	cooked	veg:otherVeg
+Cabbage, red, raw	Repollo colorado	raw	veg:otherVeg
+Cabbage, red, cooked, boiled, drained, without salt	Repollo colorado	cooked	veg:otherVeg
+Cabbage, savoy, raw	Repollo crespo	raw	veg:otherVeg
+Cabbage, chinese (pe-tsai), raw	Repollo chino (napa)	raw	veg:otherVeg
+Brussels sprouts, raw	Repollito de Bruselas	raw	veg:otherVeg
+Brussels sprouts, cooked, boiled, drained, without salt	Repollito de Bruselas	cooked	veg:otherVeg
+Cauliflower, raw	Coliflor	raw	veg:otherVeg
+Cauliflower, cooked, boiled, drained, without salt	Coliflor	cooked	veg:otherVeg
+Celery, raw	Apio	raw	veg:otherVeg
+Celery, cooked, boiled, drained, without salt	Apio	cooked	veg:otherVeg
+Celeriac, raw	Apio nabo	raw	veg:otherVeg
+Fennel, bulb, raw	Hinojo	raw	veg:otherVeg
+Beets, raw	Remolacha	raw	veg:otherVeg
+Beets, cooked, boiled, drained	Remolacha	cooked	veg:otherVeg
+Beets, canned, drained solids	Remolacha en lata	-	veg:otherVeg
+Radishes, raw	Rabanito	raw	veg:otherVeg
+Turnips, raw	Nabo	raw	veg:otherVeg
+Turnips, cooked, boiled, drained, without salt	Nabo	cooked	veg:otherVeg
+Beans, snap, green, raw	Chaucha	raw	veg:otherVeg
+Beans, snap, green, cooked, boiled, drained, without salt	Chaucha	cooked	veg:otherVeg
+Beans, snap, green, frozen, cooked, boiled, drained without salt	Chaucha congelada	cooked	veg:otherVeg
+Peas, green, raw	Arveja fresca	raw	veg:otherVeg
+Peas, green, frozen, cooked, boiled, drained, without salt	Arveja congelada	cooked	veg:otherVeg
+Peas, green, canned, regular pack, solids and liquids	Arveja en lata	-	veg:otherVeg
+Peas, edible-podded, raw	Arveja china	raw	veg:otherVeg
+Artichokes, (globe or french), raw	Alcaucil	raw	veg:otherVeg
+Artichokes, (globe or french), cooked, boiled, drained, without salt	Alcaucil	cooked	veg:otherVeg
+Hearts of palm, canned	Palmitos	-	veg:otherVeg
+Mushrooms, white, raw	Champiñón	raw	veg:otherVeg
+Mushrooms, white, cooked, boiled, drained, without salt	Champiñón	cooked	veg:otherVeg
+Mushrooms, brown, italian, or crimini, raw	Hongo portobellito	raw	veg:otherVeg
+Mushrooms, portabella, raw	Portobello	raw	veg:otherVeg
+Mushrooms, shiitake, raw	Shiitake	raw	veg:otherVeg
+Mushrooms, shiitake, dried	Shiitake	dry	veg:otherVeg
+Mushrooms, oyster, raw	Gírgola	raw	veg:otherVeg
+Mushrooms, canned, drained solids	Champiñón en lata	-	veg:otherVeg
+Mung beans, mature seeds, sprouted, raw	Brotes de soja	raw	veg:otherVeg
+Alfalfa seeds, sprouted, raw	Brotes de alfalfa	raw	veg:otherVeg
+Okra, raw	Okra	raw	veg:otherVeg
+Chayote, fruit, raw	Papa del aire (chayote)	raw	veg:otherVeg
+Kohlrabi, raw	Colinabo	raw	veg:otherVeg
+Radicchio, raw	Radicchio	raw	veg:otherVeg
+Ginger root, raw	Jengibre	raw	veg:otherVeg
+Vegetables, mixed, frozen, cooked, boiled, drained, without salt	Verduras mixtas congeladas	cooked	veg:otherVeg
+Seaweed, wakame, raw	Alga wakame	raw	veg:otherVeg
+Seaweed, laver, raw	Alga nori	raw	veg:otherVeg
+Pickles, cucumber, dill or kosher dill	Pepinillos en vinagre	-	veg:otherVeg
+# Verduras feculentas
+Potatoes, flesh and skin, raw	Papa	raw	starchy
+Potatoes, boiled, cooked without skin, flesh, without salt	Papa hervida	cooked	starchy
+Potatoes, boiled, cooked in skin, flesh, without salt	Papa hervida con cáscara	cooked	starchy
+Potatoes, baked, flesh and skin, without salt	Papa al horno	cooked	starchy
+Potatoes, mashed, home-prepared, whole milk and margarine added	Puré de papa	cooked	starchy
+Potatoes, french fried, all types, salt not added in processing, frozen, oven-heated	Papas fritas congeladas	cooked	starchy	ultra
+Corn, sweet, yellow, raw	Choclo	raw	starchy
+Corn, sweet, yellow, cooked, boiled, drained, without salt	Choclo	cooked	starchy
+Corn, sweet, yellow, canned, whole kernel, drained solids	Choclo en lata	-	starchy
+Corn, sweet, yellow, canned, cream style, regular pack	Choclo cremoso en lata	-	starchy
+Cassava, raw	Mandioca	raw	starchy
+Yam, raw	Ñame	raw	starchy
+Taro, raw	Taro	raw	starchy
+Jerusalem-artichokes, raw	Topinambur	raw	starchy
+Plantains, green, raw	Plátano verde	raw	starchy
+Parsnips, raw	Chirivía	raw	starchy
+# Frutas
+Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)	Manzana	raw	fruit
+Apples, raw, without skin	Manzana pelada	raw	fruit
+Bananas, raw	Banana	raw	fruit
+Oranges, raw, all commercial varieties	Naranja	raw	fruit
+Orange juice, raw (Includes foods for USDA's Food Distribution Program)	Jugo de naranja exprimido	raw	fruit
+Tangerines, (mandarin oranges), raw	Mandarina	raw	fruit
+Lemons, raw, without peel	Limón	raw	fruit
+Lemon juice, raw	Jugo de limón	raw	fruit
+Limes, raw	Lima	raw	fruit
+Grapefruit, raw, pink and red and white, all areas	Pomelo	raw	fruit
+Pears, raw	Pera	raw	fruit
+Peaches, yellow, raw	Durazno	raw	fruit
+Nectarines, raw	Pelón	raw	fruit
+Plums, raw	Ciruela	raw	fruit
+Apricots, raw	Damasco	raw	fruit
+Cherries, sweet, raw	Cereza	raw	fruit
+Grapes, red or green (European type, such as Thompson seedless), raw	Uva	raw	fruit
+Strawberries, raw	Frutilla	raw	fruit
+Blueberries, raw	Arándano	raw	fruit
+Raspberries, raw	Frambuesa	raw	fruit
+Blackberries, raw	Mora	raw	fruit
+Kiwifruit, green, raw	Kiwi	raw	fruit
+Pineapple, raw, all varieties	Ananá	raw	fruit
+Mangos, raw	Mango	raw	fruit
+Papayas, raw	Mamón (papaya)	raw	fruit
+Melons, cantaloupe, raw	Melón	raw	fruit
+Melons, honeydew, raw	Melón rocío de miel	raw	fruit
+Watermelon, raw	Sandía	raw	fruit
+Figs, raw	Higo	raw	fruit
+Pomegranates, raw	Granada	raw	fruit
+Persimmons, japanese, raw	Caqui	raw	fruit
+Quinces, raw	Membrillo	raw	fruit
+Passion-fruit, (granadilla), purple, raw	Maracuyá	raw	fruit
+Avocados, raw, all commercial varieties	Palta	raw	fruit
+Olives, ripe, canned (small-extra large)	Aceitunas negras	-	fat
+Olives, pickled, canned or bottled, green	Aceitunas verdes	-	fat
+Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)	Pasas de uva	dry	fruit
+Plums, dried (prunes), uncooked	Ciruela pasa	dry	fruit
+Dates, medjool	Dátil	dry	fruit
+Figs, dried, uncooked	Higo seco	dry	fruit
+Apricots, dried, sulfured, uncooked	Orejones de damasco	dry	fruit
+Cranberries, dried, sweetened (Includes foods for USDA's Food Distribution Program)	Arándanos secos	dry	fruit
+Peaches, canned, heavy syrup pack, solids and liquids	Duraznos en almíbar	-	sugar
+Pineapple, canned, heavy syrup pack, solids and liquids	Ananá en almíbar	-	sugar
+# Legumbres
+Lentils, raw	Lentejas	dry	legume
+Lentils, mature seeds, cooked, boiled, without salt	Lentejas	cooked	legume
+Lentils, pink or red, raw	Lentejas rojas	dry	legume
+Chickpeas (garbanzo beans, bengal gram), mature seeds, raw	Garbanzos	dry	legume
+Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt	Garbanzos	cooked	legume
+Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids	Garbanzos en lata	cooked	legume
+Beans, black, mature seeds, raw	Porotos negros	dry	legume
+Beans, black, mature seeds, cooked, boiled, without salt	Porotos negros	cooked	legume
+Beans, kidney, red, mature seeds, raw	Porotos colorados	dry	legume
+Beans, kidney, red, mature seeds, cooked, boiled, without salt	Porotos colorados	cooked	legume
+Beans, kidney, red, mature seeds, canned, drained solids	Porotos colorados en lata	cooked	legume
+Beans, white, mature seeds, raw	Porotos alubia	dry	legume
+Beans, white, mature seeds, cooked, boiled, without salt	Porotos alubia	cooked	legume
+Beans, white, mature seeds, canned	Porotos alubia en lata	cooked	legume
+Beans, navy, mature seeds, raw	Porotos blancos chicos	dry	legume
+Beans, navy, mature seeds, cooked, boiled, without salt	Porotos blancos chicos	cooked	legume
+Beans, pinto, mature seeds, raw (Includes foods for USDA's Food Distribution Program)	Porotos pintos	dry	legume
+Beans, pinto, mature seeds, cooked, boiled, without salt	Porotos pintos	cooked	legume
+Beans, cranberry (roman), mature seeds, raw	Porotos de manteca	dry	legume
+Beans, cranberry (roman), mature seeds, cooked, boiled, without salt	Porotos de manteca	cooked	legume
+Beans, adzuki, mature seeds, raw	Porotos aduki	dry	legume
+Beans, adzuki, mature seeds, cooked, boiled, without salt	Porotos aduki	cooked	legume
+Mung beans, mature seeds, raw	Porotos mung	dry	legume
+Mung beans, mature seeds, cooked, boiled, without salt	Porotos mung	cooked	legume
+Peas, green, split, mature seeds, raw	Arvejas partidas	dry	legume
+Peas, split, mature seeds, cooked, boiled, without salt	Arvejas partidas	cooked	legume
+Broadbeans (fava beans), mature seeds, raw	Habas secas	dry	legume
+Broadbeans (fava beans), mature seeds, cooked, boiled, without salt	Habas secas	cooked	legume
+Broadbeans, immature seeds, raw	Habas frescas	raw	legume
+Soybeans, mature seeds, raw	Soja	dry	legume
+Soybeans, mature cooked, boiled, without salt	Soja	cooked	legume
+Soybeans, green, raw	Edamame	raw	legume
+Tofu, raw, firm, prepared with calcium sulfate	Tofu firme	-	legume
+Tofu, raw, regular, prepared with calcium sulfate	Tofu	-	legume
+Hummus, home prepared	Hummus casero	-	legume
+Lupins, mature seeds, cooked, boiled, without salt	Lupines	cooked	legume
+Soy flour, full-fat, raw	Harina de soja	dry	legume
+Chickpea flour (besan)	Harina de garbanzo	dry	legume
+# Cereales integrales
+Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)	Arroz integral	dry	wholeGrain
+Rice, brown, long-grain, cooked (Includes foods for USDA's Food Distribution Program)	Arroz integral	cooked	wholeGrain
+Oats (Includes foods for USDA's Food Distribution Program)	Avena	dry	wholeGrain
+Cereals, oats, regular and quick, not fortified, dry	Avena arrollada	dry	wholeGrain
+Quinoa, uncooked	Quinoa	dry	wholeGrain
+Quinoa, cooked	Quinoa	cooked	wholeGrain
+Wheat flour, whole-grain (Includes foods for USDA's Food Distribution Program)	Harina integral	dry	wholeGrain
+Pasta, whole-wheat, dry (Includes foods for USDA's Food Distribution Program)	Fideos integrales	dry	wholeGrain
+Pasta, whole-wheat, cooked (Includes foods for USDA's Food Distribution Program)	Fideos integrales	cooked	wholeGrain
+Bread, whole-wheat, commercially prepared	Pan integral	-	wholeGrain
+Bread, multi-grain (includes whole-grain)	Pan multicereal	-	wholeGrain
+Barley, pearled, raw	Cebada perlada	dry	wholeGrain
+Barley, pearled, cooked	Cebada perlada	cooked	wholeGrain
+Bulgur, dry	Trigo burgol	dry	wholeGrain
+Bulgur, cooked	Trigo burgol	cooked	wholeGrain
+Millet, raw	Mijo	dry	wholeGrain
+Millet, cooked	Mijo	cooked	wholeGrain
+Buckwheat groats, roasted, dry	Trigo sarraceno	dry	wholeGrain
+Buckwheat groats, roasted, cooked	Trigo sarraceno	cooked	wholeGrain
+Cornmeal, whole-grain, yellow	Harina de maíz integral	dry	wholeGrain
+Wheat bran, crude	Salvado de trigo	dry	wholeGrain
+Oat bran, raw	Salvado de avena	dry	wholeGrain
+Wheat germ, crude	Germen de trigo	dry	wholeGrain
+Spelt, uncooked	Espelta	dry	wholeGrain
+Rye flour, dark	Harina de centeno	dry	wholeGrain
+Wild rice, raw	Arroz salvaje	dry	wholeGrain
+# Cereales refinados
+Rice, white, long-grain, regular, raw, enriched	Arroz blanco	dry	refinedGrain
+Rice, white, long-grain, regular, enriched, cooked	Arroz blanco	cooked	refinedGrain
+Rice, white, short-grain, enriched, uncooked	Arroz de grano corto	dry	refinedGrain
+Rice, white, long-grain, parboiled, enriched, dry	Arroz parboil	dry	refinedGrain
+Rice, white, long-grain, parboiled, enriched, cooked	Arroz parboil	cooked	refinedGrain
+Pasta, dry, enriched	Fideos secos	dry	refinedGrain
+Pasta, cooked, enriched, without added salt	Fideos secos	cooked	refinedGrain
+Noodles, egg, dry, enriched	Fideos al huevo	dry	refinedGrain
+Noodles, egg, enriched, cooked	Fideos al huevo	cooked	refinedGrain
+Rice noodles, dry	Fideos de arroz	dry	refinedGrain
+Rice noodles, cooked	Fideos de arroz	cooked	refinedGrain
+Couscous, dry	Cuscús	dry	refinedGrain
+Couscous, cooked	Cuscús	cooked	refinedGrain
+Wheat flour, white, all-purpose, enriched, bleached	Harina 000	dry	refinedGrain
+Wheat flour, white, bread, enriched	Harina 0000	dry	refinedGrain
+Wheat flour, white, all-purpose, self-rising, enriched	Harina leudante	dry	refinedGrain
+Semolina, enriched	Sémola	dry	refinedGrain
+Cornmeal, degermed, enriched, yellow	Polenta (harina de maíz)	dry	refinedGrain
+Cornstarch	Fécula de maíz	dry	refinedGrain
+Tapioca, pearl, dry	Tapioca	dry	refinedGrain
+Bread, white, commercially prepared (includes soft bread crumbs)	Pan lactal blanco	-	refinedGrain	ultra
+Bread, french or vienna (includes sourdough)	Pan francés	-	refinedGrain
+Bread, crumbs, dry, grated, plain	Pan rallado	-	refinedGrain
+Rolls, hamburger or hotdog, plain	Pan de hamburguesa	-	refinedGrain	ultra
+Tortillas, ready-to-bake or -fry, flour, refrigerated	Tortilla de harina	-	refinedGrain	ultra
+Pie crust, standard-type, frozen, ready-to-bake, enriched	Tapas de tarta o empanada	raw	refinedGrain	ultra
+Pie crust, standard-type, frozen, ready-to-bake, enriched, baked	Tapas de tarta o empanada	cooked	refinedGrain	ultra
+Puff pastry, frozen, ready-to-bake	Masa de hojaldre	raw	refinedGrain	ultra
+Tortillas, ready-to-bake or -fry, corn	Tortilla de maíz	-	refinedGrain
+Crackers, saltines (includes oyster, soda, soup)	Galletitas de agua	-	refinedGrain	ultra
+Bread, pita, white, enriched	Pan árabe	-	refinedGrain
+Bagels, plain, enriched, with calcium propionate (includes onion, poppy, sesame)	Bagel	-	refinedGrain	ultra
+English muffins, plain, enriched, without calcium propionate(includes sourdough)	Muffin inglés	-	refinedGrain	ultra
+Cereals ready-to-eat, RALSTON Corn Flakes	Copos de maíz	-	refinedGrain	ultra
+# Lácteos
+Milk, whole, 3.25% milkfat, with added vitamin D	Leche entera	-	dairy
+Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D	Leche parcialmente descremada	-	dairy
+Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)	Leche descremada	-	dairy
+Milk, dry, whole, with added vitamin D	Leche en polvo entera	dry	dairy
+Milk, canned, condensed, sweetened	Leche condensada	-	sugar
+Milk, canned, evaporated, with added vitamin D and without added vitamin A	Leche evaporada	-	dairy
+Yogurt, plain, whole milk	Yogur natural entero	-	dairy
+Yogurt, plain, low fat	Yogur natural descremado	-	dairy
+Yogurt, Greek, plain, whole milk	Yogur griego entero	-	dairy
+Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)	Yogur griego descremado	-	dairy
+Yogurt, vanilla, low fat.	Yogur bebible de vainilla	-	dairy	ultra
+Kefir, lowfat, plain, LIFEWAY	Kéfir	-	dairy
+Cream, fluid, heavy whipping	Crema de leche	-	fat
+Cream, sour, cultured	Crema agria	-	fat
+Butter, salted	Manteca	-	fat
+Butter, without salt	Manteca sin sal	-	fat
+Cheese, mozzarella, whole milk	Muzzarella	-	dairy
+Cheese, mozzarella, low moisture, part-skim	Muzzarella para pizza	-	dairy
+Cheese, parmesan, grated	Queso rallado	-	dairy
+Cheese, parmesan, hard	Parmesano en hebras	-	dairy
+Cheese, romano	Queso sardo o reggianito	-	dairy
+Cheese, provolone	Provolone	-	dairy
+Cheese, cheddar (Includes foods for USDA's Food Distribution Program)	Cheddar	-	dairy
+Cheese, gouda	Queso de máquina (gouda)	-	dairy
+Cheese, swiss	Queso gruyere suizo	-	dairy
+Cheese, fontina	Fontina	-	dairy
+Cheese, muenster	Queso cremoso	-	dairy
+Cheese, monterey	Queso por salut	-	dairy
+Cheese, ricotta, whole milk	Ricota	-	dairy
+Cheese, ricotta, part skim milk	Ricota descremada	-	dairy
+Cheese, cottage, creamed, large or small curd	Queso cottage	-	dairy
+Cheese, cream	Queso crema	-	dairy
+Cheese, neufchatel	Queso untable	-	dairy
+Cheese, feta	Queso feta	-	dairy
+Cheese, blue	Queso azul	-	dairy
+Cheese, brie	Brie	-	dairy
+Cheese, goat, soft type	Queso de cabra	-	dairy
+Cheese, fresh, queso fresco	Queso fresco	-	dairy
+Cheese, pasteurized process, American, fortified with vitamin D	Queso en fetas	-	dairy	ultra
+Dulce de Leche	Dulce de leche	-	sugar
+Ice creams, vanilla	Helado de crema	-	sugar	ultra
+# Huevos
+Egg, whole, raw, fresh	Huevo	raw	egg
+Egg, whole, cooked, hard-boiled	Huevo duro	cooked	egg
+Egg, whole, cooked, fried	Huevo frito	cooked	egg
+Egg, whole, cooked, scrambled	Huevo revuelto	cooked	egg
+Egg, white, raw, fresh	Clara de huevo	raw	egg
+Egg, yolk, raw, fresh	Yema de huevo	raw	egg
+# Carne vacuna
+Beef, ground, 80% lean meat / 20% fat, raw	Carne picada común	raw	redMeat
+Beef, ground, 80% lean meat / 20% fat, patty, cooked, pan-broiled	Carne picada común	cooked	redMeat
+Beef, ground, 90% lean meat / 10% fat, raw	Carne picada magra	raw	redMeat
+Beef, ground, 90% lean meat / 10% fat, patty, cooked, pan-broiled	Carne picada magra	cooked	redMeat
+Beef, ground, 95% lean meat / 5% fat, raw	Carne picada especial	raw	redMeat
+Beef, ground, 70% lean meat / 30% fat, raw	Carne picada grasa	raw	redMeat
+Beef, round, eye of round roast, boneless, separable lean only, trimmed to 0" fat, select, raw	Peceto	raw	redMeat
+Beef, round, eye of round roast, boneless, separable lean only, trimmed to 0" fat, select, cooked, roasted	Peceto	cooked	redMeat
+Beef, round, top round, steak, separable lean and fat, trimmed to 1/8" fat, choice, raw	Nalga	raw	redMeat
+Beef, round, top round, steak, separable lean and fat, trimmed to 1/8" fat, choice, cooked, broiled	Nalga	cooked	redMeat
+Beef, round, bottom round, steak, separable lean and fat, trimmed to 1/8" fat, all grades, raw	Cuadrada	raw	redMeat
+Beef, round, knuckle, tip side, steak, separable lean and fat, trimmed to 0" fat, choice, raw	Bola de lomo	raw	redMeat
+Beef, top sirloin, steak, separable lean and fat, trimmed to 1/8" fat, choice, raw	Cuadril	raw	redMeat
+Beef, top sirloin, steak, separable lean and fat, trimmed to 1/8" fat, choice, cooked, broiled	Cuadril	cooked	redMeat
+Beef, bottom sirloin, tri-tip roast, separable lean and fat, trimmed to 0" fat, all grades, raw	Colita de cuadril	raw	redMeat
+Beef, bottom sirloin, tri-tip roast, separable lean and fat, trimmed to 0" fat, choice, cooked, roasted	Colita de cuadril	cooked	redMeat
+Beef, tenderloin, steak, separable lean and fat, trimmed to 1/8" fat, choice, raw	Lomo	raw	redMeat
+Beef, tenderloin, steak, separable lean and fat, trimmed to 1/8" fat, choice, cooked, broiled	Lomo	cooked	redMeat
+Beef, rib, small end (ribs 10-12), separable lean and fat, trimmed to 1/8" fat, choice, raw	Ojo de bife	raw	redMeat
+Beef, rib, small end (ribs 10-12), separable lean and fat, trimmed to 1/8" fat, choice, cooked, broiled	Ojo de bife	cooked	redMeat
+Beef, short loin, top loin, steak, separable lean and fat, trimmed to 1/8" fat, all grades, raw	Bife de chorizo	raw	redMeat
+Beef, short loin, top loin, steak, separable lean and fat, trimmed to 1/8" fat, choice, cooked, grilled	Bife de chorizo	cooked	redMeat
+Beef, short loin, t-bone steak, separable lean and fat, trimmed to 1/8" fat, choice, raw	Bife con lomo (T-bone)	raw	redMeat
+Beef, flank, steak, separable lean and fat, trimmed to 0" fat, choice, raw	Vacío	raw	redMeat
+Beef, flank, steak, separable lean and fat, trimmed to 0" fat, all grades, cooked, broiled	Vacío	cooked	redMeat
+Beef, plate steak, boneless, inside skirt, separable lean only, trimmed to 0" fat, choice, raw	Entraña	raw	redMeat
+Beef, plate, inside skirt steak, separable lean and fat, trimmed to 0" fat, all grades, cooked, broiled	Entraña	cooked	redMeat
+Beef, chuck, short ribs, boneless, separable lean and fat, trimmed to 0" fat, all grades, raw	Asado de tira	raw	redMeat
+Beef, chuck, blade roast, separable lean and fat, trimmed to 1/8" fat, all grades, raw	Paleta	raw	redMeat
+Beef, chuck, blade roast, separable lean and fat, trimmed to 0" fat, all grades, cooked, braised	Paleta	cooked	redMeat
+Beef, chuck, arm pot roast, separable lean and fat, trimmed to 1/8" fat, all grades, raw	Roast beef	raw	redMeat
+Beef, chuck, arm pot roast, separable lean and fat, trimmed to 0" fat, all grades, cooked, braised	Roast beef	cooked	redMeat
+Beef, brisket, flat half, boneless, separable lean and fat, trimmed to 0" fat, all grades, raw	Pecho	raw	redMeat
+Beef, shank crosscuts, separable lean only, trimmed to 1/4" fat, choice, raw	Osobuco	raw	redMeat
+Beef, shank crosscuts, separable lean only, trimmed to 1/4" fat, choice, cooked, simmered	Osobuco	cooked	redMeat
+Beef, variety meats and by-products, liver, raw	Hígado vacuno	raw	redMeat
+Beef, variety meats and by-products, liver, cooked, braised	Hígado vacuno	cooked	redMeat
+Beef, variety meats and by-products, tongue, raw	Lengua	raw	redMeat
+Beef, variety meats and by-products, kidneys, raw	Riñón	raw	redMeat
+Beef, variety meats and by-products, thymus, raw	Molleja	raw	redMeat
+Beef, variety meats and by-products, tripe, raw	Mondongo	raw	redMeat
+# Cerdo, cordero y otras carnes rojas
+Pork, fresh, loin, tenderloin, separable lean only, raw	Solomillo de cerdo	raw	redMeat
+Pork, fresh, loin, tenderloin, separable lean only, cooked, roasted	Solomillo de cerdo	cooked	redMeat
+Pork, fresh, loin, whole, separable lean and fat, raw	Carré de cerdo	raw	redMeat
+Pork, fresh, loin, whole, separable lean and fat, cooked, roasted	Carré de cerdo	cooked	redMeat
+Pork, fresh, shoulder, whole, separable lean and fat, raw	Bondiola	raw	redMeat
+Pork, fresh, shoulder, whole, separable lean and fat, cooked, roasted	Bondiola	cooked	redMeat
+Pork, fresh, spareribs, separable lean and fat, raw	Costillas de cerdo	raw	redMeat
+Pork, fresh, spareribs, separable lean and fat, cooked, braised	Costillas de cerdo	cooked	redMeat
+Pork, fresh, leg (ham), whole, separable lean and fat, raw	Pernil de cerdo	raw	redMeat
+Pork, fresh, belly, raw	Panceta fresca	raw	redMeat
+Pork, fresh, ground, raw	Carne picada de cerdo	raw	redMeat
+Pork, fresh, ground, cooked	Carne picada de cerdo	cooked	redMeat
+Lamb, composite of trimmed retail cuts, separable lean and fat, trimmed to 1/4" fat, choice, raw	Cordero	raw	redMeat
+Lamb, composite of trimmed retail cuts, separable lean and fat, trimmed to 1/4" fat, choice, cooked	Cordero	cooked	redMeat
+Lamb, ground, raw	Carne picada de cordero	raw	redMeat
+Veal, composite of trimmed retail cuts, separable lean only, raw	Ternera	raw	redMeat
+Game meat, rabbit, domesticated, composite of cuts, raw	Conejo	raw	poultry
+# Aves
+Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw	Pechuga de pollo	raw	poultry
+Chicken, broilers or fryers, breast, meat only, cooked, roasted	Pechuga de pollo	cooked	poultry
+Chicken, broilers or fryers, breast, meat and skin, raw	Pechuga de pollo con piel	raw	poultry
+Chicken, broilers or fryers, dark meat, thigh, meat only, raw	Muslo de pollo	raw	poultry
+Chicken, broilers or fryers, thigh, meat only, cooked, roasted	Muslo de pollo	cooked	poultry
+Chicken, broilers or fryers, thigh, meat and skin, raw	Muslo de pollo con piel	raw	poultry
+Chicken, broilers or fryers, drumstick, meat and skin, raw	Pata de pollo con piel	raw	poultry
+Chicken, broilers or fryers, leg, meat and skin, raw	Pata muslo con piel	raw	poultry
+Chicken, broilers or fryers, leg, meat and skin, cooked, roasted	Pata muslo con piel	cooked	poultry
+Chicken, broilers or fryers, wing, meat and skin, raw	Alitas de pollo	raw	poultry
+Chicken, broilers or fryers, meat and skin, raw	Pollo entero	raw	poultry
+Chicken, broilers or fryers, meat and skin, cooked, roasted	Pollo entero	cooked	poultry
+Chicken, ground, raw	Carne picada de pollo	raw	poultry
+Chicken, liver, all classes, raw	Hígado de pollo	raw	poultry
+Turkey, Ground, raw	Carne picada de pavo	raw	poultry
+Turkey, whole, breast, meat only, raw	Pechuga de pavo	raw	poultry
+Duck, domesticated, meat only, raw	Pato	raw	poultry
+# Pescados y mariscos
+Fish, salmon, Atlantic, farmed, raw	Salmón rosado	raw	fish
+Fish, salmon, Atlantic, farmed, cooked, dry heat	Salmón rosado	cooked	fish
+Fish, whiting, mixed species, raw	Merluza	raw	fish
+Fish, whiting, mixed species, cooked, dry heat	Merluza	cooked	fish
+Fish, cod, Atlantic, raw	Bacalao fresco	raw	fish
+Fish, cod, Atlantic, dried and salted	Bacalao salado	dry	fish
+Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)	Atún al natural	-	fish
+Fish, tuna, light, canned in oil, drained solids	Atún en aceite	-	fish
+Fish, tuna, fresh, yellowfin, raw	Atún fresco	raw	fish
+Fish, sardine, Atlantic, canned in oil, drained solids with bone	Sardinas en lata	-	fish
+Fish, mackerel, Atlantic, raw	Caballa	raw	fish
+Fish, mackerel, jack, canned, drained solids	Caballa en lata	-	fish
+Fish, anchovy, european, raw	Anchoa fresca	raw	fish
+Fish, anchovy, european, canned in oil, drained solids	Anchoas en aceite	-	fish
+Fish, tilapia, raw	Tilapia	raw	fish
+Fish, tilapia, cooked, dry heat	Tilapia	cooked	fish
+Fish, trout, rainbow, farmed, raw	Trucha	raw	fish
+Fish, trout, rainbow, farmed, cooked, dry heat	Trucha	cooked	fish
+Fish, flatfish (flounder and sole species), raw	Lenguado	raw	fish
+Fish, pollock, Atlantic, raw	Abadejo	raw	fish
+Fish, sea bass, mixed species, raw	Lubina	raw	fish
+Fish, haddock, raw	Pescadilla	raw	fish
+Fish, catfish, channel, farmed, raw	Bagre	raw	fish
+Fish, salmon, pink, canned, drained solids	Salmón en lata	-	fish
+Fish, surimi	Kanikama	-	fish	ultra
+Crustaceans, shrimp, raw	Langostinos	raw	fish
+Crustaceans, shrimp, cooked	Langostinos	cooked	fish
+Mollusks, squid, mixed species, raw	Calamar	raw	fish
+Mollusks, mussel, blue, raw	Mejillones	raw	fish
+Mollusks, mussel, blue, cooked, moist heat	Mejillones	cooked	fish
+Mollusks, clam, mixed species, raw	Almejas	raw	fish
+Mollusks, octopus, common, raw	Pulpo	raw	fish
+Mollusks, scallop, mixed species, raw	Vieiras	raw	fish
+Crustaceans, crab, blue, raw	Cangrejo	raw	fish
+# Fiambres y embutidos
+Pork, cured, ham, boneless, regular (approximately 11% fat), roasted	Jamón cocido	-	processedMeat	ultra
+Ham, sliced, regular (approximately 11% fat)	Jamón cocido en fetas	-	processedMeat	ultra
+Pork, cured, bacon, unprepared	Panceta ahumada	raw	processedMeat
+Pork, cured, bacon, cooked, baked	Panceta ahumada	cooked	processedMeat
+Salami, dry or hard, pork	Salame	-	processedMeat
+Salami, cooked, beef and pork	Salamín	-	processedMeat
+Sausage, Italian, pork, mild, raw	Chorizo	raw	processedMeat
+Sausage, Italian, pork, mild, cooked, pan-fried	Chorizo	cooked	processedMeat
+Blood sausage	Morcilla	-	processedMeat
+Frankfurter, beef, unheated	Salchicha de viena	-	processedMeat	ultra
+Bologna, beef and pork	Mortadela	-	processedMeat	ultra
+Pepperoni, beef and pork, sliced	Pepperoni	-	processedMeat	ultra
+Pastrami, turkey	Pastrón	-	processedMeat
+Pork, cured, ham, center slice, country-style, separable lean only, raw	Jamón crudo	-	processedMeat
+Beef, cured, corned beef, canned	Corned beef	-	processedMeat	ultra
+Chicken, nuggets, dark and white meat, precooked, frozen, not reheated	Patitas de pollo	cooked	processedMeat	ultra
+# Frutos secos y semillas
+Nuts, almonds	Almendras	-	nuts
+Nuts, almonds, dry roasted, without salt added	Almendras tostadas	-	nuts
+Nuts, walnuts, english	Nueces	-	nuts
+Nuts, hazelnuts or filberts	Avellanas	-	nuts
+Nuts, cashew nuts, raw	Castañas de cajú	-	nuts
+Nuts, pistachio nuts, raw	Pistachos	-	nuts
+Nuts, pecans	Nueces pecán	-	nuts
+Nuts, brazilnuts, dried, unblanched	Nueces de Brasil	-	nuts
+Nuts, macadamia nuts, raw	Macadamia	-	nuts
+Nuts, chestnuts, european, roasted	Castañas asadas	cooked	nuts
+Nuts, mixed nuts, dry roasted, with peanuts, without salt added	Mix de frutos secos	-	nuts
+Nuts, coconut meat, dried (desiccated), not sweetened	Coco rallado	dry	nuts
+Nuts, coconut milk, canned (liquid expressed from grated meat and water)	Leche de coco	-	fat
+Peanuts, all types, raw	Maní	raw	nuts
+Peanuts, all types, dry-roasted, without salt	Maní tostado	-	nuts
+Peanuts, all types, oil-roasted, with salt	Maní salado	-	nuts	ultra
+Peanut butter, smooth style, without salt	Mantequilla de maní	-	nuts
+Seeds, sunflower seed kernels, dried	Semillas de girasol	-	nuts
+Seeds, pumpkin and squash seed kernels, dried	Semillas de zapallo	-	nuts
+Seeds, sesame seeds, whole, dried	Sésamo	-	nuts
+Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)	Tahini	-	nuts
+Seeds, chia seeds, dried	Chía	-	nuts
+Seeds, flaxseed	Lino	-	nuts
+Seeds, hemp seed, hulled	Semillas de cáñamo	-	nuts
+Nuts, almond butter, plain, without salt added	Pasta de almendras	-	nuts
+# Aceites y grasas
+Oil, olive, salad or cooking	Aceite de oliva	-	fat
+Oil, sunflower, linoleic (less than 60%)	Aceite de girasol	-	fat
+Oil, canola	Aceite de canola	-	fat
+Oil, corn and canola	Aceite mezcla	-	fat
+Oil, soybean, salad or cooking	Aceite de soja	-	fat
+Oil, coconut	Aceite de coco	-	fat
+Oil, sesame, salad or cooking	Aceite de sésamo	-	fat
+Lard	Grasa de cerdo	-	fat
+Fat, beef tallow	Grasa vacuna	-	fat
+Margarine, regular, 80% fat, composite, stick, with salt	Margarina	-	fat	ultra
+Salad dressing, mayonnaise, regular	Mayonesa	-	fat	ultra
+Salad dressing, mayonnaise, imitation, soybean	Mayonesa light	-	fat	ultra
+# Azúcar y dulces
+Sugars, granulated	Azúcar	-	sugar
+Sugars, brown	Azúcar mascabo	-	sugar
+Sugars, powdered	Azúcar impalpable	-	sugar
+Honey	Miel	-	sugar
+Syrups, maple	Jarabe de arce	-	sugar
+Jams and preserves	Mermelada	-	sugar
+Marmalade, orange	Mermelada de naranja	-	sugar
+Molasses	Melaza	-	sugar
+Candies, semisweet chocolate	Chocolate semiamargo	-	sugar
+Candies, milk chocolate	Chocolate con leche	-	sugar	ultra
+Baking chocolate, unsweetened, squares	Chocolate amargo para cocinar	-	sugar
+Chocolate, dark, 70-85% cacao solids	Chocolate 70 %	-	sugar
+Cocoa, dry powder, unsweetened	Cacao amargo en polvo	-	other
+Chocolate-flavored hazelnut spread	Pasta de avellanas y cacao	-	sugar	ultra
+Gelatin desserts, dry mix	Gelatina en polvo	-	sugar	ultra
+Cookies, chocolate chip, commercially prepared, regular, higher fat, enriched	Galletitas con chips	-	sugar	ultra
+Cookies, vanilla wafers, lower fat	Galletitas dulces de vainilla	-	sugar	ultra
+Cake, pound, commercially prepared, butter (includes fresh and frozen)	Budín	-	sugar	ultra
+Croissants, butter	Medialunas de manteca	-	refinedGrain
+Doughnuts, cake-type, plain (includes unsugared, old-fashioned)	Rosquillas	-	sugar	ultra
+# Salsas y condimentos
+Salt, table	Sal	-	other
+Soy sauce made from soy and wheat (shoyu)	Salsa de soja	-	other
+Catsup	Kétchup	-	other	ultra
+Mustard, prepared, yellow	Mostaza	-	other
+Vinegar, distilled	Vinagre de alcohol	-	other
+Vinegar, red wine	Vinagre de vino	-	other
+Soup, stock, chicken, home-prepared	Caldo de pollo casero	-	other
+Soup, bouillon cubes and granules, low sodium, dry	Caldo en cubos reducido en sodio	dry	other	ultra
+Soup, beef broth or bouillon, powder, dry	Caldo en cubos	dry	other	ultra
+Sauce, pesto, ready-to-serve, refrigerated	Pesto	-	fat
+Sauce, salsa, ready-to-serve	Salsa picante	-	other
+Sauce, barbecue	Salsa barbacoa	-	other	ultra
+Pickle relish, sweet	Relish	-	other	ultra
+Capers, canned	Alcaparras	-	other
+Leavening agents, yeast, baker's, active dry	Levadura seca	dry	other
+Leavening agents, baking powder, double-acting, sodium aluminum sulfate	Polvo de hornear	-	other
+Spices, pepper, black	Pimienta negra	-	other
+Spices, paprika	Pimentón	-	other
+Spices, cumin seed	Comino	-	other
+Spices, oregano, dried	Orégano	-	other
+Beverages, coffee, brewed, prepared with tap water	Café	-	other
+Beverages, tea, black, brewed, prepared with tap water	Té	-	other
+Alcoholic beverage, wine, table, red	Vino tinto	-	other
+Alcoholic beverage, wine, table, white	Vino blanco	-	other
+Alcoholic beverage, beer, regular, all	Cerveza	-	other
+Beverages, carbonated, cola, regular	Gaseosa cola	-	sugar	ultra
+Beverages, Orange juice drink	Jugo de naranja envasado	-	sugar	ultra
+Soymilk, original and vanilla, unfortified	Bebida de soja	-	legume
+Beverages, almond milk, unsweetened, shelf stable	Bebida de almendras	-	nuts	ultra
+Pizza, cheese topping, regular crust, frozen, cooked	Pizza congelada	cooked	refinedGrain	ultra

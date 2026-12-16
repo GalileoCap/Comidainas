@@ -44,6 +44,17 @@ const INGREDIENTS: Readonly<Record<string, Ingredient>> = {
     keepsDays: 90,
     nutrition: { group: "legume" },
   },
+  lentejaSeca: {
+    kind: "food",
+    name: "Lentejas secas",
+    unit: "g",
+    keepsDays: 90,
+    nutrition: {
+      group: "legume",
+      state: "dry",
+      per100g: { kcal: 352, protein: 24.6, fiber: 10.7, sodium: 6 },
+    },
+  },
   arroz: {
     kind: "food",
     name: "Arroz",
@@ -93,6 +104,22 @@ test("the owner's plate brings its share of the recipe: 240 g of lentils in 4 pl
 test("a plate under 50 g of a group does not count as a meal of it", () => {
   const r = recipe("guiso", [{ ingredient: ingredientId("lenteja"), amount: 160 }])
   expect(valueOf(lunchOf(r), "legume")).toBe(0)
+})
+
+test("a dry legume counts at its cooked weight: 100 g of dry lentils in 4 plates is a legume meal", () => {
+  const r = recipe("guiso", [{ ingredient: ingredientId("lentejaSeca"), amount: 100 }])
+  expect(valueOf(lunchOf(r), "legume")).toBe(1)
+})
+
+test("the table's nutrients count the weight bought, and a food with no row is named", () => {
+  const r = recipe("guiso", [
+    { ingredient: ingredientId("lentejaSeca"), amount: 400 },
+    { ingredient: ingredientId("arroz"), amount: 400 },
+  ])
+  const plan = lunchOf(r)
+  expect(valueOf(plan, "fiber")).toBe(11)
+  expect(valueOf(plan, "protein")).toBe(25)
+  expect(weekNutrition(plan, week).untabled).toEqual(["Arroz"])
 })
 
 test("a food with no grams for its unit adds nothing and is named as missing", () => {

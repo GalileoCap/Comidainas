@@ -66,12 +66,12 @@ export const entry: Entry = {
     {
       name: "Nutrición de un ingrediente",
       about:
-        "Una verdura con su color y los gramos de un atado. Está en cada fila de Ingredientes.",
+        "Una verdura con su fila de la tabla, su color y los gramos de un atado. Está en cada fila de Ingredientes.",
       draw: () => <Nutrition id="espinaca" />,
     },
     {
       name: "Nutrición sin gramos",
-      about: "Unas tapas ultraprocesadas, sin los gramos de un paquete.",
+      about: "Unas tapas ultraprocesadas, sin fila de la tabla ni los gramos de un paquete.",
       draw: () => <Nutrition id="tapas" />,
     },
     { name: "Archivo", about: "Exportar e importar.", draw: File },

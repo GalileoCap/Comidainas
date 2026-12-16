@@ -8,7 +8,9 @@ import {
   diners,
   everyDay,
   FOOD_GROUPS,
+  FOOD_STATES,
   type FoodGroup,
+  type FoodState,
   type Goal,
   type Ingredient,
   ingredientId,
@@ -19,6 +21,7 @@ import {
   type MealKey,
   mealKey,
   type Nutrition,
+  type Per100g,
   type Plan,
   plates,
   type Recipe,
@@ -129,21 +132,47 @@ const oneOf =
   (v: unknown, at: string): T | Bad =>
     options.find((o) => o === v) ?? new Bad(at)
 
+const amountOf = (v: unknown, at: string): number | Bad =>
+  typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : new Bad(at)
+
+function per100g(v: unknown, at: string): Per100g | Bad {
+  const o = obj(v, at)
+  if (o instanceof Bad) return o
+  const kcal = amountOf(o["kcal"], `${at}.kcal`)
+  const protein = amountOf(o["protein"], `${at}.protein`)
+  const fiber = amountOf(o["fiber"], `${at}.fiber`)
+  const sodium = amountOf(o["sodium"], `${at}.sodium`)
+  if (kcal instanceof Bad) return kcal
+  if (protein instanceof Bad) return protein
+  if (fiber instanceof Bad) return fiber
+  if (sodium instanceof Bad) return sodium
+  return { kcal, protein, fiber, sodium }
+}
+
 function nutrition(v: unknown, at: string): Nutrition | Bad {
   const o = obj(v, at)
   if (o instanceof Bad) return o
   const group = oneOf<FoodGroup>(FOOD_GROUPS)(o["group"], `${at}.group`)
   const veg = optional(o["veg"], `${at}.veg`, oneOf<VegGroup>(VEG_GROUPS))
   const gramsPerUnit = optional(o["gramsPerUnit"], `${at}.gramsPerUnit`, positive)
+  const fdc = optional(o["fdc"], `${at}.fdc`, count)
+  const state = optional(o["state"], `${at}.state`, oneOf<FoodState>(FOOD_STATES))
+  const per = optional(o["per100g"], `${at}.per100g`, per100g)
   if (group instanceof Bad) return group
   if (veg instanceof Bad) return veg
   if (gramsPerUnit instanceof Bad) return gramsPerUnit
+  if (fdc instanceof Bad) return fdc
+  if (state instanceof Bad) return state
+  if (per instanceof Bad) return per
   if (o["ultra"] !== undefined && o["ultra"] !== true) return new Bad(`${at}.ultra`)
   return {
     group,
     ...(veg === undefined ? {} : { veg }),
     ...(gramsPerUnit === undefined ? {} : { gramsPerUnit }),
     ...(o["ultra"] ? { ultra: true as const } : {}),
+    ...(fdc === undefined ? {} : { fdc }),
+    ...(state === undefined ? {} : { state }),
+    ...(per === undefined ? {} : { per100g: per }),
   }
 }
 

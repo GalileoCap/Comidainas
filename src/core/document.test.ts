@@ -15,7 +15,19 @@ function full(): Plan {
     {
       ...emptyPlan(),
       ingredients: {
-        [ingredientId("huevo")]: { kind: "food", name: "Huevos", unit: "u", keepsDays: 21 },
+        [ingredientId("huevo")]: {
+          kind: "food",
+          name: "Huevos",
+          unit: "u",
+          keepsDays: 21,
+          nutrition: {
+            group: "egg",
+            gramsPerUnit: 50,
+            fdc: 171287,
+            state: "raw",
+            per100g: { kcal: 143, protein: 12.6, fiber: 0, sodium: 142 },
+          },
+        },
         [ingredientId("sal")]: { kind: "spice", name: "Sal" },
       },
     },

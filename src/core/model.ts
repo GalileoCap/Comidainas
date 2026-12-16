@@ -56,6 +56,18 @@ export type FoodGroup = (typeof FOOD_GROUPS)[number]
 export const VEG_GROUPS = ["darkGreen", "redOrange", "otherVeg"] as const
 export type VegGroup = (typeof VEG_GROUPS)[number]
 
+/** How a food is bought or weighed: the composition table has a row for each. */
+export const FOOD_STATES = ["raw", "cooked", "dry"] as const
+export type FoodState = (typeof FOOD_STATES)[number]
+
+/** What 100 g of a food bring: kcal, protein and fiber in grams, sodium in milligrams. */
+export type Per100g = {
+  readonly kcal: number
+  readonly protein: number
+  readonly fiber: number
+  readonly sodium: number
+}
+
 /** What the week's nutrition reads from an ingredient. */
 export type Nutrition = {
   readonly group: FoodGroup
@@ -65,6 +77,11 @@ export type Nutrition = {
   readonly gramsPerUnit?: number
   /** Ultra-processed (NOVA 4). */
   readonly ultra?: true
+  /** The row of USDA FoodData Central the nutrients come from, by its FDC id. */
+  readonly fdc?: number
+  /** The state of that row. Dry legumes and grains weigh more once cooked. */
+  readonly state?: FoodState
+  readonly per100g?: Per100g
 }
 
 /** Bought for each cooking, in an amount of its unit, and fresh for `keepsDays` (A6). */

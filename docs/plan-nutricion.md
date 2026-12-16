@@ -60,6 +60,8 @@ Para después de 4d: el hierro, el nutriente de más riesgo para una mujer veget
 
 Pedida por el owner el 2026-12-16. La fruta, y quizás los frutos secos o semillas y otras cosas que se comen como snack, van en un plan aparte de almuerzo y cena. Hoy la meta de fruta (`A36`) sólo ve la fruta de las recetas, así que falta siempre. Con este plan, la semana de cada persona también cuenta lo que come entre comidas.
 
+La maqueta para decidirla está en la app, en `#/maqueta` (`src/maqueta/entre-comidas.tsx`), y no guarda nada. Se borra antes de construir la tanda, y nunca se publica.
+
 ## Después
 
 - Que Completar proponga un acompañamiento ("Suele acompañar", `A31`) cuando falta verdura en la semana.

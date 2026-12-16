@@ -24,6 +24,9 @@ const RecipeEditor = lazy(() =>
 const SettingsView = lazy(() =>
   import("./views/settings").then((m) => ({ default: m.SettingsView })),
 )
+const SnacksMock = lazy(() =>
+  import("./maqueta/entre-comidas").then((m) => ({ default: m.SnacksMock })),
+)
 const CookingView = lazy(() => import("./views/cooking").then((m) => ({ default: m.CookingView })))
 
 // The catalogue exists only in development: a build drops it, and scripts/check proves it (A23).
@@ -114,6 +117,8 @@ function Screen({
       return <RecipeEditor key={String(route.recipe)} plan={plan} recipe={route.recipe} />
     case "settings":
       return <SettingsView plan={plan} today={today} />
+    case "mock":
+      return <SnacksMock plan={plan} today={today} />
     // Only a build reaches here: in development the catalogue drew instead of the app.
     case "catalogue":
       return <TodayView plan={plan} day={today} today={today} onCook={onCook} />

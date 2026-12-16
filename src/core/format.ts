@@ -91,9 +91,9 @@ export const hm = (minutes: number): string => {
 export const mmss = (seconds: number): string =>
   `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`
 
-/** An amount with at most two decimals and none trailing: 1.5, 200, 0.25. */
+/** An amount with at most two decimals, none trailing, and a decimal comma: 1,5, 200, 0,25. */
 export const amount = (n: number): string =>
-  Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2)))
+  Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2))).replace(".", ",")
 
 /** "1 plato", "3 platos" */
 export const plural = (n: number, one: string, many: string): string =>

@@ -1,6 +1,6 @@
 // What the week's nutrition reads from a food, as Configuración edits it: its row of the
-// composition table, the group, the vegetable subgroup, the grams of one unit and the
-// ultra-processed mark (A10, A30).
+// composition table, the group, the vegetable subgroup and the grams of one unit (A10, A30). The
+// ultra-processed mark stays in the data, though no metric reads it (A36).
 import { TABLE, type TableFood, tableRow, withoutRow, withRow } from "@/core/composition"
 import { amount, GROUP_NAME, STATE_NAME, VEG_NAME } from "@/core/format"
 import {
@@ -100,17 +100,6 @@ export function NutritionFields({
           />
           g
         </>
-      )}
-      {n && (
-        <Chip
-          on={n.ultra === true}
-          onClick={() => {
-            const { ultra, ...rest } = n
-            onFood({ ...food, nutrition: ultra ? rest : { ...rest, ultra: true } })
-          }}
-        >
-          Ultraprocesado
-        </Chip>
       )}
       {piece && (
         <>

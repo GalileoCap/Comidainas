@@ -57,6 +57,7 @@ Para después de 4d: el hierro, el nutriente de más riesgo para una mujer veget
 ## Después
 
 - Que Completar proponga un acompañamiento ("Suele acompañar", `A31`) cuando falta verdura en la semana.
+- La fruta como un plan aparte, además de almuerzo y cena. Hasta entonces, la meta de fruta (`A36`) sólo ve la fruta de las recetas.
 
 ## Decisiones de la sesión
 

@@ -139,27 +139,20 @@ type Weighed = {
   readonly group: ReadonlyMap<FoodGroup, number>
   readonly veg: ReadonlyMap<VegGroup, number>
   readonly nutrients: ReadonlyMap<Nutrient, number>
-  readonly ultra: boolean
-  readonly plants: readonly IngredientId[]
   readonly unknown: readonly IngredientId[]
   readonly untabled: readonly IngredientId[]
 }
-
-const PLANTS: readonly FoodGroup[] = ["veg", "starchy", "fruit", "legume", "nuts", "wholeGrain"]
 
 function weigh(plan: Plan, plate: Plate): Weighed {
   const group = new Map<FoodGroup, number>()
   const veg = new Map<VegGroup, number>()
   const nutrients = new Map<Nutrient, number>()
-  const plants: IngredientId[] = []
   const unknown: IngredientId[] = []
   const untabled: IngredientId[] = []
-  let ultra = false
   for (const [id, amount] of plate) {
     const ing = plan.ingredients[id]
     if (ing === undefined || ing.kind === "spice") continue
     const n = ing.nutrition
-    if (n?.ultra) ultra = true
     const g = gramsOf(ing, amount)
     if (n === undefined || g === null) {
       unknown.push(id)
@@ -168,12 +161,11 @@ function weigh(plan: Plan, plate: Plate): Weighed {
     const eaten = n.state === "dry" && SWELLS.includes(n.group) ? g * COOKED_PER_DRY : g
     addTo(group, n.group, eaten)
     if (n.group === "veg" && n.veg) addTo(veg, n.veg, eaten)
-    if (PLANTS.includes(n.group)) plants.push(id)
     const per = n.per100g
     if (per) for (const k of NUTRIENTS) addTo(nutrients, k, (g * per[k]) / 100)
     else untabled.push(id)
   }
-  return { group, veg, nutrients, ultra, plants, unknown, untabled }
+  return { group, veg, nutrients, unknown, untabled }
 }
 
 export type WeekNutrition = {
@@ -228,20 +220,16 @@ type Tally = {
   readonly sum: Map<FoodGroup, number>
   readonly veg: Map<VegGroup, number>
   readonly meals: Map<FoodGroup, number>
-  readonly plants: Set<IngredientId>
   readonly nutrients: Map<Nutrient, number>
   tabled: boolean
-  ultraMeals: number
 }
 
 const emptyTally = (): Tally => ({
   sum: new Map(),
   veg: new Map(),
   meals: new Map(),
-  plants: new Set(),
   nutrients: new Map(),
   tabled: false,
-  ultraMeals: 0,
 })
 
 function addPlate(t: Tally, w: Weighed): void {
@@ -250,10 +238,8 @@ function addPlate(t: Tally, w: Weighed): void {
     if (n >= MEAL_GRAMS) addTo(t.meals, g, 1)
   }
   for (const [v, n] of w.veg) addTo(t.veg, v, n)
-  for (const p of w.plants) t.plants.add(p)
   for (const [k, n] of w.nutrients) addTo(t.nutrients, k, n)
   if (w.nutrients.size > 0) t.tabled = true
-  if (w.ultra) t.ultraMeals++
 }
 
 /** Each metric's value for what a tally summed. */
@@ -266,13 +252,11 @@ function valuesOf(t: Tally): Readonly<Record<MetricKey, number | null>> {
     veg: round(g("veg") / PORTION_GRAMS),
     darkGreen: Math.round(sumOf(t.veg, "darkGreen")),
     redOrange: Math.round(sumOf(t.veg, "redOrange")),
-    plants: t.plants.size,
     legume: sumOf(t.meals, "legume"),
     fish: sumOf(t.meals, "fish"),
     redMeat: sumOf(t.meals, "redMeat"),
     processedMeat: sumOf(t.meals, "processedMeat"),
     wholeGrain: grains === 0 ? null : Math.round((g("wholeGrain") / grains) * 100),
-    ultra: t.ultraMeals,
     egg: round(g("egg") / EGG_GRAMS),
     nuts: round(g("nuts") / HANDFUL_GRAMS),
     sugar: Math.round(g("sugar")),

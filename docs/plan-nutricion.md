@@ -1,6 +1,6 @@
 # Plan de la fase 4: nutrición
 
-Del 2026-12-15. Implementa `A10` (nutrición por grupos de alimentos) para `O5` (la semana cumple recomendaciones con evidencia). Las metas, sus valores y sus fuentes salen de [`research/nutricion.md`](research/nutricion.md), sección 5. La fase va en tres tandas, y cada una termina en commits con los gates en verde.
+Del 2026-12-15. Implementa `A10` (nutrición por grupos de alimentos) para `O5` (la semana cumple recomendaciones con evidencia). Las metas, sus valores y sus fuentes salen de [`research/nutricion.md`](research/nutricion.md), sección 5. La fase va en cuatro tandas, y cada una termina en commits con los gates en verde.
 
 ## 4a: grupos, el panel de la semana y Completar
 
@@ -28,11 +28,34 @@ Configuración ofrece los gramos de una pieza cuando FDC la pesa (`food_portion.
 
 El peso del owner en Configuración, y la proteína en g/kg con mínimo 0,8. Necesita 4b.
 
+## 4d: dos personas
+
+El owner y su novia. Ella es vegetariana y almuerza en el trabajo, y a veces no almuerza. El owner quiere modelarlo y ver la nutrición de cada uno, y se arma para este caso: dos personas fijas, más invitados. Lo propone el objetivo nuevo "Sé si la semana de cada uno de los dos cumple las recomendaciones" (de `G2`, `G1`), que espera la aprobación del owner.
+
+Decisiones del owner del 2026-12-16:
+
+| Tema | Decisión |
+| --- | --- |
+| Cuando ella almuerza en el trabajo | A veces lleva vianda de lo que se cocina en casa, a veces come allá. Se elige en cada almuerzo. |
+| Una comida que comen los dos | Es toda vegetariana: en las comidas de ella no se cocina carne. |
+| No almorzar | Se distingue de comer afuera. No comer cuenta como una comida vacía, y comer afuera no se cuenta. |
+| Invitados | A veces hay. Cuentan platos, sin nutrición. |
+
+Cómo queda, propuesto por la sesión:
+
+1. Dos personas en Configuración, cada una con su nombre y su dieta. La marca de vegetariano (`A33`) pasa a ser de cada una, y el peso de 4c también.
+2. Cada comida dice qué hace cada persona: come en casa, lleva vianda, come afuera o no come. Suma además los invitados. Lo habitual de cada día va en Configuración, en lugar de las personas por comida: el almuerzo de ella empieza "afuera" y la cena "en casa".
+3. Los platos que se reparten son los de quienes comen en casa o llevan vianda, más los invitados. Una vianda sale de una cocción de un día anterior, porque se lleva a la mañana.
+4. En una comida en casa los dos comen lo mismo: el promedio de los platos de la comida. La vianda de ella es un plato de lo que se cocinó.
+5. Completar sólo propone recetas sin carne para las comidas de ella, también la vianda. El reparto no sirve una tanda con carne en una comida de ella, y si una tiene carne, la Semana lo avisa.
+6. La Semana muestra la nutrición de cada uno, con sus metas y su escala. Va junto con el rediseño de la sección que el owner va a pedir.
+
+Para después de 4d: el hierro, el nutriente de más riesgo para una mujer vegetariana (`docs/research/nutricion.md`, sección 3, "Para después"). FDC lo trae, así que sumarlo a la tabla cuesta poco.
+
 ## Después
 
 - Que Completar proponga un acompañamiento ("Suele acompañar", `A31`) cuando falta verdura en la semana.
-- Otra forma de mostrar la nutrición de la semana. El owner dijo que la lista actual es muy ineficiente y difícil de usar, y va a decir qué cambiar.
-- Dos personas: el owner y su novia. Ella es vegetariana y almuerza en el trabajo, o a veces no almuerza. El owner quiere modelarlo y ver la nutrición de cada uno. Se puede armar para este caso: dos personas, y una que suele almorzar afuera. Hay que discutirlo con el owner antes. La marca de vegetariano (`A33`) pasaría a ser de cada persona.
+- Otra forma de mostrar la nutrición de la semana. El owner dijo que la lista actual es muy ineficiente y difícil de usar, y va a decir qué cambiar. Va junto con el paso 6 de 4d.
 
 ## Decisiones de la sesión
 

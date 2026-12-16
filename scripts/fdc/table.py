@@ -43,34 +43,50 @@ PIECES = {
     "roll": "un pan", "bagel": "una unidad", "pita": "una unidad", "frank": "una salchicha", "avocado": "una palta",
 }
 
+# Pieces that are a part of the food, not the whole of it in some size.
+PARTS = {
+    "leaf", "slice", "stalk", "spear", "sprig", "clove", "wedge", "pat", "stick", "piece",
+    "fillet", "steak", "breast", "thigh", "drumstick", "chop", "bar",
+}
+
 
 def piece(modifier):
-    """The app's name for a portion's piece, or None for a cup, a spoon or a weight."""
+    """
+    The app's name for a portion's piece and how much it is preferred, or None for a cup, a spoon or
+    a weight. A whole piece is preferred over a part of the food, and a medium one within each.
+    """
     word = modifier.lower().replace(",", " ").replace("(", " ").split()
     if not word or {"box", "package", "container", "can"} & set(word):
         return None
+    noun = word[0] if word[0] in PIECES else word[0].rstrip("s")
+    medium = "medium" in word[:2]
+    # "leaf, medium" is a leaf of the lettuce, not a medium lettuce: a part keeps its name.
+    if noun in PARTS:
+        return PIECES[noun], (0, medium)
     # "Potato medium (2-1/4" to 3-1/4" dia)" is a medium one, like "medium".
-    if "medium" in word[:2]:
-        return PIECES["medium"]
+    if medium:
+        return PIECES["medium"], (1, True)
     if word[0] == "extra" and len(word) > 1 and word[1] == "large":
-        return "una unidad muy grande"
-    return PIECES.get(word[0].rstrip("s") if word[0] not in PIECES else word[0])
+        return "una unidad muy grande", (1, False)
+    name = PIECES.get(noun)
+    return None if name is None else (name, (1, False))
 
 
 def portions(sr, ids):
-    """Each food's piece: (name, grams of one), the medium one first, then the first listed."""
+    """Each food's piece: (name, grams of one), the most preferred one, then the first listed."""
     found = {}
     for r in csv.DictReader(open(sr / "food_portion.csv", newline="")):
         if r["fdc_id"] not in ids:
             continue
-        name, amount = piece(r["modifier"]), float(r["amount"] or 0)
-        if name is None or amount <= 0:
+        named, amount = piece(r["modifier"]), float(r["amount"] or 0)
+        if named is None or amount <= 0:
             continue
+        name, rank = named
         grams = float(r["gram_weight"]) / amount
         old = found.get(r["fdc_id"])
-        if old is None or (name == PIECES["medium"] and old[0] != name):
-            found[r["fdc_id"]] = (name, round(grams))
-    return found
+        if old is None or rank > old[2]:
+            found[r["fdc_id"]] = (name, round(grams), rank)
+    return {k: (name, grams) for k, (name, grams, _) in found.items()}
 
 
 def curated():

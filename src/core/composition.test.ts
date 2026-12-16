@@ -13,3 +13,7 @@ test("the pieces the generator found reach their rows: a medium potato weighs 21
     grams: 213,
   })
 })
+
+test("a lettuce offers its head, not a medium leaf called a medium lettuce", () => {
+  expect(TABLE.find((f) => f.id === 168429)?.piece).toEqual({ name: "una cabeza", grams: 163 })
+})

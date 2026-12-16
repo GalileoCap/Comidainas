@@ -1,5 +1,6 @@
 // The recipe's own data in the editor: its name as a big field, then its kind, category, liking,
-// yield, how long it keeps, and the time its steps take. An order has no yield, keeping or time.
+// whether it usually goes along with another dish, its yield, how long it keeps, and the time its
+// steps take. An order has no yield, keeping or time.
 import { CalendarDaysIcon, CircleDotIcon, ClockIcon } from "lucide-react"
 import type { ReactNode } from "react"
 import { KIND_NAME, timeText } from "@/core/format"
@@ -7,7 +8,7 @@ import { activeMinutes, recipeMinutes } from "@/core/kitchen"
 import { type Plan, plates, type RecipeKind } from "@/core/model"
 import type { Draft } from "@/core/recipes"
 import { Combobox } from "../combobox"
-import { NumberField, type Option, SelectField, TextField } from "../controls"
+import { Chip, NumberField, type Option, SelectField, TextField } from "../controls"
 import { Labeled } from "../layout"
 import { LikingBadge } from "../liking"
 
@@ -53,6 +54,15 @@ export function DraftFields({
             onValue={(v) => onPatch({ kind: kindOf(v) })}
           />
         </Labeled>
+        {draft.kind === "meal" && (
+          <Chip
+            on={draft.side === true}
+            title="Completar no la propone sola, y el reparto la sirve al lado de los platos de cada comida"
+            onClick={() => onPatch({ side: draft.side !== true })}
+          >
+            Suele acompañar
+          </Chip>
+        )}
         <Labeled>
           Categoría
           <Combobox

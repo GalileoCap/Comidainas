@@ -13,6 +13,7 @@ import {
   lost,
   mealAt,
   missing,
+  sidesOf,
   withoutProposals,
 } from "@/core/batches"
 import type { Day } from "@/core/days"
@@ -355,7 +356,10 @@ function MealCard({
       ) : entry.where === "order" ? (
         <Ordered plan={plan} recipe={entry.recipe} />
       ) : (
-        entry.servings.map((s) => {
+        [
+          ...entry.servings.map((s) => ({ s, side: false })),
+          ...sidesOf(entry).map((s) => ({ s, side: true })),
+        ].map(({ s, side }) => {
           const c = cookingById(plan, s.cooking)
           const b = c && batchOf(plan, c)
           return (
@@ -372,6 +376,7 @@ function MealCard({
                   proposal={b.cooking.proposal !== undefined}
                 />
                 <small className="basis-full pl-4 text-small font-normal text-muted-foreground">
+                  {side && "acompaña, "}
                   {b.cooking.day === day ? "recién hecha" : madeWhen(b.cooking.day, day)},{" "}
                   {s.plates} de {b.produced}
                 </small>

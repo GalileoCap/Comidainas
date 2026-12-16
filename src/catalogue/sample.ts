@@ -123,6 +123,18 @@ const RECIPES: readonly Recipe[] = [
     ],
   },
   {
+    id: recipeId("ensalada"),
+    name: "Ensalada de espinaca",
+    kind: "meal",
+    side: true,
+    category: "Ensaladas",
+    liking: 2,
+    plates: plates(4),
+    keepsDays: 2,
+    ingredients: [{ ingredient: ingredientId("espinaca"), amount: 1 }],
+    steps: [step("Lavar y cortar la espinaca", 10, { utensils: ["tabla"] })],
+  },
+  {
     id: recipeId("budin"),
     name: "Budín de banana",
     kind: "snack",
@@ -155,7 +167,7 @@ const RECIPES: readonly Recipe[] = [
 export const TARTA = recipeId("tarta")
 export const LENTEJAS = recipeId("lentejas")
 export const BUDIN = recipeId("budin")
-/** The tarta cooked today, and the lentejas the recommender proposes. */
+/** The tarta cooked today with a salad to go along, and the lentejas the recommender proposes. */
 export const COOKED = cookingId("c1")
 export const PROPOSED = cookingId("c3")
 
@@ -173,6 +185,7 @@ export function samplePlan(today: Day): Plan {
     cookings: [
       { id: cookingId("c1"), recipe: recipeId("tarta"), day: today, mult: 1 },
       { id: cookingId("c2"), recipe: recipeId("budin"), day: addDays(today, 1), mult: 1 },
+      { id: cookingId("c4"), recipe: recipeId("ensalada"), day: today, mult: 1 },
       {
         id: cookingId("c3"),
         recipe: recipeId("lentejas"),

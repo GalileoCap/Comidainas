@@ -28,6 +28,10 @@ Configuración ofrece los gramos de una pieza cuando FDC la pesa (`food_portion.
 
 El peso del owner en Configuración, y la proteína en g/kg con mínimo 0,8. Necesita 4b.
 
+## Después
+
+- Que Completar proponga un acompañamiento ("Suele acompañar", `A31`) cuando falta verdura en la semana.
+
 ## Decisiones de la sesión
 
 Cada una puede cambiar cuando el owner las mire.

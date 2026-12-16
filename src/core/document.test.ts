@@ -1,8 +1,9 @@
 // What the exported file promises: it comes back whole, and a broken one is refused with where it breaks.
 import { describe, expect, test } from "vitest"
+import { mealAt, sidesOf } from "./batches"
 import { addDays, parseDay } from "./days"
 import { decodeExport, exportPlan } from "./document"
-import { addCooking, eatOut, order, setDiners } from "./edits"
+import { accompany, addCooking, eatOut, order, setDiners } from "./edits"
 import { emptyPlan, ingredientId, type Plan, plates, recipeId } from "./model"
 import { saveRecipe } from "./recipes"
 import { share } from "./share"
@@ -75,7 +76,26 @@ function full(): Plan {
     },
     null,
   )
-  let out = share(addCooking(withOrder, rid, MON.value))
+  const [ensalada, withSide] = saveRecipe(
+    withOrder,
+    {
+      name: "Ensalada",
+      kind: "meal",
+      side: true,
+      category: "Ensaladas",
+      liking: 2,
+      plates: plates(4),
+      keepsDays: 2,
+      ingredients: [],
+      steps: [],
+    },
+    null,
+  )
+  let out = share(addCooking(withSide, rid, MON.value))
+  out = addCooking(out, ensalada, MON.value)
+  const side = out.cookings.find((c) => c.recipe === ensalada)
+  if (!side) return expect.unreachable("the salad is cooked")
+  out = accompany(out, MON.value, "lunch", side.id, 4)
   out = setDiners(eatOut(out, MON.value, "dinner"), MON.value, "lunch", 3)
   out = order(out, addDays(MON.value, 1), "dinner", tequenos)
   out = { ...out, cookings: out.cookings.map((c) => ({ ...c, manual: true as const })) }
@@ -91,6 +111,8 @@ function full(): Plan {
 describe("the exported file", () => {
   test("a plan written and read back is the same plan", () => {
     const p = full()
+    if (!MON.ok) return expect.unreachable()
+    expect(sidesOf(mealAt(p, MON.value, "lunch"))).toHaveLength(1)
     const back = decodeExport(JSON.parse(JSON.stringify(exportPlan(p))))
     expect(back).toEqual({ ok: true, value: p })
   })

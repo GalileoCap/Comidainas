@@ -1,8 +1,9 @@
-// The menu of a meal: which batch it eats or which dish is ordered, how many eat, at home or out.
+// The menu of a meal: which batch it eats and which goes along (A31), or which dish is ordered, how
+// many eat, at home or out.
 import { BikeIcon, CircleDotIcon, UserIcon } from "lucide-react"
-import { choosable, free, mealAt } from "@/core/batches"
+import { choosable, free, mealAt, sidesOf } from "@/core/batches"
 import type { Day } from "@/core/days"
-import { autoShare, choose, eatHome, eatOut, order, setDiners } from "@/core/edits"
+import { accompany, autoShare, choose, eatHome, eatOut, order, setDiners } from "@/core/edits"
 import { MEAL_NAME, short } from "@/core/format"
 import type { Meal, Plan, RecipeId } from "@/core/model"
 import { act } from "@/effects/store"
@@ -57,6 +58,22 @@ export function MealOptions({
         </MenuItem>
       ))}
       {batches.length === 0 && <MenuLine quiet>No queda nada libre en la heladera</MenuLine>}
+      {batches.length > 0 && (
+        <>
+          <MenuSep />
+          <MenuLine quiet>Para acompañar</MenuLine>
+        </>
+      )}
+      {batches.map((b) => (
+        <MenuItem
+          key={b.cooking.id}
+          on={sidesOf(entry).some((s) => s.cooking === b.cooking.id)}
+          onClick={() => act((p) => accompany(p, day, meal, b.cooking.id, free(p, b)))}
+        >
+          <Dish plan={plan} recipe={b.recipe.id} />
+          <Qty n={free(plan, b)} icon={CircleDotIcon} title="porciones libres" />
+        </MenuItem>
+      ))}
       {orders.length > 0 && (
         <>
           <MenuSep />

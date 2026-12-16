@@ -13,6 +13,7 @@ import {
   plates,
   type Recipe,
   type RecipeId,
+  type Serving,
 } from "./model"
 
 /** What one cooking leaves: its plates, edible from its day up to the day before `expires`. */
@@ -58,7 +59,11 @@ export function withoutProposals(plan: Plan): Plan {
     Object.entries(plan.meals).map(([k, m]) => [
       k,
       m.where === "home"
-        ? { ...m, servings: m.servings.filter((s) => !proposed.has(s.cooking)) }
+        ? {
+            ...m,
+            servings: m.servings.filter((s) => !proposed.has(s.cooking)),
+            ...(m.sides && { sides: m.sides.filter((s) => !proposed.has(s.cooking)) }),
+          }
         : m,
     ]),
   )
@@ -80,6 +85,18 @@ export const defaultMeal = (plan: Plan, day: Day, meal: Meal): MealEntry => ({
 export const mealAt = (plan: Plan, day: Day, meal: Meal): MealEntry =>
   plan.meals[mealKey(day, meal)] ?? defaultMeal(plan, day, meal)
 
+/** A meal with nothing going along. */
+const NO_SIDES: readonly Serving[] = []
+
+/** The dishes that go along with a meal's (A31). None for a meal that is not at home. */
+export const sidesOf = (entry: MealEntry): readonly Serving[] =>
+  entry.where === "home" ? (entry.sides ?? NO_SIDES) : NO_SIDES
+
+/** Every serving of a meal: the dishes that fill it, then those that go along. */
+export const servedAt = (entry: MealEntry): readonly Serving[] =>
+  entry.where === "home" ? [...entry.servings, ...sidesOf(entry)] : []
+
+/** Plates that fill the meal. Sides go along and fill none. */
 export const covered = (entry: MealEntry): number =>
   entry.where === "home" ? entry.servings.reduce((n, s) => n + s.plates, 0) : 0
 
@@ -92,7 +109,7 @@ export function assigned(plan: Plan, id: CookingId, until?: Day): number {
   let n = 0
   for (const [key, entry] of Object.entries(plan.meals)) {
     if (entry.where !== "home" || (until !== undefined && dayOfKey(key) > until)) continue
-    for (const s of entry.servings) if (s.cooking === id) n += s.plates
+    for (const s of servedAt(entry)) if (s.cooking === id) n += s.plates
   }
   return n
 }
@@ -128,7 +145,7 @@ export function destinations(
       for (const meal of MEALS) {
         const entry = mealAt(plan, day, meal)
         if (entry.where !== "home") continue
-        for (const s of entry.servings)
+        for (const s of servedAt(entry))
           if (s.cooking === id) out.push({ day, meal, plates: s.plates })
       }
     }
@@ -142,8 +159,7 @@ export function destinations(
  */
 export function choosable(plan: Plan, day: Day, meal: Meal): readonly Batch[] {
   const entry = mealAt(plan, day, meal)
-  const has = (b: Batch): boolean =>
-    entry.where === "home" && entry.servings.some((s) => s.cooking === b.cooking.id)
+  const has = (b: Batch): boolean => servedAt(entry).some((s) => s.cooking === b.cooking.id)
   return batches(plan).filter(
     (b) =>
       !b.snack &&

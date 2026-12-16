@@ -263,6 +263,7 @@ function recipe(v: unknown, at: string): Recipe | Bad {
     return { ingredient: ingredientId(ing), amount }
   })
   const steps = list(o["steps"], `${at}.steps`, step)
+  const side = o["side"] === true || o["side"] === undefined ? o["side"] : new Bad(`${at}.side`)
   if (id instanceof Bad) return id
   if (name instanceof Bad) return name
   if (kind instanceof Bad) return kind
@@ -272,6 +273,7 @@ function recipe(v: unknown, at: string): Recipe | Bad {
   if (keepsDays instanceof Bad) return keepsDays
   if (ingredients instanceof Bad) return ingredients
   if (steps instanceof Bad) return steps
+  if (side instanceof Bad) return side
   return {
     id: recipeId(id),
     name,
@@ -282,6 +284,7 @@ function recipe(v: unknown, at: string): Recipe | Bad {
     keepsDays,
     ingredients,
     steps,
+    ...(side && { side }),
   }
 }
 
@@ -340,11 +343,17 @@ function mealEntry(v: unknown, at: string): MealEntry | Bad {
   }
   if (o["where"] !== "home") return new Bad(`${at}.where`)
   const servings = list(o["servings"], `${at}.servings`, serving)
+  const sides = optional(o["sides"], `${at}.sides`, (x, a) => list(x, a, serving))
   if (servings instanceof Bad) return servings
-  if (o["manual"] === true) return { where: "home", diners: n, servings, manual: true }
-  return o["manual"] === undefined
-    ? { where: "home", diners: n, servings }
-    : new Bad(`${at}.manual`)
+  if (sides instanceof Bad) return sides
+  if (o["manual"] !== true && o["manual"] !== undefined) return new Bad(`${at}.manual`)
+  return {
+    where: "home",
+    diners: n,
+    servings,
+    ...(sides !== undefined && sides.length > 0 && { sides }),
+    ...(o["manual"] === true && { manual: true as const }),
+  }
 }
 
 const MEAL_KEY = /^(\d{4}-\d{2}-\d{2})\|(lunch|dinner)$/
@@ -476,6 +485,9 @@ function references(p: Plan): Plan | Bad {
     if (m.where !== "home") continue
     for (const [i, s] of m.servings.entries())
       if (!cookingIds.has(s.cooking)) return new Bad(`meals.${k}.servings[${i}]`)
+    if (m.sides)
+      for (const [i, s] of m.sides.entries())
+        if (!cookingIds.has(s.cooking)) return new Bad(`meals.${k}.sides[${i}]`)
   }
   for (const [i, r] of p.recipes.entries()) {
     for (const [j, x] of r.ingredients.entries()) {

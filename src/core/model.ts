@@ -138,6 +138,11 @@ export type Recipe = {
   readonly keepsDays: number
   readonly ingredients: readonly RecipeIngredient[]
   readonly steps: readonly Step[]
+  /**
+   * A meal recipe that usually goes along with another dish, such as a salad (A31). The automatic
+   * share serves it beside the dishes of a meal, and by hand it can also be the meal itself.
+   */
+  readonly side?: true
 }
 
 /** A recipe cooked on a day, times `mult`. It leaves one batch. */
@@ -158,7 +163,10 @@ export type MealEntry =
   | {
       readonly where: "home"
       readonly diners: Diners
+      /** The dishes that fill the meal: one plate per diner between them. */
       readonly servings: readonly Serving[]
+      /** Dishes that go along with them, one portion per diner on top, filling nothing (A31). */
+      readonly sides?: readonly Serving[]
       /** Chosen by hand: the automatic share leaves it alone. */
       readonly manual?: true
     }

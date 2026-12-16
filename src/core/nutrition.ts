@@ -1,7 +1,7 @@
 // The week's nutrition for the owner (A10): what one plate of each meal at home brings, by food
 // group, against the weekly goals of docs/research/nutricion.md, section 5.
 
-import { mealAt, recipeById } from "./batches"
+import { mealAt, recipeById, sidesOf } from "./batches"
 import type { Day } from "./days"
 import {
   type Food,
@@ -10,6 +10,7 @@ import {
   MEALS,
   type Per100g,
   type Plan,
+  type Serving,
   type VegGroup,
 } from "./model"
 
@@ -87,25 +88,26 @@ export const DEFAULT_VEG: VegGroup = "otherVeg"
 type Plate = ReadonlyMap<IngredientId, number>
 
 /**
- * The owner's plate of a meal at home: one plate, the average of the servings. Null for a meal
- * out, ordered, or with nothing served.
+ * The owner's plate of a meal at home: one plate, the average of the dishes that fill the meal,
+ * and a portion of each side. Null for a meal out, ordered, or with nothing served.
  */
 function plateAt(plan: Plan, day: Day, meal: (typeof MEALS)[number]): Plate | null {
   const entry = mealAt(plan, day, meal)
   if (entry.where !== "home") return null
   const total = entry.servings.reduce((n, s) => n + s.plates, 0)
-  if (total === 0) return null
+  const sides = sidesOf(entry)
+  if (total === 0 && sides.length === 0) return null
   const out = new Map<IngredientId, number>()
-  for (const s of entry.servings) {
+  const add = (s: Serving, share: number): void => {
     const cooking = plan.cookings.find((c) => c.id === s.cooking)
     const recipe = cooking && recipeById(plan, cooking.recipe)
-    if (!recipe) continue
-    const share = s.plates / total
-    for (const ri of recipe.ingredients) {
-      const amount = (ri.amount / recipe.plates) * share
-      addTo(out, ri.ingredient, amount)
-    }
+    if (!recipe) return
+    for (const ri of recipe.ingredients)
+      addTo(out, ri.ingredient, (ri.amount / recipe.plates) * share)
   }
+  for (const s of entry.servings) add(s, s.plates / total)
+  // A side is one portion per diner, so the owner's is a whole one when there are enough.
+  for (const s of sides) add(s, Math.min(1, s.plates / entry.diners))
   return out
 }
 

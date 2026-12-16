@@ -14,7 +14,7 @@ import {
 } from "lucide-react"
 import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
-import { batchOf, cookingById, covered, fridge, lastDay, mealAt } from "@/core/batches"
+import { batchOf, cookingById, covered, fridge, lastDay, mealAt, sidesOf } from "@/core/batches"
 import type { Day } from "@/core/days"
 import { setNoCook, skipCooking } from "@/core/edits"
 import { MEAL_NAME, relative, short, timeText } from "@/core/format"
@@ -94,6 +94,17 @@ export function MealCard({
           )
         })
       )}
+      {sidesOf(entry).map((s) => {
+        const c = cookingById(decided, s.cooking)
+        return (
+          c && (
+            <Plate key={s.cooking}>
+              <Dish plan={plan} recipe={c.recipe} />
+              <Text tone="muted">acompaña</Text>
+            </Plate>
+          )
+        )
+      })}
       {entry.where === "home" && lacking > 0 && (
         <div className="inline-flex items-center gap-1 text-xs font-semibold text-bad [&>svg]:size-3.5">
           <TriangleAlertIcon />

@@ -124,7 +124,7 @@ function best(
 ): Candidate | null {
   let top: Candidate | null = null
   for (const day of days) {
-    for (const recipe of plan.recipes.filter((r) => r.kind === "meal")) {
+    for (const recipe of plan.recipes.filter((r) => r.kind === "meal" && !r.side)) {
       for (const mult of MULTS) {
         const s = score(plan, week, recipe, day, mult)
         if (!s) continue

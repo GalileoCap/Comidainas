@@ -34,7 +34,7 @@ export function SettingsView({ plan, today }: { readonly plan: Plan; readonly to
       </Section>
       <Section
         title="Personas"
-        explain="Los dos para los que es el plan. Para quien no come carne ni pescado, las metas de la semana piden más legumbres y frutos secos, y el reparto y Completar no le dan recetas con carne o pescado."
+        explain="Los dos para los que es el plan. Para quien no come carne ni pescado, las metas de la semana piden más legumbres y frutos secos, y el reparto y Completar no le dan recetas con carne o pescado. Con el peso, la semana le pide 0,8 g de proteína por kg por día."
       >
         <PeopleList plan={plan} />
       </Section>

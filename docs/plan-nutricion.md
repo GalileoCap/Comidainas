@@ -1,6 +1,6 @@
 # Plan de la fase 4: nutrición
 
-Del 2026-12-15. Implementa `A10` (nutrición por grupos de alimentos) para `O5` (la semana cumple recomendaciones con evidencia). Las metas, sus valores y sus fuentes salen de [`research/nutricion.md`](research/nutricion.md), sección 5. La fase va en cuatro tandas, y cada una termina en commits con los gates en verde.
+Del 2026-12-15. Implementa `A10` (nutrición por grupos de alimentos) para `O5` (la semana cumple recomendaciones con evidencia). Las metas, sus valores y sus fuentes salen de [`research/nutricion.md`](research/nutricion.md), sección 5. La fase va en tandas, y cada una termina en commits con los gates en verde.
 
 ## 4a: grupos, el panel de la semana y Completar
 
@@ -28,6 +28,8 @@ Configuración ofrece los gramos de una pieza cuando FDC la pesa (`food_portion.
 
 El peso del owner en Configuración, y la proteína en g/kg con mínimo 0,8. Necesita 4b.
 
+La tanda quedó hecha el 2026-12-16 (`A37`). El peso es de cada una de las dos personas, y la meta se muestra en gramos por semana.
+
 ## 4d: dos personas
 
 El owner y su novia. Ella es vegetariana y almuerza en el trabajo, y a veces no almuerza. El owner quiere modelarlo y ver la nutrición de cada uno, y se arma para este caso: dos personas fijas, más invitados. Responde a `O11` (sé si la semana de cada uno de los dos cumple las recomendaciones), aprobado el 2026-12-16.
@@ -54,10 +56,13 @@ La tanda quedó hecha el 2026-12-16 (`A34`). La vista lado a lado del paso 6 lle
 
 Para después de 4d: el hierro, el nutriente de más riesgo para una mujer vegetariana (`docs/research/nutricion.md`, sección 3, "Para después"). FDC lo trae, así que sumarlo a la tabla cuesta poco.
 
+## 4e: fruta y snacks
+
+Pedida por el owner el 2026-12-16. La fruta, y quizás los frutos secos o semillas y otras cosas que se comen como snack, van en un plan aparte de almuerzo y cena. Hoy la meta de fruta (`A36`) sólo ve la fruta de las recetas, así que falta siempre. Con este plan, la semana de cada persona también cuenta lo que come entre comidas.
+
 ## Después
 
 - Que Completar proponga un acompañamiento ("Suele acompañar", `A31`) cuando falta verdura en la semana.
-- La fruta como un plan aparte, además de almuerzo y cena. Hasta entonces, la meta de fruta (`A36`) sólo ve la fruta de las recetas.
 
 ## Decisiones de la sesión
 

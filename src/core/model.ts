@@ -37,8 +37,12 @@ export type Eaters = {
   readonly guests: number
 }
 
-/** A person's name, and whether they eat no meat or fish (A33). */
-export type PersonInfo = { readonly name: string; readonly vegetarian?: true }
+/** A person's name, whether they eat no meat or fish (A33), and their weight in kg (A37). */
+export type PersonInfo = {
+  readonly name: string
+  readonly vegetarian?: true
+  readonly weight?: number
+}
 
 /**
  * A meal recipe goes to lunches and dinners. A snack is cooked and kept apart from the meals (A13).

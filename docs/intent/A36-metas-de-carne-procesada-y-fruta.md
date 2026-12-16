@@ -31,5 +31,5 @@ El owner, el 2026-12-16, después de que la sesión le explicó cada métrica de
 
 ## Consequences
 
-- La fruta se cuenta sólo en almuerzo y cena, así que va a faltar casi siempre. El owner va a sumar la fruta como un plan aparte, además de almuerzo y cena. Está anotado en `docs/plan-nutricion.md`, "Después".
+- La fruta se cuenta sólo en almuerzo y cena, así que va a faltar casi siempre. El owner va a sumar la fruta como un plan aparte, además de almuerzo y cena. Es la tanda 4e de `docs/plan-nutricion.md`.
 - Completar suma puntaje a una receta con fruta y resta a una con carne procesada.

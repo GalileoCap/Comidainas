@@ -4,15 +4,14 @@
 import { mealAt, recipeById, sidesOf } from "./batches"
 import type { Day } from "./days"
 import {
-  DEFINITIONS,
   type Definition,
+  definitionOf,
   type Goal,
   METRIC_KEYS,
   type Metric,
   type MetricKey,
   NOT_VEGETARIAN,
   UNSCALED,
-  VEGETARIAN,
 } from "./metrics"
 import {
   type Food,
@@ -299,7 +298,8 @@ export function weekNutrition(
   week: readonly Day[],
   scale: { readonly scaled: boolean; readonly person: Person },
 ): WeekNutrition {
-  const vegetarian = plan.people[scale.person].vegetarian === true
+  const info = plan.people[scale.person]
+  const vegetarian = info.vegetarian === true
   const t = emptyTally()
   const unknown = new Set<IngredientId>()
   const untabled = new Set<IngredientId>()
@@ -334,7 +334,7 @@ export function weekNutrition(
   const possible = week.length * MEALS.length
   const by = scale.scaled && counted > 0 ? counted / possible : WHOLE_WEEK
   const metrics = METRIC_KEYS.filter((k) => !(vegetarian && NOT_VEGETARIAN.includes(k))).map((k) =>
-    metric((vegetarian && VEGETARIAN[k]) || DEFINITIONS[k], k, values[k], by),
+    metric(definitionOf(k, info), k, values[k], by),
   )
   const names = (ids: ReadonlySet<IngredientId>): readonly string[] =>
     [...ids].flatMap((id) => {

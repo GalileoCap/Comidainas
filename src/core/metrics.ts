@@ -1,5 +1,6 @@
-// What the week measures (A10, A33): each metric's name, unit, goal and source, from
+// What the week measures (A10, A33, A37): each metric's name, unit, goal and source, from
 // docs/research/nutricion.md, sections 5 and 6.
+import type { PersonInfo } from "./model"
 
 /** How sure the evidence is, as docs/research/nutricion.md grades it. */
 export type Evidence = "fuerte" | "moderada" | "débil" | "opinión"
@@ -48,7 +49,7 @@ export type Definition = Omit<Metric, "key" | "value" | "met" | "min" | "max"> &
   readonly goal: Goal
 }
 
-export const DEFINITIONS: Readonly<Record<MetricKey, Definition>> = {
+const DEFINITIONS: Readonly<Record<MetricKey, Definition>> = {
   veg: {
     name: "Verdura",
     unit: "porciones",
@@ -143,7 +144,7 @@ export const DEFINITIONS: Readonly<Record<MetricKey, Definition>> = {
  * What a vegetarian's week changes (A33), from the DGA 2020-2025 vegetarian pattern: twice the
  * legumes and more nuts and seeds, since they take the place of meat and fish.
  */
-export const VEGETARIAN: Partial<Readonly<Record<MetricKey, Definition>>> = {
+const VEGETARIAN: Partial<Readonly<Record<MetricKey, Definition>>> = {
   legume: {
     ...DEFINITIONS.legume,
     goal: { min: 6 },
@@ -156,6 +157,25 @@ export const VEGETARIAN: Partial<Readonly<Record<MetricKey, Definition>>> = {
     source: "DGA 2020-2025, patrón vegetariano",
     evidence: "débil",
   },
+}
+
+/** The protein a day asks per kg of weight (EFSA 2012, rounded down from 0.83). */
+const PROTEIN_G_PER_KG = 0.8
+
+const DAYS_A_WEEK = 7
+
+/**
+ * A metric as a person's week measures it: a vegetarian's own goals (A33), and protein with a
+ * goal from the weight when it is loaded (A37).
+ */
+export function definitionOf(key: MetricKey, info: PersonInfo): Definition {
+  const def = (info.vegetarian === true && VEGETARIAN[key]) || DEFINITIONS[key]
+  if (key !== "protein" || info.weight === undefined) return def
+  return {
+    ...def,
+    goal: { min: Math.round(PROTEIN_G_PER_KG * info.weight * DAYS_A_WEEK) },
+    source: `EFSA 2012, ${String(PROTEIN_G_PER_KG).replace(".", ",")} g por kg de ${info.weight} kg`,
+  }
 }
 
 /** The metrics a vegetarian's week does not show: nothing of them is eaten. */

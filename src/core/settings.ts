@@ -31,6 +31,13 @@ export const setVegetarian = (plan: Plan, who: Person, on: boolean): Plan => {
   return { ...plan, people: { ...plan.people, [who]: info } }
 }
 
+/** A person's weight in kg, which sets their protein goal (A37). Zero clears it. */
+export const setWeight = (plan: Plan, who: Person, kg: number): Plan => {
+  const { weight: _, ...rest } = plan.people[who]
+  const info: PersonInfo = kg > 0 ? { ...rest, weight: kg } : rest
+  return { ...plan, people: { ...plan.people, [who]: info } }
+}
+
 export const toggleNoShop = (plan: Plan, day: Weekday): Plan => ({
   ...plan,
   noShopWeekdays: plan.noShopWeekdays.includes(day)

@@ -1,7 +1,7 @@
 // The file decoder's part for the two people (A34): who they are and who has each meal, reading
 // the counts of diners of a file written before them.
 import type { Weekday } from "./days"
-import { Bad, count, obj, oneOf, str } from "./decode"
+import { Bad, count, obj, oneOf, optional, positive, str } from "./decode"
 import {
   DEFAULT_PEOPLE,
   type Eaters,
@@ -42,7 +42,13 @@ function personOf(v: unknown, at: string): PersonInfo | Bad {
   if (name instanceof Bad) return name
   if (!name.trim()) return new Bad(`${at}.name`)
   if (o["vegetarian"] !== undefined && o["vegetarian"] !== true) return new Bad(`${at}.vegetarian`)
-  return { name, ...(o["vegetarian"] === true && { vegetarian: true as const }) }
+  const weight = optional(o["weight"], `${at}.weight`, positive)
+  if (weight instanceof Bad) return weight
+  return {
+    name,
+    ...(o["vegetarian"] === true && { vegetarian: true as const }),
+    ...(weight !== undefined && { weight }),
+  }
 }
 
 /** The two people, or the default ones for a file written before them (A34). */

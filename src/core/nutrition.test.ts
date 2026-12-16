@@ -154,6 +154,18 @@ test("a goal is for the meals counted: one lunch of the week's 14 asks 3/14 of t
   expect(legume(false)).toMatchObject({ min: 3, met: false })
 })
 
+const protein = (plan: Plan, scaled: boolean) =>
+  weekNutrition(plan, week, { scaled, person: "owner" }).metrics.find((m) => m.key === "protein")
+
+test("protein asks 0.8 g per kg a day once the weight is loaded, and has no goal before", () => {
+  const guiso = recipe("guiso", [{ ingredient: ingredientId("lentejaSeca"), amount: 400 }])
+  const plan = lunchOf(guiso)
+  expect(protein(plan, false)).toMatchObject({ value: 25, met: null })
+  const weighed: Plan = { ...plan, people: { ...plan.people, owner: { name: "Vos", weight: 70 } } }
+  expect(protein(weighed, false)).toMatchObject({ min: 392, met: false })
+  expect(protein(weighed, true)).toMatchObject({ min: 28, met: false })
+})
+
 test("a vegetarian's week asks twice the legumes, shows no meat, and Completar proposes no meat", () => {
   const meat = recipe("bife", [{ ingredient: ingredientId("carne"), amount: 800 }])
   const plain = recipe("arroz", [{ ingredient: ingredientId("arroz"), amount: 400 }])

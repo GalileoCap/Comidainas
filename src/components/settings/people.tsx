@@ -1,19 +1,22 @@
-// The two people as Configuración edits them (A34): each one's name and diet, and who usually has
-// each meal of the week.
+// The two people as Configuración edits them (A34): each one's name, diet and weight (A37), and
+// who usually has each meal of the week.
 import type { Weekday } from "@/core/days"
 import { MEAL_NAME, WEEKDAY_LONG } from "@/core/format"
 import { MEALS, PEOPLE, type Person, type Plan } from "@/core/model"
-import { setPersonName, setUsualEaters, setVegetarian } from "@/core/settings"
+import { setPersonName, setUsualEaters, setVegetarian, setWeight } from "@/core/settings"
 import { act, notify } from "@/effects/store"
-import { Chip, CommitField } from "../controls"
+import { Chip, CommitField, NumberField } from "../controls"
 import { EatersFields } from "../eaters"
 import { Text } from "../layout"
 import { WEEK } from "./kitchen"
 
-/** Each person's name and whether they are vegetarian. */
+/** What the weight field shows before it is loaded: the week shows protein with no goal. */
+const NO_WEIGHT = 0
+
+/** Each person's name, whether they are vegetarian, and their weight. */
 export function PeopleList({ plan }: { readonly plan: Plan }) {
   return (
-    <div className="grid max-w-sm grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5">
+    <div className="grid max-w-sm grid-cols-[1fr_auto_auto] items-center gap-x-4 gap-y-1.5">
       {PEOPLE.map((who) => (
         <PersonRow key={who} plan={plan} who={who} />
       ))}
@@ -37,6 +40,16 @@ function PersonRow({ plan, who }: { readonly plan: Plan; readonly who: Person })
       >
         Sin carne ni pescado
       </Chip>
+      <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+        <NumberField
+          value={info.weight ?? NO_WEIGHT}
+          min={NO_WEIGHT}
+          decimals
+          label={`Peso de ${info.name} en kg`}
+          onValue={(kg) => act((p) => setWeight(p, who, kg))}
+        />
+        kg
+      </span>
     </>
   )
 }

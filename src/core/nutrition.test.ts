@@ -172,7 +172,9 @@ test("a vegetarian's week asks twice the legumes, shows no meat, and Completar p
 const fix = (p: Plan, key: string) => {
   const n = weekNutrition(p, week, { scaled: true, person: "owner" })
   const m = n.metrics.find((x) => x.key === key)
-  return m ? fixesFor(p, n, m, "owner") : expect.unreachable(key)
+  return m
+    ? fixesFor(p, n, m, "owner", { days: week, today: day("2026-12-13") }).recipes
+    : expect.unreachable(key)
 }
 
 test("a metric off its goal names its fix: the legume recipes when short, none with meat for a vegetarian, and the week's meat when over", () => {
@@ -216,4 +218,26 @@ test("Sacá takes out a cooking not cooked yet, never one already cooked", () =>
   }
   expect(cookingToDrop(plan, week, day("2026-12-15"), meat.id)).toBe("c2")
   expect(cookingToDrop(plan, week, day("2026-12-18"), meat.id)).toBeNull()
+})
+
+test("Sumá names only recipes with room after today, those the week cooks last, and says when none has room", () => {
+  const meat = recipe("bife", [{ ingredient: ingredientId("carne"), amount: 800 }])
+  const lentils = recipe("lentejas", [{ ingredient: ingredientId("lenteja"), amount: 240 }])
+  const chickpeas = recipe("garbanzos", [{ ingredient: ingredientId("lenteja"), amount: 240 }])
+  const plan: Plan = { ...lunchOf(meat), recipes: [meat, lentils, chickpeas] }
+  const legume = (p: Plan, today: Day) => {
+    const n = weekNutrition(p, [monday], { scaled: true, person: "owner" })
+    const m = n.metrics.find((x) => x.key === "legume")
+    return m ? fixesFor(p, n, m, "owner", { days: [monday], today }) : expect.unreachable("legume")
+  }
+  expect(legume(plan, day("2026-12-13"))).toEqual({
+    recipes: [lentils.id, chickpeas.id],
+    noRoom: false,
+  })
+  expect(legume(plan, monday)).toEqual({ recipes: [], noRoom: true })
+  const cooked: Plan = {
+    ...plan,
+    cookings: [...plan.cookings, { id: cookingId("c2"), recipe: lentils.id, day: monday, mult: 1 }],
+  }
+  expect(legume(cooked, day("2026-12-13")).recipes).toEqual([chickpeas.id, lentils.id])
 })

@@ -15,11 +15,15 @@ La sección de la Semana muestra a las dos personas lado a lado. Cada métrica e
 
 - El orden: primero "Para corregir", las métricas que alguno no cumple. Después "Cumplido", y al final "Sin meta", que muestra sólo el valor. Los dos últimos grupos arrancan cerrados y se abren con un toque.
 - Las correcciones: debajo de una métrica que no se cumple van las recetas que la corrigen.
-  - Si falta, dice "Sumá" y nombra las tres recetas del recetario cuyo plato trae más de eso. A quien no come carne no se le propone una receta con carne.
+  - Si falta, dice "Sumá" y nombra las tres recetas del recetario cuyo plato trae más de eso.
+    - A quien no come carne no se le propone una receta con carne.
+    - Una receta que la semana ya cocina va al final, porque se repetiría. No se saca: con un recetario chico, cocinarla otra vez es lo que corrige.
+    - Sólo nombra las que tienen lugar en la semana después de hoy: un hueco para un plato, o una comida con platos y sin acompañamiento para un acompañamiento. La cuenta respeta la carne y la vianda como el reparto, sin simular la semana.
+    - Si las que lo traen no tienen lugar, lo dice.
   - Si sobra, dice "Sacá" y nombra las tres recetas de la semana que más aportaron: lo de un plato por las comidas en que estuvo.
   - Si las dos personas tienen las mismas recetas, van en una línea. Si no, cada línea dice de quién es.
   - Tocar una receta de "Sumá" la propone en la semana, como lo haría Completar. Un plato va al día después de hoy donde Completar le da más puntaje. Un acompañamiento va al día en que acompaña más platos. Si la semana no tiene lugar, lo avisa.
-  - Tocar una receta de "Sacá" saca de la semana una cocción suya que todavía no se cocinó, de hoy en adelante: la que sirve más platos. Sus comidas quedan con lugar para Completar. Si todas ya están cocinadas, lo avisa y no saca nada.
+  - Tocar una receta de "Sacá" saca de la semana una cocción suya que todavía no se cocinó, de hoy en adelante: la que sirve más platos. Sus comidas quedan con lugar para Completar. Una receta con todas sus cocciones hechas se muestra apagada y no se toca.
 - Los números: el valor, la meta y la fuente con su evidencia quedan detrás de un signo de pregunta al lado del nombre. La barra los muestra también al pasar el mouse.
 - Las notas: quedan sólo las que piden hacer algo o avisan un riesgo. Son la carne en una comida de quien no la come, los alimentos sin datos y los sin fila de la tabla.
 
@@ -42,6 +46,6 @@ El owner, el 2026-12-16, sobre la lista anterior (`A29`, nutrición de la semana
 ## Consequences
 
 - La barra se llena hasta la meta. Una métrica con máximo se llena en verde mientras no lo pasa, y en rojo cuando lo pasa.
-- La lista de "Sumá" no mira si la semana tiene lugar ni si la receta se repite. El lugar se sabe al tocarla.
+- El lugar de "Sumá" es una cuenta rápida: una receta con lugar puede no llevarse puntaje de Completar en ningún día, y entonces el toque avisa que no entra.
 - Lo que sobra sólo nombra las recetas de las comidas contadas de esa persona.
 - Las métricas sin meta, como la proteína y la energía, siguen mostrando su número, porque no tienen otra cosa que mostrar.

@@ -9,7 +9,14 @@ import { amount } from "@/core/format"
 import type { Metric, MetricKey } from "@/core/metrics"
 import { PEOPLE, type Person, type Plan, type RecipeId } from "@/core/model"
 import { type WeekNutrition, weekNutrition } from "@/core/nutrition"
-import { cookingToDrop, fixesFor, type Standing, standing } from "@/core/nutrition-fixes"
+import {
+  cookingToDrop,
+  type Fix,
+  fixesFor,
+  type Standing,
+  standing,
+  type WeekAt,
+} from "@/core/nutrition-fixes"
 import { proposeRecipe } from "@/core/recommend"
 import { act, notify } from "@/effects/store"
 import { cn } from "@/lib/cn"
@@ -101,30 +108,42 @@ function About({ plan, line }: { readonly plan: Plan; readonly line: Line }) {
   )
 }
 
+/** What the fixes of a line need: each person's week, where the fixes act, and what a tap does. */
+type Fixing = { readonly weeks: Weeks; readonly at: WeekAt; readonly onFix: OnFix }
+
+type Group = { who: Person[]; verb: "Sumá" | "Sacá"; fix: Fix }
+
+/** What a group says when it names no recipe. */
+const noneText = (g: Group): string =>
+  g.fix.noRoom
+    ? "las recetas que lo traen no entran en la semana"
+    : g.verb === "Sumá"
+      ? "ninguna receta del recetario lo trae"
+      : "nada de la semana lo trae"
+
 /** The recipes that fix a line, once for everyone who has the same ones. */
 function Fixes({
   plan,
-  weeks,
   line,
-  onFix,
+  fixing,
 }: {
   readonly plan: Plan
-  readonly weeks: Weeks
   readonly line: Line
-  readonly onFix: OnFix
+  readonly fixing: Fixing
 }) {
-  const groups = new Map<string, { who: Person[]; verb: string; ids: readonly RecipeId[] }>()
+  const { weeks, at, onFix } = fixing
+  const groups = new Map<string, Group>()
   for (const p of PEOPLE) {
     const m = line.of[p]
     if (!m) continue
     const s = standing(m)
     if (s !== "short" && s !== "over") continue
-    const ids = fixesFor(plan, weeks[p], m, p)
+    const fix = fixesFor(plan, weeks[p], m, p, at)
     const verb = s === "short" ? "Sumá" : "Sacá"
-    const k = `${verb} ${ids.join()}`
+    const k = `${verb} ${fix.recipes.join()} ${fix.noRoom}`
     const g = groups.get(k)
     if (g) g.who.push(p)
-    else groups.set(k, { who: [p], verb, ids })
+    else groups.set(k, { who: [p], verb, fix })
   }
   const several = groups.size > 1
   return [...groups.values()].map((g) => (
@@ -138,31 +157,35 @@ function Fixes({
           : g.verb}
         :
       </Text>
-      {g.ids.map((id) => (
-        <PlainButton
-          key={id}
-          title={g.verb === "Sumá" ? "Proponerla en la semana" : "Sacar su cocción de la semana"}
-          className="rounded-md px-1 hover:bg-muted"
-          onClick={() => onFix(g.verb === "Sumá" ? "add" : "drop", id)}
-        >
-          <Dish plan={plan} recipe={id} />
-        </PlainButton>
-      ))}
-      {g.ids.length === 0 && <Text tone="muted">ninguna receta del recetario lo trae</Text>}
+      {g.fix.recipes.map((id) =>
+        g.verb === "Sacá" && cookingToDrop(plan, at.days, at.today, id) === null ? (
+          <span key={id} title="Ya está cocinada" className="px-1 opacity-60">
+            <Dish plan={plan} recipe={id} />
+          </span>
+        ) : (
+          <PlainButton
+            key={id}
+            title={g.verb === "Sumá" ? "Proponerla en la semana" : "Sacar su cocción de la semana"}
+            className="rounded-md px-1 hover:bg-muted"
+            onClick={() => onFix(g.verb === "Sumá" ? "add" : "drop", id)}
+          >
+            <Dish plan={plan} recipe={id} />
+          </PlainButton>
+        ),
+      )}
+      {g.fix.recipes.length === 0 && <Text tone="muted">{noneText(g)}</Text>}
     </span>
   ))
 }
 
 function MetricLine({
   plan,
-  weeks,
   line,
-  onFix,
+  fixing,
 }: {
   readonly plan: Plan
-  readonly weeks: Weeks
   readonly line: Line
-  readonly onFix: OnFix
+  readonly fixing: Fixing
 }) {
   return (
     <div className="col-span-full grid grid-cols-subgrid items-center gap-y-1 border-b py-2">
@@ -170,7 +193,7 @@ function MetricLine({
       {PEOPLE.map((p) => (
         <Gauge key={p} m={line.of[p]} />
       ))}
-      <Fixes plan={plan} weeks={weeks} line={line} onFix={onFix} />
+      <Fixes plan={plan} line={line} fixing={fixing} />
     </div>
   )
 }
@@ -313,6 +336,7 @@ export function NutritionSection({
     owner: weekNutrition(plan, week, { scaled, person: "owner" }),
     partner: weekNutrition(plan, week, { scaled, person: "partner" }),
   }
+  const fixing: Fixing = { weeks, at: { days: week, today }, onFix: fix }
   const keys = [...new Set(PEOPLE.flatMap((p) => weeks[p].metrics.map((m) => m.key)))]
   const lines: readonly Line[] = keys.map((key) => ({
     key,
@@ -337,15 +361,14 @@ export function NutritionSection({
       <Table plan={plan} weeks={weeks}>
         {off.length > 0 && <Heading>Para corregir</Heading>}
         {off.map((l) => (
-          <MetricLine key={l.key} plan={plan} weeks={weeks} line={l} onFix={fix} />
+          <MetricLine key={l.key} plan={plan} line={l} fixing={fixing} />
         ))}
         {met.length > 0 && (
           <Heading open={showMet} onToggle={() => setShowMet(!showMet)}>
             Cumplido ({met.length})
           </Heading>
         )}
-        {showMet &&
-          met.map((l) => <MetricLine key={l.key} plan={plan} weeks={weeks} line={l} onFix={fix} />)}
+        {showMet && met.map((l) => <MetricLine key={l.key} plan={plan} line={l} fixing={fixing} />)}
         {none.length > 0 && (
           <Heading open={showNone} onToggle={() => setShowNone(!showNone)}>
             Sin meta ({none.length})

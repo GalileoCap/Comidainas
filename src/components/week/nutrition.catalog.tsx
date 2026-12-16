@@ -6,7 +6,7 @@ import { NutritionSection } from "./nutrition"
 
 function Week() {
   const { plan, today } = useSample()
-  return <NutritionSection plan={plan} week={weekOf(weekStart(today))} />
+  return <NutritionSection plan={plan} week={weekOf(weekStart(today))} today={today} />
 }
 
 export const entry: Entry = {

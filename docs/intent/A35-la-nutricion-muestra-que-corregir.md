@@ -4,7 +4,7 @@ from: [O5, O11]
 source: owner
 status: decided 2026-12-16
 kind: behaviour
-implemented_by: [src/core/metrics.ts, src/core/nutrition.ts, src/core/nutrition-fixes.ts, src/components/week/nutrition.tsx]
+implemented_by: [src/core/recommend.ts, src/core/metrics.ts, src/core/nutrition.ts, src/core/nutrition-fixes.ts, src/components/week/nutrition.tsx]
 proven_by: [src/core/nutrition.test.ts]
 supersedes: []
 ---
@@ -13,13 +13,14 @@ supersedes: []
 
 La sección de la Semana muestra a las dos personas lado a lado. Cada métrica es una barra por persona: verde si se cumple y roja si falta o sobra, con la palabra "Bien", "Falta" o "Sobra".
 
-- El orden: primero "Para corregir", las métricas que alguno no cumple. Después "Cumplido", y al final "Sin meta", que muestra sólo el valor.
+- El orden: primero "Para corregir", las métricas que alguno no cumple. Después "Cumplido", y al final "Sin meta", que muestra sólo el valor. Los dos últimos grupos arrancan cerrados y se abren con un toque.
 - Las correcciones: debajo de una métrica que no se cumple van las recetas que la corrigen.
   - Si falta, dice "Sumá" y nombra las tres recetas del recetario cuyo plato trae más de eso. A quien no come carne no se le propone una receta con carne.
   - Si sobra, dice "Sacá" y nombra las tres recetas de la semana que más aportaron: lo de un plato por las comidas en que estuvo.
   - Si las dos personas tienen las mismas recetas, van en una línea. Si no, cada línea dice de quién es.
+  - Tocar una receta de "Sumá" la propone en la semana, como lo haría Completar. Un plato va al día después de hoy donde Completar le da más puntaje. Un acompañamiento va al día en que acompaña más platos. Si la semana no tiene lugar, lo avisa.
 - Los números: el valor, la meta y la fuente con su evidencia quedan detrás de un signo de pregunta al lado del nombre. La barra los muestra también al pasar el mouse.
-- Las notas: quedan sólo las que piden hacer algo o avisan un riesgo. Son la carne en una comida de quien no la come, la B12, los alimentos sin datos y los sin fila de la tabla.
+- Las notas: quedan sólo las que piden hacer algo o avisan un riesgo. Son la carne en una comida de quien no la come, los alimentos sin datos y los sin fila de la tabla.
 
 ## Context
 
@@ -35,11 +36,11 @@ El owner, el 2026-12-16, sobre la lista anterior (`A29`, nutrición de la semana
 - Una tarjeta por persona, una abajo de la otra: obliga a bajar para comparar. Se descartó.
 - Elegir la persona con un botón, como estaba: no deja ver la diferencia entre los dos, que `O11` pide.
 - Una fila por métrica con una barra por persona: elegida.
-- Proponer agregar la receta con un botón: queda para después, porque el reparto decide dónde va cada plato y Completar ya propone.
+- "Sumá" que agregue la cocción ya aceptada: se descartó. Queda como propuesta, que se acepta o se cambia como las de Completar.
 
 ## Consequences
 
 - La barra se llena hasta la meta. Una métrica con máximo se llena en verde mientras no lo pasa, y en rojo cuando lo pasa.
-- Las recetas que se proponen no miran si la semana tiene lugar para ellas, ni si se repiten.
+- La lista de "Sumá" no mira si la semana tiene lugar ni si la receta se repite. El lugar se sabe al tocarla.
 - Lo que sobra sólo nombra las recetas de las comidas contadas de esa persona.
 - Las métricas sin meta, como la proteína y la energía, siguen mostrando su número, porque no tienen otra cosa que mostrar.

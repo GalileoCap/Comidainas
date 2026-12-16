@@ -15,7 +15,7 @@ import {
 } from "./model"
 import { weekNutrition } from "./nutrition"
 import { fixesFor } from "./nutrition-fixes"
-import { propose } from "./recommend"
+import { propose, proposeRecipe } from "./recommend"
 
 const day = (s: string): Day => {
   const d = parseDay(s)
@@ -191,4 +191,16 @@ test("a metric off its goal names its fix: the legume recipes when short, none w
     people: { ...DEFAULT_PEOPLE, owner: { name: "Vos", vegetarian: true as const } },
   }
   expect(fix(vegetarian, "legume")).toEqual([lentils.id])
+})
+
+test("Sumá proposes a side on a day where it goes beside a dish, which Completar never proposes", () => {
+  const meat = recipe("bife", [{ ingredient: ingredientId("carne"), amount: 800 }])
+  const salad: Recipe = {
+    ...recipe("ensalada", [{ ingredient: ingredientId("lenteja"), amount: 240 }]),
+    side: true,
+  }
+  const plan: Plan = { ...lunchOf(meat), recipes: [meat, salad] }
+  const next = proposeRecipe(plan, [monday], day("2026-12-13"), salad)
+  const added = next?.cookings.find((c) => c.recipe === salad.id)
+  expect(added).toMatchObject({ day: monday, proposal: {} })
 })

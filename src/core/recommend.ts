@@ -1,6 +1,6 @@
 // The recommender (A4): fill the week's holes with cookings, one at a time, best score first.
 
-import { batches, holes, lost, missingPlates } from "./batches"
+import { batches, holes, lost, mealAt, missingPlates, sidesOf } from "./batches"
 import { type Day, diffDays } from "./days"
 import { removeCooking } from "./edits"
 import { countsToward, weekGoals } from "./goals"
@@ -8,6 +8,7 @@ import {
   type Cooking,
   type CookingId,
   cookingId,
+  MEALS,
   nextId,
   PEOPLE,
   type Person,
@@ -136,15 +137,20 @@ function guidesFor(
 
 type Candidate = Score & { readonly recipe: Recipe; readonly day: Day; readonly mult: number }
 
+/** The recipes Completar can propose: the dishes that fill a meal by themselves. */
+const mains = (plan: Plan): readonly Recipe[] =>
+  plan.recipes.filter((r) => r.kind === "meal" && !r.side)
+
 function best(
   plan: Plan,
   week: readonly Day[],
   days: readonly Day[],
   skip: (c: Candidate) => boolean,
+  recipes: readonly Recipe[] = mains(plan),
 ): Candidate | null {
   let top: Candidate | null = null
   for (const day of days) {
-    for (const recipe of plan.recipes.filter((r) => r.kind === "meal" && !r.side)) {
+    for (const recipe of recipes) {
       for (const mult of MULTS) {
         const s = score(plan, week, recipe, day, mult)
         if (!s) continue
@@ -216,3 +222,50 @@ export const canPropose = (plan: Plan, week: readonly Day[], today: Day): boolea
   propose(plan, week, today).cookings.some(
     (c) => c.proposal !== undefined && !plan.cookings.some((p) => p.id === c.id),
   )
+
+/** How many portions of the simulated side the week's meals take. */
+function sidePortions(sim: Plan, week: readonly Day[]): number {
+  let n = 0
+  for (const day of week)
+    for (const meal of MEALS)
+      for (const s of sidesOf(mealAt(sim, day, meal))) if (s.cooking === SIMULATED) n += s.plates
+  return n
+}
+
+/** The day a side goes with the most meals, as Completar's candidate. */
+function bestSide(
+  plan: Plan,
+  week: readonly Day[],
+  days: readonly Day[],
+  recipe: Recipe,
+): Candidate | null {
+  let top: Candidate | null = null
+  for (const day of days) {
+    const sim = share({
+      ...plan,
+      cookings: [...plan.cookings, { id: SIMULATED, recipe: recipe.id, day, mult: 1 }],
+    })
+    const n = sidePortions(sim, week)
+    if (n > 0 && (!top || n > top.score))
+      top = { score: n, reasons: [`acompaña ${n} plato${n > 1 ? "s" : ""}`], recipe, day, mult: 1 }
+  }
+  return top
+}
+
+/**
+ * Propose one recipe on the day after `today` where it does the most (A35): a dish where Completar
+ * would score it best, a side where it goes with the most meals. Null when no day has room for it.
+ */
+export function proposeRecipe(
+  plan: Plan,
+  week: readonly Day[],
+  today: Day,
+  recipe: Recipe,
+): Plan | null {
+  const shared = share(plan)
+  const days = week.filter((d) => d > today)
+  const c = recipe.side
+    ? bestSide(shared, week, days, recipe)
+    : best(shared, week, days, () => false, [recipe])
+  return c ? addProposal(shared, c) : null
+}

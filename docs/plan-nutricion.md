@@ -57,7 +57,6 @@ Para después de 4d: el hierro, el nutriente de más riesgo para una mujer veget
 ## Después
 
 - Que Completar proponga un acompañamiento ("Suele acompañar", `A31`) cuando falta verdura en la semana.
-- Que "Sumá" de la nutrición de la semana (`A35`) agregue la receta al plan con un toque.
 
 ## Decisiones de la sesión
 

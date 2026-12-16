@@ -13,12 +13,11 @@ supersedes: []
 
 En palabras del owner: "Quiero poder elegir si soy vegetariano o no, y ver cómo cambian las recomendaciones (si es que cambian)".
 
-En Configuración, cada una de las dos personas (`A34`) tiene la marca "Sin carne ni pescado", que es ovolactovegetariano. Para quien la tiene cambian cuatro cosas en su semana:
+En Configuración, cada una de las dos personas (`A34`) tiene la marca "Sin carne ni pescado", que es ovolactovegetariano. Para quien la tiene cambian tres cosas en su semana:
 
 - Legumbres piden al menos 6 comidas por semana, el doble.
 - Frutos secos o semillas piden al menos 3 puñados.
 - Pescado, carne roja y carne procesada no se muestran.
-- La sección avisa que la B12 llega sólo del huevo, los lácteos o un suplemento, y que la app no la mide.
 
 El reparto no sirve una receta con carne, pollo, pescado o fiambre en una comida que come esa persona, y Completar no la propone para esa comida. El resto de las metas no cambia. Los números y las fuentes están en `docs/research/nutricion.md`, sección 6.
 
@@ -35,3 +34,4 @@ La investigación de la fase 4 midió para un adulto que come de todo. La novia 
 ## Consequences
 
 Un archivo exportado antes se lee igual, sin la marca para nadie. Como la marca es "sin carne ni pescado", el texto no cambia según quién sea.
+- La B12: la app no la mide, y la sección no lo avisa. El owner sacó el aviso el 2026-12-16.

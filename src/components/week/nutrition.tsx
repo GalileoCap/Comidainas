@@ -1,15 +1,18 @@
 // The week's nutrition under its days (A10, A35): the two people side by side, each metric as a bar
 // that says whether it is met, short or over, what is off first, and the recipes that fix it.
-import { CircleHelpIcon } from "lucide-react"
+import { ChevronDownIcon, ChevronRightIcon, CircleHelpIcon } from "lucide-react"
 import { type ReactNode, useState } from "react"
+import { recipeById } from "@/core/batches"
 import type { Day } from "@/core/days"
 import { amount } from "@/core/format"
 import type { Metric, MetricKey } from "@/core/metrics"
 import { PEOPLE, type Person, type Plan, type RecipeId } from "@/core/model"
 import { type WeekNutrition, weekNutrition } from "@/core/nutrition"
 import { fixesFor, type Standing, standing } from "@/core/nutrition-fixes"
+import { proposeRecipe } from "@/core/recommend"
+import { act, notify } from "@/effects/store"
 import { cn } from "@/lib/cn"
-import { Chip } from "../controls"
+import { Chip, PlainButton } from "../controls"
 import { Explain, Row, Section, Stack, Text } from "../layout"
 import { PopMenu } from "../pop-menu"
 import { Dish } from "../quantities"
@@ -99,10 +102,12 @@ function Fixes({
   plan,
   weeks,
   line,
+  onAdd,
 }: {
   readonly plan: Plan
   readonly weeks: Weeks
   readonly line: Line
+  readonly onAdd: (r: RecipeId) => void
 }) {
   const groups = new Map<string, { who: Person[]; verb: string; ids: readonly RecipeId[] }>()
   for (const p of PEOPLE) {
@@ -129,9 +134,20 @@ function Fixes({
           : g.verb}
         :
       </Text>
-      {g.ids.map((id) => (
-        <Dish key={id} plan={plan} recipe={id} />
-      ))}
+      {g.ids.map((id) =>
+        g.verb === "Sumá" ? (
+          <PlainButton
+            key={id}
+            title="Proponerla en la semana"
+            className="rounded-md px-1 hover:bg-muted"
+            onClick={() => onAdd(id)}
+          >
+            <Dish plan={plan} recipe={id} />
+          </PlainButton>
+        ) : (
+          <Dish key={id} plan={plan} recipe={id} />
+        ),
+      )}
       {g.ids.length === 0 && <Text tone="muted">ninguna receta del recetario lo trae</Text>}
     </span>
   ))
@@ -141,10 +157,12 @@ function MetricLine({
   plan,
   weeks,
   line,
+  onAdd,
 }: {
   readonly plan: Plan
   readonly weeks: Weeks
   readonly line: Line
+  readonly onAdd: (r: RecipeId) => void
 }) {
   return (
     <div className="col-span-full grid grid-cols-subgrid items-center gap-y-1 border-b py-2">
@@ -152,7 +170,7 @@ function MetricLine({
       {PEOPLE.map((p) => (
         <Gauge key={p} m={line.of[p]} />
       ))}
-      <Fixes plan={plan} weeks={weeks} line={line} />
+      <Fixes plan={plan} weeks={weeks} line={line} onAdd={onAdd} />
     </div>
   )
 }
@@ -219,8 +237,30 @@ function Table({
   )
 }
 
-function Heading({ children }: { readonly children: ReactNode }) {
-  return <h3 className="col-span-full pt-3 font-semibold">{children}</h3>
+/** A group's heading, which opens and closes the group when it has `onToggle`. */
+function Heading({
+  open,
+  onToggle,
+  children,
+}: {
+  readonly open?: boolean
+  readonly onToggle?: () => void
+  readonly children: ReactNode
+}) {
+  if (!onToggle) return <h3 className="col-span-full pt-3 font-semibold">{children}</h3>
+  const Icon = open ? ChevronDownIcon : ChevronRightIcon
+  return (
+    <h3 className="col-span-full pt-3">
+      <PlainButton
+        aria-expanded={open}
+        className="inline-flex items-center gap-1 font-semibold"
+        onClick={onToggle}
+      >
+        <Icon className="size-4" />
+        {children}
+      </PlainButton>
+    </h3>
+  )
 }
 
 /** What the week could not count or should know, for each person. */
@@ -232,10 +272,6 @@ function notesOf(plan: Plan, weeks: Weeks): readonly string[] {
     if (n.meatMeals > 0)
       out.add(
         `${info.name} no come carne ni pescado, y ${n.meatMeals === 1 ? "una comida suya tiene" : `${n.meatMeals} comidas suyas tienen`}.`,
-      )
-    if (info.vegetarian)
-      out.add(
-        `Sin carne ni pescado, la vitamina B12 llega sólo del huevo, los lácteos o un suplemento, y la app no la mide (Melina 2016, evidencia fuerte).`,
       )
     if (n.missing.length > 0)
       out.add(`Faltan los datos de ${n.missing.join(", ")}: cargalos en Configuración.`)
@@ -250,11 +286,23 @@ function notesOf(plan: Plan, weeks: Weeks): readonly string[] {
 export function NutritionSection({
   plan,
   week,
+  today,
 }: {
   readonly plan: Plan
   readonly week: readonly Day[]
+  /** Proposals go on the days after it, as Completar's do. */
+  readonly today: Day
 }) {
   const [scaled, setScaled] = useState(true)
+  const [showMet, setShowMet] = useState(false)
+  const [showNone, setShowNone] = useState(false)
+  const add = (id: RecipeId): void => {
+    const r = recipeById(plan, id)
+    if (!r) return
+    const next = proposeRecipe(plan, week, today, r)
+    if (next) act(() => next)
+    else notify(`La semana no tiene lugar para ${r.name}`)
+  }
   const weeks: Weeks = {
     owner: weekNutrition(plan, week, { scaled, person: "owner" }),
     partner: weekNutrition(plan, week, { scaled, person: "partner" }),
@@ -283,16 +331,21 @@ export function NutritionSection({
       <Table plan={plan} weeks={weeks}>
         {off.length > 0 && <Heading>Para corregir</Heading>}
         {off.map((l) => (
-          <MetricLine key={l.key} plan={plan} weeks={weeks} line={l} />
+          <MetricLine key={l.key} plan={plan} weeks={weeks} line={l} onAdd={add} />
         ))}
-        {met.length > 0 && <Heading>Cumplido</Heading>}
-        {met.map((l) => (
-          <MetricLine key={l.key} plan={plan} weeks={weeks} line={l} />
-        ))}
-        {none.length > 0 && <Heading>Sin meta</Heading>}
-        {none.map((l) => (
-          <ValueLine key={l.key} plan={plan} line={l} />
-        ))}
+        {met.length > 0 && (
+          <Heading open={showMet} onToggle={() => setShowMet(!showMet)}>
+            Cumplido ({met.length})
+          </Heading>
+        )}
+        {showMet &&
+          met.map((l) => <MetricLine key={l.key} plan={plan} weeks={weeks} line={l} onAdd={add} />)}
+        {none.length > 0 && (
+          <Heading open={showNone} onToggle={() => setShowNone(!showNone)}>
+            Sin meta ({none.length})
+          </Heading>
+        )}
+        {showNone && none.map((l) => <ValueLine key={l.key} plan={plan} line={l} />)}
       </Table>
       {notesOf(plan, weeks).map((s) => (
         <Explain key={s}>{s}</Explain>

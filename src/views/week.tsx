@@ -122,7 +122,7 @@ export function WeekView({
           <DayRow key={d} plan={plan} day={d} today={today} onCook={onCook} onOther={other} />
         ))}
       </DayRows>
-      <NutritionSection plan={plan} week={days} />
+      <NutritionSection plan={plan} week={days} today={today} />
       {drawer && <RecipeDrawer plan={plan} onClose={() => setDrawer(false)} />}
     </Page>
   )

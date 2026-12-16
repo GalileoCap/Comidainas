@@ -24,10 +24,15 @@ export function RecipesSplit({
 }) {
   return (
     <div className="md:grid md:h-full md:grid-cols-[300px_1fr]">
-      <div className={cn("px-4 py-6 md:overflow-auto md:border-r", reading && "max-md:hidden")}>
+      <div
+        className={cn(
+          "relative px-4 py-6 md:overflow-auto md:border-r",
+          reading && "max-md:hidden",
+        )}
+      >
         {list}
       </div>
-      <div className={cn("@container md:overflow-auto", !reading && "max-md:hidden")}>
+      <div className={cn("relative @container md:overflow-auto", !reading && "max-md:hidden")}>
         <div className="mx-4 mt-3.5 md:hidden">
           <LinkButton onClick={() => go({ screen: "recipes", recipe: null })}>‹ Recetas</LinkButton>
         </div>

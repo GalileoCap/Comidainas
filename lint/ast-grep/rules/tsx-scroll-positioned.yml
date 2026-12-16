@@ -1,0 +1,18 @@
+id: tsx-scroll-positioned
+language: tsx
+severity: error
+message: >-
+  A box that scrolls is also positioned (`relative`, `absolute`, `fixed` or `sticky`). Otherwise an
+  absolute child inside it, such as an `sr-only` input, is placed against the page, makes the
+  document taller than the screen, and a scroll over the navigation or a popover moves the whole app.
+files:
+  - src/**
+rule:
+  kind: string_fragment
+  regex: "(^|\\s)([a-z]+:)?overflow(-[xy])?-(auto|scroll)(\\s|$)"
+  not:
+    regex: "(^|\\s)([a-z]+:)?(relative|absolute|fixed|sticky)(\\s|$)"
+  inside:
+    stopBy: end
+    kind: jsx_attribute
+    has: { kind: property_identifier, regex: "(^className$)|(ClassName$)" }

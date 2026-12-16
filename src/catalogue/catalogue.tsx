@@ -34,7 +34,7 @@ export function CatalogueView({ slug }: { readonly slug: string | null }) {
   const theme = useTheme()
   return (
     <div data-catalogue={SENTINEL} className="md:grid md:h-dvh md:grid-cols-[260px_1fr]">
-      <nav className="flex flex-col gap-1 overflow-auto bg-muted px-3 py-5 md:border-r">
+      <nav className="relative flex flex-col gap-1 overflow-auto bg-muted px-3 py-5 md:border-r">
         <a
           href={routeHash({ screen: "today", day: null })}
           className="mb-2 inline-flex items-center gap-1.5 px-2 text-small text-muted-foreground hover:text-foreground"
@@ -69,7 +69,7 @@ export function CatalogueView({ slug }: { readonly slug: string | null }) {
           )
         })}
       </nav>
-      <main className="overflow-auto px-4.5 py-7 md:px-10">
+      <main className="relative overflow-auto px-4.5 py-7 md:px-10">
         <div className="mb-5 flex gap-1.5">
           {THEMES.map(([t, text]) => (
             <Chip key={t} on={theme === t} onClick={() => setTheme(t)}>
@@ -106,7 +106,7 @@ function VariantBox({ variant: v }: { readonly variant: Entry["variants"][number
       {/* A transform makes the box the frame of what is fixed inside it. */}
       <div
         className={cn(
-          "transform-gpu overflow-auto rounded-xl border border-dashed border-foreground/25 bg-background p-4",
+          "relative transform-gpu overflow-auto rounded-xl border border-dashed border-foreground/25 bg-background p-4",
           v.tall && "h-120",
         )}
       >

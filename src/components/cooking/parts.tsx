@@ -23,8 +23,10 @@ export function CookingFrame({
   return (
     <div className="fixed inset-0 z-20 overflow-auto bg-background md:grid md:grid-cols-[1fr_320px] md:grid-rows-[auto_1fr] md:overflow-hidden">
       {bar}
-      <div className="px-4 pt-3.5 pb-24 md:overflow-auto md:px-12 md:pt-5 md:pb-32">{children}</div>
-      <div className="bg-side px-4 pt-5 pb-24 text-side-foreground md:overflow-auto md:p-5.5">
+      <div className="relative px-4 pt-3.5 pb-24 md:overflow-auto md:px-12 md:pt-5 md:pb-32">
+        {children}
+      </div>
+      <div className="relative bg-side px-4 pt-5 pb-24 text-side-foreground md:overflow-auto md:p-5.5">
         {side}
       </div>
       {ringing}

@@ -68,7 +68,7 @@ function OptionList({
           e.preventDefault()
         }}
       />
-      <div className="max-h-64 overflow-auto">
+      <div className="relative max-h-64 overflow-auto">
         {lines === 0 && <span className="block px-2 py-1 text-muted-foreground">Nada</span>}
         {found.map(([v, t], k) => (
           <PlainButton

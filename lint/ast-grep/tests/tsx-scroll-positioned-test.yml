@@ -1,0 +1,9 @@
+id: tsx-scroll-positioned
+valid:
+  - 'const a = <main className="relative min-w-0 overflow-auto" />'
+  - 'const a = <aside className="fixed inset-0 overflow-auto" />'
+  - 'const a = <div className={cn("px-4 md:relative md:overflow-auto", on && "hidden")} />'
+  - 'const a = <div className="overflow-hidden" />'
+invalid:
+  - 'const a = <main className="min-w-0 overflow-auto" />'
+  - 'const a = <div className={cn("px-4 md:overflow-y-auto", on && "hidden")} />'

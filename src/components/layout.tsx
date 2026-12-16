@@ -20,7 +20,7 @@ export function Shell({ children }: { readonly children: ReactNode }) {
 
 /** Where the screen goes, scrolling on its own. */
 export function Main({ children }: { readonly children: ReactNode }) {
-  return <main className="min-w-0 overflow-auto">{children}</main>
+  return <main className="relative min-w-0 overflow-auto">{children}</main>
 }
 
 /** The space between things, from touching to apart. */

@@ -65,7 +65,7 @@ export function PopMenu({
           "w-[min(20rem,calc(100vw-1rem))] gap-0.5 text-body",
           wide
             ? "max-h-[min(35rem,var(--radix-popover-content-available-height))] overflow-hidden p-0"
-            : "max-h-[min(70vh,var(--radix-popover-content-available-height))] overflow-auto p-3",
+            : "relative max-h-[min(70vh,var(--radix-popover-content-available-height))] overflow-auto p-3",
         )}
         // The menu is a portal, but React still bubbles its events to the anchor.
         onClick={(e) => e.stopPropagation()}
@@ -129,7 +129,7 @@ export function MenuHead({ children }: { readonly children: ReactNode }) {
 }
 
 export function MenuList({ children }: { readonly children: ReactNode }) {
-  return <div className="min-h-0 overflow-auto px-2.5 pt-1.5 pb-2.5">{children}</div>
+  return <div className="relative min-h-0 overflow-auto px-2.5 pt-1.5 pb-2.5">{children}</div>
 }
 
 export function MenuFoot({ children }: { readonly children: ReactNode }) {

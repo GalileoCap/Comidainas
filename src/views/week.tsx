@@ -10,7 +10,7 @@ import { holes, missingPlates } from "@/core/batches"
 import { addDays, type Day, weekOf } from "@/core/days"
 import { acceptAll, discardAll } from "@/core/edits"
 import { span } from "@/core/format"
-import { weekGoals } from "@/core/goals"
+import { goalName, weekGoals } from "@/core/goals"
 import type { Cooking, Plan } from "@/core/model"
 import { another, canPropose, proposalKey, propose } from "@/core/recommend"
 import { useKeys } from "@/effects/keys"
@@ -64,7 +64,7 @@ export function WeekView({
   const goalFacts: readonly Fact[] = goals.map((g) => ({
     icon: g.met ? CheckIcon : TriangleAlertIcon,
     tone: g.met ? "good" : "bad",
-    before: g.which,
+    before: goalName(plan, g),
     figure: `${g.count}${g.min !== undefined ? `/${g.min}` : ""}${g.max !== undefined ? ` máx ${g.max}` : ""}`,
     about: "Meta de la semana",
   }))

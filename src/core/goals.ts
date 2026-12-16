@@ -1,8 +1,8 @@
 // Weekly goals: how many of the week's cookings count toward each.
 
-import { batches } from "./batches"
+import { batches, recipeById } from "./batches"
 import type { Day } from "./days"
-import type { Goal, Plan, Recipe } from "./model"
+import { type Goal, type Plan, type Recipe, recipeId } from "./model"
 
 export type GoalState = Goal & { readonly count: number; readonly met: boolean }
 
@@ -18,3 +18,12 @@ export function weekGoals(plan: Plan, week: readonly Day[]): readonly GoalState[
     return { ...goal, count, met }
   })
 }
+
+/**
+ * What a goal is shown as: its category, or its recipe's name. A goal over a recipe the plan does
+ * not have, which only an imported file can bring, shows the recipe's id.
+ */
+export const goalName = (plan: Plan, goal: Goal): string =>
+  goal.counts === "category"
+    ? goal.which
+    : (recipeById(plan, recipeId(goal.which))?.name ?? goal.which)

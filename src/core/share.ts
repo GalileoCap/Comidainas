@@ -2,7 +2,8 @@
 
 import { type Batch, batches, covered, edible, free, lastDay, mealAt, sidesOf } from "./batches"
 import { addDays, type Day } from "./days"
-import { MEALS, type Plan, plates, type Serving, withMeal } from "./model"
+import { MEALS, type MealEntry, type Plan, plates, type Serving, withMeal } from "./model"
+import { dinersOf, hasMeat, hasVianda, vegetarianAt } from "./people"
 
 /** The days some meal batch can be eaten on, in order. */
 function span(bs: readonly Batch[]): readonly Day[] {
@@ -17,7 +18,8 @@ function span(bs: readonly Batch[]): readonly Day[] {
 
 /**
  * Fill every meal at home that lacks plates, in meal order, from the batches edible that day.
- * Then serve a side beside the dishes of each meal that has none (A31). Meals chosen by hand keep
+ * Then serve a side beside the dishes of each meal that has none (A31). A meal takes only the batches
+ * that fit it (A34). Meals chosen by hand keep
  * what they have, and one left empty is filled like any other. Snacks and cookings the owner took
  * plates out of are not shared out.
  */
@@ -26,6 +28,15 @@ export const share = (plan: Plan): Plan => shareSides(shareMains(plan))
 /** The batches the automatic share hands out: meal recipes, which the owner left to it. */
 const shared = (plan: Plan): readonly Batch[] =>
   batches(plan).filter((b) => !b.snack && !b.cooking.manual)
+
+/**
+ * Whether a meal can take a batch (A34): none with meat where a vegetarian eats, and one cooked a
+ * day before when someone takes the meal to work in the morning.
+ */
+const fits = (plan: Plan, entry: MealEntry, b: Batch, day: Day): boolean =>
+  edible(b, day) &&
+  !(vegetarianAt(plan, entry) && hasMeat(plan, b.recipe)) &&
+  !(hasVianda(entry) && b.cooking.day >= day)
 
 /** Batches by how soon they expire, the one with fewer free plates first on a tie. */
 const soonest = (plan: Plan, bs: readonly Batch[]): readonly Batch[] =>
@@ -49,13 +60,13 @@ function shareSides(plan: Plan): Plan {
         now,
         bs.filter(
           (x) =>
-            edible(x, day) &&
+            fits(now, held, x, day) &&
             free(now, x) > 0 &&
             !held.servings.some((s) => s.cooking === x.cooking.id),
         ),
       )[0]
       if (!b) continue
-      const n = Math.min(held.diners, free(out, b))
+      const n = Math.min(dinersOf(held.eaters), free(out, b))
       out = withMeal(out, day, meal, {
         ...held,
         sides: [{ cooking: b.cooking.id, plates: plates(n) }],
@@ -74,17 +85,17 @@ function shareMains(plan: Plan): Plan {
       if (held.where !== "home" || (held.manual && held.servings.length > 0)) continue
       const entry = {
         where: held.where,
-        diners: held.diners,
+        eaters: held.eaters,
         servings: held.servings,
         ...(held.sides && { sides: held.sides }),
       }
-      let need = entry.diners - covered(entry)
+      let need = dinersOf(entry.eaters) - covered(entry)
       if (need <= 0) continue
       const servings: Serving[] = [...entry.servings]
       const now = out
       const candidates = soonest(
         now,
-        bs.filter((b) => edible(b, day)),
+        bs.filter((b) => fits(now, entry, b, day)),
       )
       for (const b of candidates) {
         const n = Math.min(need, free(out, b))

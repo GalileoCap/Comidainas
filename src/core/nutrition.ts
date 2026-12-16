@@ -1,5 +1,5 @@
-// The week's nutrition for the owner (A10): what one plate of each meal at home brings, by food
-// group, against the weekly goals of docs/research/nutricion.md, section 5.
+// The week's nutrition of each person (A10, A34): what one plate of each meal they eat from home
+// brings, by food group, against the weekly goals of docs/research/nutricion.md, sections 5 and 6.
 
 import { mealAt, recipeById, sidesOf } from "./batches"
 import type { Day } from "./days"
@@ -9,11 +9,12 @@ import {
   type IngredientId,
   MEALS,
   type Per100g,
+  type Person,
   type Plan,
-  type Recipe,
   type Serving,
   type VegGroup,
 } from "./model"
+import { dinersOf, MEATS } from "./people"
 
 /** Grams of one portion of vegetable or fruit: the WHO's 400 g a day are about 5 portions. */
 export const PORTION_GRAMS = 80
@@ -50,18 +51,6 @@ function addTo<K>(m: Map<K, number>, k: K, n: number): void {
 /** What a map holds for `k`: nothing when it holds no entry. */
 const sumOf = <K>(m: ReadonlyMap<K, number>, k: K): number => m.get(k) ?? NOTHING
 
-/** The groups a vegetarian does not eat. */
-const MEATS: readonly FoodGroup[] = ["redMeat", "poultry", "fish", "processedMeat"]
-
-/** Whether a recipe has meat or fish, which a vegetarian does not eat (A33). */
-export const hasMeat = (plan: Plan, recipe: Recipe): boolean =>
-  recipe.ingredients.some((ri) => {
-    const ing = plan.ingredients[ri.ingredient]
-    return (
-      ing?.kind === "food" && ing.nutrition !== undefined && MEATS.includes(ing.nutrition.group)
-    )
-  })
-
 /** Units whose amount is already grams, or millilitres read as grams. */
 const GRAMS_PER: Readonly<Record<string, number>> = { g: 1, kg: 1000, ml: 1, l: 1000 }
 
@@ -97,12 +86,12 @@ export function withGroup(food: Food, group: FoodGroup | null): Food {
 /** The subgroup a food turned vegetable starts with. */
 export const DEFAULT_VEG: VegGroup = "otherVeg"
 
-/** What the owner's plate of a meal brings, ingredient by ingredient. */
+/** What a plate of a meal brings, ingredient by ingredient. */
 type Plate = ReadonlyMap<IngredientId, number>
 
 /**
- * The owner's plate of a meal at home: one plate, the average of the dishes that fill the meal,
- * and a portion of each side. Null for a meal out, ordered, or with nothing served.
+ * A plate of a meal at home, the same for everyone who eats it: the average of the dishes that
+ * fill the meal, and a portion of each side. Null for a meal out, ordered, or with nothing served.
  */
 function plateAt(plan: Plan, day: Day, meal: (typeof MEALS)[number]): Plate | null {
   const entry = mealAt(plan, day, meal)
@@ -120,7 +109,7 @@ function plateAt(plan: Plan, day: Day, meal: (typeof MEALS)[number]): Plate | nu
   }
   for (const s of entry.servings) add(s, s.plates / total)
   // A side is one portion per diner, so the owner's is a whole one when there are enough.
-  for (const s of sides) add(s, Math.min(1, s.plates / entry.diners))
+  for (const s of sides) add(s, Math.min(1, s.plates / dinersOf(entry.eaters)))
   return out
 }
 
@@ -223,6 +212,8 @@ export type WeekNutrition = {
   readonly meals: number
   /** Meals eaten out or ordered: nothing is known of them. */
   readonly unknownMeals: number
+  /** Meals a vegetarian eats with meat or fish on the plate. */
+  readonly meatMeals: number
   /** Foods eaten this week with no nutrition loaded, or no grams for their unit, by name. */
   readonly missing: readonly string[]
   /** Foods weighed this week with no row of the table: fiber, protein, kcal and sodium miss them. */
@@ -388,15 +379,16 @@ const whole = (n: number | null): number | null => (n === null ? null : Math.rou
 const grams = (mg: number | null): number | null => (mg === null ? null : round(mg / MG_PER_G))
 
 /**
- * The week's nutrition for the owner, a plate per meal at home. Scaled, each goal is for the meals
- * counted (A32): the guides' are for every lunch and dinner of the week, and a meal out or one
- * with nothing served would count as one eaten empty.
+ * A person's week (A34): a plate per meal eaten at home or taken to work, and an empty one per meal
+ * skipped. A meal eaten out or ordered is not known, and neither counts nor adds. Scaled, each
+ * goal is for the meals counted (A32): the guides' are for every lunch and dinner of the week.
  */
 export function weekNutrition(
   plan: Plan,
   week: readonly Day[],
-  scale: { readonly scaled: boolean },
+  scale: { readonly scaled: boolean; readonly person: Person },
 ): WeekNutrition {
+  const vegetarian = plan.people[scale.person].vegetarian === true
   const sum = new Map<FoodGroup, number>()
   const veg = new Map<VegGroup, number>()
   const meals = new Map<FoodGroup, number>()
@@ -408,14 +400,24 @@ export function weekNutrition(
   let counted = 0
   let unknownMeals = 0
   let ultraMeals = 0
+  let meatMeals = 0
   for (const day of week) {
     for (const meal of MEALS) {
       const entry = mealAt(plan, day, meal)
-      if (entry.where !== "home") unknownMeals++
+      const presence = entry.eaters[scale.person]
+      if (presence === "skip") {
+        counted++
+        continue
+      }
+      if (presence === "out" || entry.where !== "home") {
+        unknownMeals++
+        continue
+      }
       const plate = plateAt(plan, day, meal)
       if (!plate) continue
       counted++
       const w = weigh(plan, plate)
+      if (vegetarian && MEATS.some((m) => sumOf(w.group, m) > 0)) meatMeals++
       for (const [g, n] of w.group) {
         addTo(sum, g, n)
         if (n >= MEAL_GRAMS) addTo(meals, g, 1)
@@ -455,7 +457,6 @@ export function weekNutrition(
   }
   const possible = week.length * MEALS.length
   const by = scale.scaled && counted > 0 ? counted / possible : WHOLE_WEEK
-  const vegetarian = plan.vegetarian === true
   const metrics = METRIC_KEYS.filter((k) => !(vegetarian && NOT_VEGETARIAN.includes(k))).map((k) =>
     metric((vegetarian && VEGETARIAN[k]) || DEFINITIONS[k], k, values[k], by),
   )
@@ -469,6 +470,7 @@ export function weekNutrition(
     counted,
     meals: possible,
     unknownMeals,
+    meatMeals,
     missing: names(unknown),
     untabled: names(untabled),
   }

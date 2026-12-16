@@ -1,14 +1,15 @@
-// The menu of a meal: which batch it eats and which goes along (A31), or which dish is ordered, how
-// many eat, at home or out.
-import { BikeIcon, CircleDotIcon, UserIcon } from "lucide-react"
+// The menu of a meal: which batch it eats and which goes along (A31), or which dish is ordered, who
+// has it and how (A34), at home or out.
+import { BikeIcon, CircleDotIcon } from "lucide-react"
 import { choosable, free, mealAt, sidesOf } from "@/core/batches"
 import type { Day } from "@/core/days"
-import { accompany, autoShare, choose, eatHome, eatOut, order, setDiners } from "@/core/edits"
+import { accompany, autoShare, choose, eatHome, eatOut, order, setEaters } from "@/core/edits"
 import { MEAL_NAME, short } from "@/core/format"
 import type { Meal, Plan, RecipeId } from "@/core/model"
 import { act } from "@/effects/store"
+import { EatersFields } from "./eaters"
 import { MenuItem, MenuLine, MenuSep, MenuTitle } from "./pop-menu"
-import { Dish, Qty, Stepper } from "./quantities"
+import { Dish, Qty } from "./quantities"
 
 export function MealOptions({
   plan,
@@ -37,7 +38,7 @@ export function MealOptions({
           </MenuLine>
         )}
         <MenuItem onClick={() => act((p) => eatHome(p, day, meal))}>
-          {entry.where === "order" ? "No pedimos" : "Como en casa"}
+          {entry.where === "order" ? "No pedimos" : "Comemos en casa"}
         </MenuItem>
       </>
     )
@@ -92,25 +93,21 @@ export function MealOptions({
         </MenuItem>
       ))}
       <MenuSep />
-      <MenuLine>
-        <span className="inline-flex items-center gap-2">
-          <UserIcon className="size-4" />
-          Personas
-        </span>
-        <Stepper
-          value={entry.diners}
-          min={1}
-          label="Personas"
-          onValue={(n) => act((p) => setDiners(p, day, meal, n))}
+      <div className="px-2 py-1.5">
+        <EatersFields
+          plan={plan}
+          eaters={entry.eaters}
+          label={`${short(day)}, ${MEAL_NAME[meal].toLowerCase()}`}
+          onEaters={(e) => act((p) => setEaters(p, day, meal, e))}
         />
-      </MenuLine>
+      </div>
       <MenuItem
         onClick={() => {
           act((p) => eatOut(p, day, meal))
           close()
         }}
       >
-        Como afuera
+        Comemos afuera
       </MenuItem>
       {entry.manual && (
         <MenuItem onClick={() => act((p) => autoShare(p, day, meal))}>Reparto automático</MenuItem>

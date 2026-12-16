@@ -4,7 +4,6 @@
 import { addDays, type Day } from "@/core/days"
 import {
   cookingId,
-  diners,
   emptyPlan,
   type Ingredient,
   ingredientId,
@@ -197,12 +196,12 @@ export function samplePlan(today: Day): Plan {
   }
   const out = withMeal(base, addDays(today, 1), "dinner", {
     where: "out",
-    diners: diners(2),
+    eaters: { owner: "home", partner: "home", guests: 0 },
     note: "cumpleaños",
   })
   return withMeal(out, addDays(today, 2), "dinner", {
     where: "order",
-    diners: diners(2),
+    eaters: { owner: "home", partner: "home", guests: 0 },
     recipe: recipeId("tequenos"),
   })
 }

@@ -30,7 +30,7 @@ El peso del owner en Configuración, y la proteína en g/kg con mínimo 0,8. Nec
 
 ## 4d: dos personas
 
-El owner y su novia. Ella es vegetariana y almuerza en el trabajo, y a veces no almuerza. El owner quiere modelarlo y ver la nutrición de cada uno, y se arma para este caso: dos personas fijas, más invitados. Lo propone el objetivo nuevo "Sé si la semana de cada uno de los dos cumple las recomendaciones" (de `G2`, `G1`), que espera la aprobación del owner.
+El owner y su novia. Ella es vegetariana y almuerza en el trabajo, y a veces no almuerza. El owner quiere modelarlo y ver la nutrición de cada uno, y se arma para este caso: dos personas fijas, más invitados. Responde a `O11` (sé si la semana de cada uno de los dos cumple las recomendaciones), aprobado el 2026-12-16.
 
 Decisiones del owner del 2026-12-16:
 
@@ -49,6 +49,8 @@ Cómo queda, propuesto por la sesión:
 4. En una comida en casa los dos comen lo mismo: el promedio de los platos de la comida. La vianda de ella es un plato de lo que se cocinó.
 5. Completar sólo propone recetas sin carne para las comidas de ella, también la vianda. El reparto no sirve una tanda con carne en una comida de ella, y si una tiene carne, la Semana lo avisa.
 6. La Semana muestra la nutrición de cada uno, con sus metas y su escala. Va junto con el rediseño de la sección que el owner va a pedir.
+
+La tanda quedó hecha el 2026-12-16 (`A34`), menos la vista lado a lado del paso 6: hoy la Semana elige de quién mostrar la nutrición. La marca de vegetariano se llama "Sin carne ni pescado" y es de cada persona (`A33`).
 
 Para después de 4d: el hierro, el nutriente de más riesgo para una mujer vegetariana (`docs/research/nutricion.md`, sección 3, "Para después"). FDC lo trae, así que sumarlo a la tabla cuesta poco.
 

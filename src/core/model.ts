@@ -6,7 +6,7 @@ export type CookingId = string & { readonly __brand: "CookingId" }
 export type IngredientId = string & { readonly __brand: "IngredientId" }
 /** A count of plates: what a batch yields or a meal receives. */
 export type Plates = number & { readonly __brand: "Plates" }
-/** A count of people at a meal. */
+/** A count of plates a meal at home needs: the people eating from home and the guests. */
 export type Diners = number & { readonly __brand: "Diners" }
 
 export const recipeId = (s: string): RecipeId => s as RecipeId
@@ -18,6 +18,27 @@ export const diners = (n: number): Diners => n as Diners
 
 export type Meal = "lunch" | "dinner"
 export const MEALS: readonly Meal[] = ["lunch", "dinner"]
+
+/** The two people the plan is for (A34): the owner and the owner's partner. */
+export type Person = "owner" | "partner"
+export const PEOPLE: readonly Person[] = ["owner", "partner"]
+
+/**
+ * How a person has a meal (A34): at home, from home at work (a vianda), out, or not at all. A vianda
+ * takes a plate like eating at home.
+ */
+export type Presence = "home" | "vianda" | "out" | "skip"
+export const PRESENCES: readonly Presence[] = ["home", "vianda", "out", "skip"]
+
+/** Who has a meal: each person's presence, and the guests, who take plates and count nothing. */
+export type Eaters = {
+  readonly owner: Presence
+  readonly partner: Presence
+  readonly guests: number
+}
+
+/** A person's name, and whether they eat no meat or fish (A33). */
+export type PersonInfo = { readonly name: string; readonly vegetarian?: true }
 
 /**
  * A meal recipe goes to lunches and dinners. A snack is cooked and kept apart from the meals (A13).
@@ -162,7 +183,7 @@ export type Serving = { readonly cooking: CookingId; readonly plates: Plates }
 export type MealEntry =
   | {
       readonly where: "home"
-      readonly diners: Diners
+      readonly eaters: Eaters
       /** The dishes that fill the meal: one plate per diner between them. */
       readonly servings: readonly Serving[]
       /** Dishes that go along with them, one portion per diner on top, filling nothing (A31). */
@@ -170,9 +191,10 @@ export type MealEntry =
       /** Chosen by hand: the automatic share leaves it alone. */
       readonly manual?: true
     }
-  | { readonly where: "out"; readonly diners: Diners; readonly note?: string }
+  /** Nobody eats it from home. The eaters are kept for when it is back at home. */
+  | { readonly where: "out"; readonly eaters: Eaters; readonly note?: string }
   /** Eaten at home, ordered ready: it needs no plates (A25). */
-  | { readonly where: "order"; readonly diners: Diners; readonly recipe: RecipeId }
+  | { readonly where: "order"; readonly eaters: Eaters; readonly recipe: RecipeId }
 
 export type MealKey = `${string}|${Meal}`
 export const mealKey = (day: Day, meal: Meal): MealKey => `${day}|${meal}`
@@ -201,15 +223,15 @@ export type Plan = {
   readonly seq: number
   readonly noShopWeekdays: readonly Weekday[]
   readonly noCookDays: readonly Day[]
-  /** The usual diners of each meal, by weekday. */
-  readonly diners: WeekDiners
+  /** The two people the plan is for (A34). */
+  readonly people: Readonly<Record<Person, PersonInfo>>
+  /** Who usually has each meal, by weekday. */
+  readonly eaters: WeekEaters
   /** The kitchen's utensils, one of each, sorted. */
   readonly utensils: readonly string[]
   readonly ingredients: Readonly<Record<IngredientId, Ingredient>>
   readonly recipes: readonly Recipe[]
   readonly goals: readonly Goal[]
-  /** The owner eats no meat or fish, eggs and dairy yes (A33). */
-  readonly vegetarian?: true
   readonly cookings: readonly Cooking[]
   /** Only the meals that differ from the default: at home with the usual diners and nothing served. */
   readonly meals: Readonly<Record<MealKey, MealEntry>>
@@ -217,11 +239,11 @@ export type Plan = {
   readonly bought: readonly string[]
 }
 
-export type MealDiners = Readonly<Record<Meal, Diners>>
-export type WeekDiners = Readonly<Record<Weekday, MealDiners>>
+export type MealEaters = Readonly<Record<Meal, Eaters>>
+export type WeekEaters = Readonly<Record<Weekday, MealEaters>>
 
-/** The same diners every day of the week. */
-export const everyDay = (d: MealDiners): WeekDiners => ({
+/** The same eaters every day of the week. */
+export const everyDay = (d: MealEaters): WeekEaters => ({
   0: d,
   1: d,
   2: d,
@@ -231,7 +253,16 @@ export const everyDay = (d: MealDiners): WeekDiners => ({
   6: d,
 })
 
-export const DEFAULT_DINERS: WeekDiners = everyDay({ lunch: diners(1), dinner: diners(2) })
+/** The owner's case (A34): the partner lunches at work, and both have dinner at home. */
+export const DEFAULT_EATERS: WeekEaters = everyDay({
+  lunch: { owner: "home", partner: "out", guests: 0 },
+  dinner: { owner: "home", partner: "home", guests: 0 },
+})
+
+export const DEFAULT_PEOPLE: Readonly<Record<Person, PersonInfo>> = {
+  owner: { name: "Vos" },
+  partner: { name: "Ella" },
+}
 
 export const DEFAULT_UTENSILS: readonly string[] = [
   "bowl",
@@ -251,7 +282,8 @@ export const emptyPlan = (): Plan => ({
   seq: 0,
   noShopWeekdays: [],
   noCookDays: [],
-  diners: DEFAULT_DINERS,
+  people: DEFAULT_PEOPLE,
+  eaters: DEFAULT_EATERS,
   utensils: DEFAULT_UTENSILS,
   ingredients: {},
   recipes: [],

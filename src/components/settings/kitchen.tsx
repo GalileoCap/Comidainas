@@ -1,11 +1,10 @@
-// The kitchen as Configuración edits it: the diners of each meal, the utensils and the ingredients,
-// with what the week's nutrition reads from each.
+// The kitchen as Configuración edits it: the utensils and the ingredients, with what the week's
+// nutrition reads from each.
 import { XIcon } from "lucide-react"
 import { type ReactNode, useState } from "react"
 import { Button } from "@/components/ui/button"
 import type { Weekday } from "@/core/days"
-import { MEAL_NAME, WEEKDAY_LONG } from "@/core/format"
-import { type Ingredient, type IngredientId, ingredientId, MEALS, type Plan } from "@/core/model"
+import { type Ingredient, type IngredientId, ingredientId, type Plan } from "@/core/model"
 import { NEW_INGREDIENT, UNITS } from "@/core/recipes"
 import {
   addUtensil,
@@ -13,7 +12,6 @@ import {
   removeUtensil,
   renameIngredient,
   setIngredient,
-  setUsualDiners,
 } from "@/core/settings"
 import { act, notify } from "@/effects/store"
 import {
@@ -24,7 +22,7 @@ import {
   SelectField,
   TextField,
 } from "../controls"
-import { Explain, Text } from "../layout"
+import { Explain } from "../layout"
 import { NutritionFields } from "./nutrition-fields"
 
 /** The week as the Semana shows it, Monday first. */
@@ -34,40 +32,6 @@ const KINDS: readonly Option[] = [
   ["food", "Se compra"],
   ["spice", "Especia"],
 ]
-
-/** The usual diners of each meal, a row per weekday. */
-export function DinersTable({ plan }: { readonly plan: Plan }) {
-  return (
-    <div className="grid max-w-xs grid-cols-[1fr_auto_auto] items-center gap-x-4 gap-y-1.5">
-      <span />
-      {MEALS.map((m) => (
-        <Text key={m} tone="muted">
-          {MEAL_NAME[m]}
-        </Text>
-      ))}
-      {WEEK.map((w) => (
-        <DinersRow key={w} plan={plan} day={w} />
-      ))}
-    </div>
-  )
-}
-
-function DinersRow({ plan, day }: { readonly plan: Plan; readonly day: Weekday }) {
-  return (
-    <>
-      <span>{WEEKDAY_LONG[day]}</span>
-      {MEALS.map((m) => (
-        <NumberField
-          key={m}
-          label={`${MEAL_NAME[m]} del ${WEEKDAY_LONG[day]}`}
-          value={plan.diners[day][m]}
-          min={0}
-          onValue={(n) => act((p) => setUsualDiners(p, day, m, n))}
-        />
-      ))}
-    </>
-  )
-}
 
 /** A line of the utensil list: its name grows, its controls follow. */
 const ITEM_ROW = "flex items-center gap-2 py-1 [&>:first-child]:flex-1"

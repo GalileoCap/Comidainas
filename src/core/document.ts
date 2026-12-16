@@ -1,12 +1,25 @@
 // The plan as a file (A3): decoding what comes from outside, and the export the encoder takes.
-import { type Day, parseDay, type Weekday } from "./days"
+import { parseDay, type Weekday } from "./days"
+import {
+  Bad,
+  bool,
+  count,
+  day,
+  isObj,
+  list,
+  type Obj,
+  obj,
+  oneOf,
+  optional,
+  positive,
+  record,
+  str,
+} from "./decode"
+import { eatersOf, eatersOrCount, peopleOf, weekEatersOf } from "./decode-people"
 import {
   type AheadDays,
   type Cooking,
   cookingId,
-  type Diners,
-  diners,
-  everyDay,
   FOOD_GROUPS,
   FOOD_STATES,
   type FoodGroup,
@@ -16,7 +29,6 @@ import {
   ingredientId,
   type Liking,
   type Meal,
-  type MealDiners,
   type MealEntry,
   type MealKey,
   mealKey,
@@ -30,7 +42,6 @@ import {
   type Step,
   VEG_GROUPS,
   type VegGroup,
-  type WeekDiners,
 } from "./model"
 import { err, ok, type Result } from "./result"
 
@@ -44,65 +55,6 @@ export type DecodeError =
 export type ExportV1 = { readonly app: "comidainas"; readonly plan: Plan }
 
 export const exportPlan = (plan: Plan): ExportV1 => ({ app: "comidainas", plan })
-
-type Obj = Readonly<Record<string, unknown>>
-const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v)
-
-/** A decoder step returns this to stop at the first wrong field. */
-class Bad {
-  readonly at: string
-  constructor(at: string) {
-    this.at = at
-  }
-}
-
-const obj = (v: unknown, at: string): Obj | Bad => (isObj(v) ? v : new Bad(at))
-const str = (v: unknown, at: string): string | Bad => (typeof v === "string" ? v : new Bad(at))
-const count = (v: unknown, at: string): number | Bad =>
-  typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : new Bad(at)
-const positive = (v: unknown, at: string): number | Bad =>
-  typeof v === "number" && Number.isFinite(v) && v > 0 ? v : new Bad(at)
-const bool = (v: unknown, at: string): boolean | Bad => (typeof v === "boolean" ? v : new Bad(at))
-const day = (v: unknown, at: string): Day | Bad => {
-  const s = str(v, at)
-  if (s instanceof Bad) return s
-  const d = parseDay(s)
-  return d.ok ? d.value : new Bad(at)
-}
-function list<T>(
-  v: unknown,
-  at: string,
-  item: (x: unknown, at: string) => T | Bad,
-): readonly T[] | Bad {
-  if (!Array.isArray(v)) return new Bad(at)
-  const out: T[] = []
-  for (const [i, x] of v.entries()) {
-    const r = item(x, `${at}[${i}]`)
-    if (r instanceof Bad) return r
-    out.push(r)
-  }
-  return out
-}
-function record<T>(
-  v: unknown,
-  at: string,
-  item: (x: unknown, at: string) => T | Bad,
-): Readonly<Record<string, T>> | Bad {
-  const o = obj(v, at)
-  if (o instanceof Bad) return o
-  const out: Record<string, T> = {}
-  for (const [k, x] of Object.entries(o)) {
-    const r = item(x, `${at}.${k}`)
-    if (r instanceof Bad) return r
-    out[k] = r
-  }
-  return out
-}
-const optional = <T>(
-  v: unknown,
-  at: string,
-  item: (x: unknown, at: string) => T | Bad,
-): T | undefined | Bad => (v === undefined ? undefined : item(v, at))
 
 const weekdayOf = (v: unknown, at: string): Weekday | Bad => {
   const n = count(v, at)
@@ -122,16 +74,6 @@ const weekdayOf = (v: unknown, at: string): Weekday | Bad => {
 }
 const likingOf = (v: unknown, at: string): Liking | Bad =>
   v === 1 || v === 2 || v === 3 ? v : new Bad(at)
-const dinersOf = (v: unknown, at: string): Diners | Bad => {
-  const n = count(v, at)
-  return n instanceof Bad ? n : diners(n)
-}
-
-const oneOf =
-  <T extends string>(options: readonly T[]) =>
-  (v: unknown, at: string): T | Bad =>
-    options.find((o) => o === v) ?? new Bad(at)
-
 const amountOf = (v: unknown, at: string): number | Bad =>
   typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : new Bad(at)
 
@@ -330,16 +272,19 @@ function serving(v: unknown, at: string): Serving | Bad {
 function mealEntry(v: unknown, at: string): MealEntry | Bad {
   const o = obj(v, at)
   if (o instanceof Bad) return o
-  const n = dinersOf(o["diners"], `${at}.diners`)
+  const n =
+    o["eaters"] === undefined
+      ? eatersOrCount(o["diners"], `${at}.diners`)
+      : eatersOf(o["eaters"], `${at}.eaters`)
   if (n instanceof Bad) return n
   if (o["where"] === "out") {
     const note = optional(o["note"], `${at}.note`, str)
     if (note instanceof Bad) return note
-    return note === undefined ? { where: "out", diners: n } : { where: "out", diners: n, note }
+    return note === undefined ? { where: "out", eaters: n } : { where: "out", eaters: n, note }
   }
   if (o["where"] === "order") {
     const rid = str(o["recipe"], `${at}.recipe`)
-    return rid instanceof Bad ? rid : { where: "order", diners: n, recipe: recipeId(rid) }
+    return rid instanceof Bad ? rid : { where: "order", eaters: n, recipe: recipeId(rid) }
   }
   if (o["where"] !== "home") return new Bad(`${at}.where`)
   const servings = list(o["servings"], `${at}.servings`, serving)
@@ -349,7 +294,7 @@ function mealEntry(v: unknown, at: string): MealEntry | Bad {
   if (o["manual"] !== true && o["manual"] !== undefined) return new Bad(`${at}.manual`)
   return {
     where: "home",
-    diners: n,
+    eaters: n,
     servings,
     ...(sides !== undefined && sides.length > 0 && { sides }),
     ...(o["manual"] === true && { manual: true as const }),
@@ -396,37 +341,6 @@ function goal(v: unknown, at: string): Goal | Bad {
   }
 }
 
-function mealDiners(v: unknown, at: string): MealDiners | Bad {
-  const d = obj(v, at)
-  if (d instanceof Bad) return d
-  const lunch = dinersOf(d["lunch"], `${at}.lunch`)
-  const dinner = dinersOf(d["dinner"], `${at}.dinner`)
-  if (lunch instanceof Bad) return lunch
-  if (dinner instanceof Bad) return dinner
-  return { lunch, dinner }
-}
-
-const WEEKDAYS: readonly Weekday[] = [0, 1, 2, 3, 4, 5, 6]
-
-/** A file written before diners by weekday has one lunch and one dinner for every day. */
-function weekDinersOf(v: unknown, at: string): WeekDiners | Bad {
-  const d = obj(v, at)
-  if (d instanceof Bad) return d
-  if ("lunch" in d) {
-    const same = mealDiners(d, at)
-    return same instanceof Bad ? same : everyDay(same)
-  }
-  const days: Partial<Record<Weekday, MealDiners>> = {}
-  for (const w of WEEKDAYS) {
-    const m = mealDiners(d[String(w)], `${at}.${w}`)
-    if (m instanceof Bad) return m
-    days[w] = m
-  }
-  const { 0: sun, 1: mon, 2: tue, 3: wed, 4: thu, 5: fri, 6: sat } = days
-  if (!sun || !mon || !tue || !wed || !thu || !fri || !sat) return new Bad(at)
-  return { 0: sun, 1: mon, 2: tue, 3: wed, 4: thu, 5: fri, 6: sat }
-}
-
 /** A file written before utensils were one of each counts them: its names are kept. */
 function utensilsOf(v: unknown): readonly string[] | Bad {
   if (Array.isArray(v)) return list(v, "utensils", str)
@@ -438,7 +352,11 @@ function planOf(o: Obj): Plan | Bad {
   const seq = count(o["seq"], "seq")
   const noShopWeekdays = list(o["noShopWeekdays"], "noShopWeekdays", weekdayOf)
   const noCookDays = list(o["noCookDays"], "noCookDays", day)
-  const weekDiners = weekDinersOf(o["diners"], "diners")
+  const people = peopleOf(o["people"], "people")
+  const weekEaters =
+    o["eaters"] === undefined
+      ? weekEatersOf(o["diners"], "diners")
+      : weekEatersOf(o["eaters"], "eaters")
   const utensils = utensilsOf(o["utensils"])
   const ingredients = record(o["ingredients"], "ingredients", ingredient)
   const recipes = list(o["recipes"], "recipes", recipe)
@@ -446,12 +364,11 @@ function planOf(o: Obj): Plan | Bad {
   const cookings = list(o["cookings"], "cookings", cooking)
   const ms = meals(o["meals"], "meals")
   const bought = list(o["bought"], "bought", str)
-  const vegetarian = o["vegetarian"]
-  if (vegetarian !== undefined && vegetarian !== true) return new Bad("vegetarian")
   if (seq instanceof Bad) return seq
   if (noShopWeekdays instanceof Bad) return noShopWeekdays
   if (noCookDays instanceof Bad) return noCookDays
-  if (weekDiners instanceof Bad) return weekDiners
+  if (people instanceof Bad) return people
+  if (weekEaters instanceof Bad) return weekEaters
   if (utensils instanceof Bad) return utensils
   if (ingredients instanceof Bad) return ingredients
   if (recipes instanceof Bad) return recipes
@@ -464,12 +381,12 @@ function planOf(o: Obj): Plan | Bad {
     seq,
     noShopWeekdays,
     noCookDays,
-    diners: weekDiners,
+    people,
+    eaters: weekEaters,
     utensils,
     ingredients,
     recipes,
     goals,
-    ...(vegetarian && { vegetarian }),
     cookings,
     meals: ms,
     bought,

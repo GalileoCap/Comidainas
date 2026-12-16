@@ -6,12 +6,14 @@ import { setIngredient } from "@/core/settings"
 import { act } from "@/effects/store"
 import { EraseAll, FileActs } from "./data"
 import { GoalList } from "./goals"
-import { DinersTable, IngredientList, UtensilList } from "./kitchen"
+import { IngredientList, UtensilList } from "./kitchen"
 import { NutritionFields } from "./nutrition-fields"
+import { PeopleList, UsualEaters } from "./people"
 
-function Kitchen({ part }: { readonly part: "diners" | "utensils" | "ingredients" }) {
+function Kitchen({ part }: { readonly part: "people" | "eaters" | "utensils" | "ingredients" }) {
   const { plan } = useSample()
-  if (part === "diners") return <DinersTable plan={plan} />
+  if (part === "people") return <PeopleList plan={plan} />
+  if (part === "eaters") return <UsualEaters plan={plan} />
   if (part === "utensils") return <UtensilList plan={plan} />
   return <IngredientList plan={plan} />
 }
@@ -41,12 +43,17 @@ function File() {
 export const entry: Entry = {
   tier: "special",
   name: "Configuración",
-  use: "Lo que edita Configuración: las personas de cada comida por día, las metas de variedad, los utensilios, el catálogo de ingredientes con su nutrición, el plan como archivo y borrar todo (que pregunta antes).",
+  use: "Lo que edita Configuración: las dos personas, quién come cada comida por día, las metas de variedad, los utensilios, el catálogo de ingredientes con su nutrición, el plan como archivo y borrar todo (que pregunta antes).",
   variants: [
     {
       name: "Personas",
-      about: "Una fila por día de la semana.",
-      draw: () => <Kitchen part="diners" />,
+      about: "Los dos, cada uno con su nombre y si es vegetariano.",
+      draw: () => <Kitchen part="people" />,
+    },
+    {
+      name: "Quién come",
+      about: "Una fila por día de la semana, con cada comida.",
+      draw: () => <Kitchen part="eaters" />,
     },
     {
       name: "Metas",

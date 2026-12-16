@@ -1,18 +1,34 @@
-// The changes Configuración makes: the usual diners, the days with no shopping, the utensils and
-// the ingredient catalog.
+// The changes Configuración makes: the two people, who usually has each meal, the days with no
+// shopping, the utensils and the ingredient catalog.
 import type { Weekday } from "./days"
-import { diners, type Ingredient, type IngredientId, type Meal, type Plan } from "./model"
+import {
+  type Eaters,
+  type Ingredient,
+  type IngredientId,
+  type Meal,
+  type Person,
+  type PersonInfo,
+  type Plan,
+} from "./model"
 import { err, ok, type Result } from "./result"
 
-export const setUsualDiners = (plan: Plan, day: Weekday, meal: Meal, n: number): Plan => ({
+export const setUsualEaters = (plan: Plan, day: Weekday, meal: Meal, eaters: Eaters): Plan => ({
   ...plan,
-  diners: { ...plan.diners, [day]: { ...plan.diners[day], [meal]: diners(n) } },
+  eaters: { ...plan.eaters, [day]: { ...plan.eaters[day], [meal]: eaters } },
 })
 
-/** Whether the owner is vegetarian (A33): the week's goals and Completar follow it. */
-export const setVegetarian = (plan: Plan, on: boolean): Plan => {
-  const { vegetarian: _, ...rest } = plan
-  return on ? { ...rest, vegetarian: true } : rest
+/** A person's name: a blank one is refused with null. */
+export function setPersonName(plan: Plan, who: Person, name: string): Plan | null {
+  const clean = name.trim()
+  if (!clean) return null
+  return { ...plan, people: { ...plan.people, [who]: { ...plan.people[who], name: clean } } }
+}
+
+/** Whether a person is vegetarian (A33): their goals, the share and Completar follow it. */
+export const setVegetarian = (plan: Plan, who: Person, on: boolean): Plan => {
+  const { vegetarian: _, ...rest } = plan.people[who]
+  const info: PersonInfo = on ? { ...rest, vegetarian: true } : rest
+  return { ...plan, people: { ...plan.people, [who]: info } }
 }
 
 export const toggleNoShop = (plan: Plan, day: Weekday): Plan => ({

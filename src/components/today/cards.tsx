@@ -20,6 +20,7 @@ import { setNoCook, skipCooking } from "@/core/edits"
 import { MEAL_NAME, relative, short, timeText } from "@/core/format"
 import { activeMinutes, schedule, stepsOfDay } from "@/core/kitchen"
 import type { Meal, Plan } from "@/core/model"
+import { dinersOf } from "@/core/people"
 import { boughtCount, type ShoppingItem } from "@/core/shopping"
 import { act } from "@/effects/store"
 import { cn } from "@/lib/cn"
@@ -59,7 +60,7 @@ export function MealCard({
   readonly meal: Meal
 }) {
   const entry = mealAt(decided, day, meal)
-  const lacking = entry.where === "home" ? entry.diners - covered(entry) : 0
+  const lacking = entry.where === "home" ? dinersOf(entry.eaters) - covered(entry) : 0
   return (
     <PopMenu
       label={`${MEAL_NAME[meal]}: opciones`}
@@ -69,7 +70,9 @@ export function MealCard({
       <CardLabel icon={UtensilsIcon}>
         {MEAL_NAME[meal]}
         <Grow />
-        {entry.where !== "out" && <Qty n={entry.diners} icon={UserIcon} title="personas" />}
+        {entry.where !== "out" && (
+          <Qty n={dinersOf(entry.eaters)} icon={UserIcon} title="personas" />
+        )}
       </CardLabel>
       {entry.where === "out" ? (
         <Plate>

@@ -31,6 +31,7 @@ import {
   type Plan,
   recipeId,
 } from "@/core/model"
+import { dinersOf } from "@/core/people"
 import { boughtCount, tripOn } from "@/core/shopping"
 import { go } from "@/effects/location"
 import { act, notify } from "@/effects/store"
@@ -349,7 +350,9 @@ function MealCard({
     >
       <div className="flex justify-between text-small text-muted-foreground">
         <span>{MEAL_NAME[meal]}</span>
-        {entry.where !== "out" && <Qty n={entry.diners} icon={UserIcon} title="personas" />}
+        {entry.where !== "out" && (
+          <Qty n={dinersOf(entry.eaters)} icon={UserIcon} title="personas" />
+        )}
       </div>
       {entry.where === "out" ? (
         <Text tone="muted">Afuera{entry.note !== undefined && `, ${entry.note}`}</Text>

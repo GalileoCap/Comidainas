@@ -4,8 +4,17 @@ import { batches, holes, lost, missingPlates } from "./batches"
 import { type Day, diffDays } from "./days"
 import { removeCooking } from "./edits"
 import { countsToward, weekGoals } from "./goals"
-import { type Cooking, type CookingId, cookingId, nextId, type Plan, type Recipe } from "./model"
-import { hasMeat, weekNutrition } from "./nutrition"
+import {
+  type Cooking,
+  type CookingId,
+  cookingId,
+  nextId,
+  PEOPLE,
+  type Person,
+  type Plan,
+  type Recipe,
+} from "./model"
+import { weekNutrition } from "./nutrition"
 import { share } from "./share"
 
 export type Score = { readonly score: number; readonly reasons: readonly string[] }
@@ -89,19 +98,30 @@ export function score(
 const NOTHING_BEFORE = 0
 
 /**
- * What the week's nutrition gives a candidate (A10): each goal below its minimum that it raises
- * adds, and each maximum it pushes past takes away. The reasons name them.
+ * What the week's nutrition gives a candidate (A10), for each of the two (A34): each goal below its
+ * minimum that it raises adds, and each maximum it pushes past takes away. The reasons name them.
  */
-function guides(plan: Plan, sim: Plan, week: readonly Day[], reasons: string[]): number {
-  const before = weekNutrition(plan, week, { scaled: true }).metrics
+const guides = (plan: Plan, sim: Plan, week: readonly Day[], reasons: string[]): number =>
+  PEOPLE.reduce((s, person) => s + guidesFor(plan, sim, week, person, reasons), 0)
+
+function guidesFor(
+  plan: Plan,
+  sim: Plan,
+  week: readonly Day[],
+  person: Person,
+  reasons: string[],
+): number {
+  const before = weekNutrition(plan, week, { scaled: true, person }).metrics
   let s = 0
-  for (const after of weekNutrition(sim, week, { scaled: true }).metrics) {
+  for (const after of weekNutrition(sim, week, { scaled: true, person }).metrics) {
     const was = before.find((m) => m.key === after.key)
     if (after.value === null) continue
     // A metric with no value before, such as the share of whole grains, starts from nothing.
     const from = was?.value ?? NOTHING_BEFORE
     if (after.value <= from) continue
-    const name = after.name.toLowerCase()
+    // The partner's reasons say whose they are: the owner's are the owner's own.
+    const whose = person === "owner" ? "" : ` (${plan.people[person].name})`
+    const name = `${after.name.toLowerCase()}${whose}`
     if (after.min !== undefined && from < after.min) {
       s += WEIGHTS.guideHelped
       reasons.push(`suma ${name}`)
@@ -124,9 +144,7 @@ function best(
 ): Candidate | null {
   let top: Candidate | null = null
   for (const day of days) {
-    for (const recipe of plan.recipes.filter(
-      (r) => r.kind === "meal" && !r.side && !(plan.vegetarian && hasMeat(plan, r)),
-    )) {
+    for (const recipe of plan.recipes.filter((r) => r.kind === "meal" && !r.side)) {
       for (const mult of MULTS) {
         const s = score(plan, week, recipe, day, mult)
         if (!s) continue

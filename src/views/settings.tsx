@@ -1,14 +1,15 @@
-// Configuración: el tema, las personas de cada comida por día, los días sin compras, las metas de
-// variedad, la dieta, los utensilios, los ingredientes, y el plan como archivo.
+// Configuración: el tema, las dos personas y quién come cada comida por día, los días sin compras,
+// las metas de variedad, los utensilios, los ingredientes, y el plan como archivo.
 import { Chip } from "@/components/controls"
 import { Page, Row, Section } from "@/components/layout"
 import { EraseAll, FileActs } from "@/components/settings/data"
 import { GoalList } from "@/components/settings/goals"
-import { DinersTable, IngredientList, UtensilList, WEEK } from "@/components/settings/kitchen"
+import { IngredientList, UtensilList, WEEK } from "@/components/settings/kitchen"
+import { PeopleList, UsualEaters } from "@/components/settings/people"
 import type { Day } from "@/core/days"
 import { plural, WEEKDAY_SHORT } from "@/core/format"
 import type { Plan } from "@/core/model"
-import { setVegetarian, toggleNoShop } from "@/core/settings"
+import { toggleNoShop } from "@/core/settings"
 import { act } from "@/effects/store"
 import { setTheme, type Theme, useTheme } from "@/effects/theme"
 
@@ -32,10 +33,16 @@ export function SettingsView({ plan, today }: { readonly plan: Plan; readonly to
         </Row>
       </Section>
       <Section
-        title="Personas por comida"
-        explain="Las de cada día de la semana, salvo que cambies una comida en Hoy o en la Semana."
+        title="Personas"
+        explain="Los dos para los que es el plan. Para quien no come carne ni pescado, las metas de la semana piden más legumbres y frutos secos, y el reparto y Completar no le dan recetas con carne o pescado."
       >
-        <DinersTable plan={plan} />
+        <PeopleList plan={plan} />
+      </Section>
+      <Section
+        title="Quién come cada comida"
+        explain="Lo de cada día de la semana, salvo que cambies una comida en Hoy o en la Semana. La vianda es un plato de casa que se come en el trabajo, así que sale de algo cocinado un día antes. Los invitados cuentan platos y nada de nutrición."
+      >
+        <UsualEaters plan={plan} />
       </Section>
       <Section title="Días que no voy a comprar">
         <Row gap="sm">
@@ -55,19 +62,6 @@ export function SettingsView({ plan, today }: { readonly plan: Plan; readonly to
         explain="Cuántas veces por semana querés comer una categoría o una receta, contando lo que se cocina y lo que se pide. Completar las busca cumplir, y la Semana muestra cómo vas."
       >
         <GoalList plan={plan} />
-      </Section>
-      <Section
-        title="Dieta"
-        explain="Para la nutrición de la semana. Siendo vegetariano, las metas piden más legumbres y frutos secos, no muestran carne ni pescado, y Completar no propone recetas con carne o pescado."
-      >
-        <Row gap="sm">
-          <Chip on={!plan.vegetarian} onClick={() => act((p) => setVegetarian(p, false))}>
-            Como de todo
-          </Chip>
-          <Chip on={plan.vegetarian === true} onClick={() => act((p) => setVegetarian(p, true))}>
-            Vegetariano
-          </Chip>
-        </Row>
       </Section>
       <Section
         title="Utensilios"

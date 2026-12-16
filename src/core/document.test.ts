@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest"
 import { mealAt, sidesOf } from "./batches"
 import { addDays, parseDay } from "./days"
 import { decodeExport, exportPlan } from "./document"
-import { accompany, addCooking, eatOut, order, setDiners } from "./edits"
+import { accompany, addCooking, eatOut, order, setEaters } from "./edits"
 import { emptyPlan, ingredientId, type Plan, plates, recipeId } from "./model"
 import { saveRecipe } from "./recipes"
 import { share } from "./share"
@@ -96,14 +96,18 @@ function full(): Plan {
   const side = out.cookings.find((c) => c.recipe === ensalada)
   if (!side) return expect.unreachable("the salad is cooked")
   out = accompany(out, MON.value, "lunch", side.id, 4)
-  out = setDiners(eatOut(out, MON.value, "dinner"), MON.value, "lunch", 3)
+  out = setEaters(eatOut(out, MON.value, "dinner"), MON.value, "lunch", {
+    owner: "home",
+    partner: "vianda",
+    guests: 1,
+  })
   out = order(out, addDays(MON.value, 1), "dinner", tequenos)
   out = { ...out, cookings: out.cookings.map((c) => ({ ...c, manual: true as const })) }
   return {
     ...out,
     noShopWeekdays: [2],
     noCookDays: [MON.value],
-    vegetarian: true,
+    people: { owner: { name: "Vos" }, partner: { name: "Lu", vegetarian: true } },
     goals: [{ counts: "category", which: "Tartas", min: 1, source: "owner" }],
     bought: ["2026-12-14|huevo"],
   }
@@ -140,7 +144,7 @@ describe("the exported file", () => {
     })
   })
 
-  test("a file written before spices, ahead windows, diners by weekday and one of each utensil still reads", () => {
+  test("a file written before spices, ahead windows, diners by weekday, one of each utensil and the two people still reads", () => {
     const old = {
       app: "comidainas",
       plan: {
@@ -175,7 +179,10 @@ describe("the exported file", () => {
     }
     const back = decodeExport(old)
     if (!back.ok) return expect.unreachable(JSON.stringify(back.error))
-    expect(back.value.diners[3]).toEqual({ lunch: 1, dinner: 2 })
+    expect(back.value.eaters[3]).toEqual({
+      lunch: { owner: "home", partner: "out", guests: 0 },
+      dinner: { owner: "home", partner: "home", guests: 0 },
+    })
     expect(back.value.ingredients[ingredientId("huevo")]?.kind).toBe("food")
     expect(back.value.recipes[0]?.steps[0]?.ahead).toEqual({ min: 0, max: 10 })
     expect(back.value.utensils).toEqual(["bowl", "sartén"])

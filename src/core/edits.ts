@@ -15,9 +15,8 @@ import {
   type Cooking,
   type CookingId,
   cookingId,
-  type Diners,
   dayOfKey,
-  diners,
+  type Eaters,
   type Meal,
   type MealEntry,
   mealKey,
@@ -28,6 +27,7 @@ import {
   type Serving,
   withMeal,
 } from "./model"
+import { dinersOf } from "./people"
 import { err, ok, type Result } from "./result"
 
 const mapCooking = (plan: Plan, id: CookingId, f: (c: Cooking) => Cooking): Plan => ({
@@ -148,8 +148,8 @@ export function choose(plan: Plan, day: Day, meal: Meal, id: CookingId, free: nu
     if (held.where !== "home") return held
     const wasSide = sidesOf(held).find((s) => s.cooking === id)?.plates ?? NO_PLATES
     const m = without(held, id)
-    const take = Math.min(m.diners, free + wasSide)
-    let room = m.diners - take
+    const take = Math.min(dinersOf(m.eaters), free + wasSide)
+    let room = dinersOf(m.eaters) - take
     const others = m.servings.flatMap((s) => {
       const k = Math.min(s.plates, room)
       room -= k
@@ -179,7 +179,7 @@ export function accompany(plan: Plan, day: Day, meal: Meal, id: CookingId, free:
   }
   const wasMain = entry.servings.find((s) => s.cooking === id)?.plates ?? NO_PLATES
   const m = without(entry, id)
-  const take = Math.min(m.diners, free + wasMain)
+  const take = Math.min(dinersOf(m.eaters), free + wasMain)
   if (take <= 0) return plan
   return withMeal(plan, day, meal, {
     ...withSides(m, [...sidesOf(m), { cooking: id, plates: plates(take) }]),
@@ -211,7 +211,7 @@ export function movePlates(
   if (side && !src.servings.some((s) => s.cooking === id)) {
     // A side goes along in the target too, beside the dishes it has.
     const had = sidesOf(dst).find((s) => s.cooking === id)?.plates ?? NO_PLATES
-    const carried = Math.min(dst.diners, had + side.plates)
+    const carried = Math.min(dinersOf(dst.eaters), had + side.plates)
     const others = sidesOf(dst).filter((s) => s.cooking !== id)
     const moved = withMeal(plan, to.day, to.meal, {
       ...withSides(without(dst, id), [...others, { cooking: id, plates: plates(carried) }]),
@@ -221,8 +221,8 @@ export function movePlates(
   }
   const brought = src.servings.find((s) => s.cooking === id)?.plates ?? NO_PLATES
   const had = dst.servings.find((s) => s.cooking === id)?.plates ?? NO_PLATES
-  const carried = Math.min(dst.diners, had + brought)
-  let room = dst.diners - carried
+  const carried = Math.min(dinersOf(dst.eaters), had + brought)
+  let room = dinersOf(dst.eaters) - carried
   const kept: Serving[] = []
   const displaced: Serving[] = []
   for (const s of dst.servings.filter((x) => x.cooking !== id)) {
@@ -232,7 +232,7 @@ export function movePlates(
     if (s.plates - k > 0) displaced.push({ cooking: s.cooking, plates: plates(s.plates - k) })
   }
   const srcServings = src.servings.filter((s) => s.cooking !== id).map((s) => ({ ...s }))
-  let srcRoom = src.diners - srcServings.reduce((n, s) => n + s.plates, 0)
+  let srcRoom = dinersOf(src.eaters) - srcServings.reduce((n, s) => n + s.plates, 0)
   for (const d of displaced) {
     const c = cookingById(plan, d.cooking)
     const b = c && batchOf(plan, c)
@@ -254,11 +254,14 @@ export function movePlates(
 
 const NO_PLATES = plates(0)
 
-/** Change how many eat at home, at least one. Plates beyond the diners leave from the last one. */
-export const setDiners = (plan: Plan, day: Day, meal: Meal, n: number): Plan =>
+/**
+ * Change who has a meal (A34). Plates beyond the new diners leave from the last dish, and each side
+ * keeps a portion per diner at most.
+ */
+export const setEaters = (plan: Plan, day: Day, meal: Meal, eaters: Eaters): Plan =>
   editMeal(plan, day, meal, (m) => {
-    const count: Diners = diners(Math.max(1, n))
-    if (m.where !== "home") return { ...m, diners: count }
+    if (m.where !== "home") return { ...m, eaters }
+    const count = dinersOf(eaters)
     let extra = covered(m) - count
     const servings = [...m.servings]
       .toReversed()
@@ -268,22 +271,22 @@ export const setDiners = (plan: Plan, day: Day, meal: Meal, n: number): Plan =>
         return s.plates - cut > 0 ? [{ cooking: s.cooking, plates: plates(s.plates - cut) }] : []
       })
       .toReversed()
-    const sides = sidesOf(m).map((s) => ({
-      cooking: s.cooking,
-      plates: plates(Math.min(s.plates, count)),
-    }))
-    return withSides({ ...m, diners: count, servings }, sides)
+    const sides = sidesOf(m).flatMap((s) => {
+      const n = Math.min(s.plates, count)
+      return n > 0 ? [{ cooking: s.cooking, plates: plates(n) }] : []
+    })
+    return withSides({ ...m, eaters, servings }, sides)
   })
 
 export const eatOut = (plan: Plan, day: Day, meal: Meal): Plan =>
-  editMeal(plan, day, meal, (m) => ({ where: "out", diners: m.diners }))
+  editMeal(plan, day, meal, (m) => ({ where: "out", eaters: m.eaters }))
 
 /** Order a dish for a meal, eaten at home. */
 export const order = (plan: Plan, day: Day, meal: Meal, recipe: RecipeId): Plan =>
-  editMeal(plan, day, meal, (m) => ({ where: "order", diners: m.diners, recipe }))
+  editMeal(plan, day, meal, (m) => ({ where: "order", eaters: m.eaters, recipe }))
 
 export const eatHome = (plan: Plan, day: Day, meal: Meal): Plan =>
-  editMeal(plan, day, meal, (m) => ({ where: "home", diners: m.diners, servings: [] }))
+  editMeal(plan, day, meal, (m) => ({ where: "home", eaters: m.eaters, servings: [] }))
 
 /** Give a cooking's free plates back to the automatic share. */
 export const shareCooking = (plan: Plan, id: CookingId): Plan =>
@@ -298,7 +301,7 @@ export const shareCooking = (plan: Plan, id: CookingId): Plan =>
 /** Give a meal back to the automatic share. */
 export const autoShare = (plan: Plan, day: Day, meal: Meal): Plan =>
   editMeal(plan, day, meal, (m) =>
-    m.where === "home" ? { where: "home", diners: m.diners, servings: [] } : m,
+    m.where === "home" ? { where: "home", eaters: m.eaters, servings: [] } : m,
   )
 
 export const setNoCook = (plan: Plan, day: Day, on: boolean): Plan => ({

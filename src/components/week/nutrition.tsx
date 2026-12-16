@@ -4,7 +4,7 @@ import { CheckIcon, MinusIcon, TriangleAlertIcon } from "lucide-react"
 import { useState } from "react"
 import type { Day } from "@/core/days"
 import { amount } from "@/core/format"
-import type { Plan } from "@/core/model"
+import { PEOPLE, type Person, type Plan } from "@/core/model"
 import { type Metric, weekNutrition } from "@/core/nutrition"
 import { cn } from "@/lib/cn"
 import { Chip } from "../controls"
@@ -64,16 +64,21 @@ export function NutritionSection({
   readonly week: readonly Day[]
 }) {
   const [scaled, setScaled] = useState(true)
-  const n = weekNutrition(plan, week, { scaled })
+  const [person, setPerson] = useState<Person>("owner")
+  const n = weekNutrition(plan, week, { scaled, person })
+  const info = plan.people[person]
   const notes = [
-    `Cuenta un plato tuyo por comida en casa: ${n.counted} de ${n.meals} esta semana.`,
+    `Cuenta un plato por cada comida en casa o de vianda, y una vacía por cada una sin comer: ${n.counted} de ${n.meals} esta semana.`,
     n.unknownMeals === 1
       ? "La comida afuera o pedida no suma, porque no se sabe qué tenía."
       : n.unknownMeals > 1
         ? `Las ${n.unknownMeals} comidas afuera o pedidas no suman, porque no se sabe qué tenían.`
         : "",
-    plan.vegetarian
-      ? "Siendo vegetariano, la vitamina B12 llega sólo del huevo, los lácteos o un suplemento, y la app no la mide (Melina 2016, evidencia fuerte)."
+    n.meatMeals > 0
+      ? `${info.name} no come carne ni pescado, y ${n.meatMeals === 1 ? "una comida suya tiene" : `${n.meatMeals} comidas suyas tienen`}.`
+      : "",
+    info.vegetarian
+      ? "Sin carne ni pescado, la vitamina B12 llega sólo del huevo, los lácteos o un suplemento, y la app no la mide (Melina 2016, evidencia fuerte)."
       : "",
     n.missing.length > 0
       ? `Faltan los datos de ${n.missing.join(", ")}: cargalos en Configuración.`
@@ -85,8 +90,15 @@ export function NutritionSection({
   return (
     <Section
       title="Nutrición de la semana"
-      explain="Las metas son las de las guías alimentarias y las revisiones para un adulto, cada una con su fuente, y en Configuración se elige si sos vegetariano. Las guías piden para todos los almuerzos y cenas de la semana: escaladas, las metas son para las comidas que se cuentan. El desayuno y la merienda no están en el calendario, así que fruta no tiene meta, y fibra, proteína y energía cuentan sólo el almuerzo y la cena. Los nutrientes salen de USDA FoodData Central."
+      explain="Las metas son las de las guías alimentarias y las revisiones para un adulto, cada una con su fuente, y en Configuración se elige quién no come carne ni pescado. Las guías piden para todos los almuerzos y cenas de la semana: escaladas, las metas son para las comidas que se cuentan. El desayuno y la merienda no están en el calendario, así que fruta no tiene meta, y fibra, proteína y energía cuentan sólo el almuerzo y la cena. Los nutrientes salen de USDA FoodData Central."
     >
+      <Row gap="sm">
+        {PEOPLE.map((p) => (
+          <Chip key={p} on={person === p} onClick={() => setPerson(p)}>
+            {plan.people[p].name}
+          </Chip>
+        ))}
+      </Row>
       <Row gap="sm">
         <Chip on={scaled} onClick={() => setScaled(true)}>
           Para {n.counted} comidas contadas

@@ -2,7 +2,9 @@
 import { expect, test } from "vitest"
 import { type Day, parseDay, weekOf } from "./days"
 import { weekGoals } from "./goals"
-import { diners, emptyPlan, type Plan, plates, recipeId, withMeal } from "./model"
+import { type Eaters, emptyPlan, type Plan, plates, recipeId, withMeal } from "./model"
+
+const BOTH: Eaters = { owner: "home", partner: "home", guests: 0 }
 
 const day = (s: string): Day => {
   const d = parseDay(s)
@@ -32,7 +34,7 @@ test("an ordered meal counts toward the goal of its category", () => {
     },
     thursday,
     "dinner",
-    { where: "order", diners: diners(2), recipe: recipeId("tequenos") },
+    { where: "order", eaters: BOTH, recipe: recipeId("tequenos") },
   )
   expect(weekGoals(plan, weekOf(thursday)).map((g) => g.count)).toEqual([1])
 })

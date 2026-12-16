@@ -46,3 +46,4 @@ La sesión sigue sola hasta terminar el trabajo pedido, paso tras paso, sin pedi
 - `O1` Sé qué como en cada comida sin decidirlo ese día. From `G1`.
 - `O2` Sé qué comprar y cuándo, sin armar la lista a mano. From `G1`.
 - `O3` Sé qué preparar cada día, incluida la prep adelantada. From `G1`.
+- `O11` Sé si la semana de cada uno de los dos cumple las recomendaciones. From `G2`, `G1`.

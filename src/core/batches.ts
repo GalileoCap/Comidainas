@@ -15,6 +15,7 @@ import {
   type RecipeId,
   type Serving,
 } from "./model"
+import { dinersOf } from "./people"
 
 /** What one cooking leaves: its plates, edible from its day up to the day before `expires`. */
 export type Batch = {
@@ -74,10 +75,10 @@ export const lastDay = (b: Batch): Day => addDays(b.expires, -1)
 
 export const edible = (b: Batch, day: Day): boolean => b.cooking.day <= day && day < b.expires
 
-/** The default meal: at home with the day's usual diners and nothing served. */
+/** The default meal: at home with the day's usual eaters and nothing served. */
 export const defaultMeal = (plan: Plan, day: Day, meal: Meal): MealEntry => ({
   where: "home",
-  diners: plan.diners[weekday(day)][meal],
+  eaters: plan.eaters[weekday(day)][meal],
   servings: [],
 })
 
@@ -102,7 +103,7 @@ export const covered = (entry: MealEntry): number =>
 
 /** Plates still missing: diners at home minus plates served. Zero for a meal out. */
 export const missing = (entry: MealEntry): number =>
-  entry.where === "home" ? Math.max(0, entry.diners - covered(entry)) : 0
+  entry.where === "home" ? Math.max(0, dinersOf(entry.eaters) - covered(entry)) : 0
 
 /** Plates of a cooking served in meals, up to and including `until` when given. */
 export function assigned(plan: Plan, id: CookingId, until?: Day): number {

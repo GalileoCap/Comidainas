@@ -5,7 +5,7 @@ import { type Day, diffDays } from "./days"
 import { removeCooking } from "./edits"
 import { countsToward, weekGoals } from "./goals"
 import { type Cooking, type CookingId, cookingId, nextId, type Plan, type Recipe } from "./model"
-import { weekNutrition } from "./nutrition"
+import { hasMeat, weekNutrition } from "./nutrition"
 import { share } from "./share"
 
 export type Score = { readonly score: number; readonly reasons: readonly string[] }
@@ -93,9 +93,9 @@ const NOTHING_BEFORE = 0
  * adds, and each maximum it pushes past takes away. The reasons name them.
  */
 function guides(plan: Plan, sim: Plan, week: readonly Day[], reasons: string[]): number {
-  const before = weekNutrition(plan, week).metrics
+  const before = weekNutrition(plan, week, { scaled: true }).metrics
   let s = 0
-  for (const after of weekNutrition(sim, week).metrics) {
+  for (const after of weekNutrition(sim, week, { scaled: true }).metrics) {
     const was = before.find((m) => m.key === after.key)
     if (after.value === null) continue
     // A metric with no value before, such as the share of whole grains, starts from nothing.
@@ -124,7 +124,9 @@ function best(
 ): Candidate | null {
   let top: Candidate | null = null
   for (const day of days) {
-    for (const recipe of plan.recipes.filter((r) => r.kind === "meal" && !r.side)) {
+    for (const recipe of plan.recipes.filter(
+      (r) => r.kind === "meal" && !r.side && !(plan.vegetarian && hasMeat(plan, r)),
+    )) {
       for (const mult of MULTS) {
         const s = score(plan, week, recipe, day, mult)
         if (!s) continue

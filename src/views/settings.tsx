@@ -1,5 +1,5 @@
 // Configuración: el tema, las personas de cada comida por día, los días sin compras, las metas de
-// variedad, los utensilios, los ingredientes, y el plan como archivo.
+// variedad, la dieta, los utensilios, los ingredientes, y el plan como archivo.
 import { Chip } from "@/components/controls"
 import { Page, Row, Section } from "@/components/layout"
 import { EraseAll, FileActs } from "@/components/settings/data"
@@ -8,7 +8,7 @@ import { DinersTable, IngredientList, UtensilList, WEEK } from "@/components/set
 import type { Day } from "@/core/days"
 import { plural, WEEKDAY_SHORT } from "@/core/format"
 import type { Plan } from "@/core/model"
-import { toggleNoShop } from "@/core/settings"
+import { setVegetarian, toggleNoShop } from "@/core/settings"
 import { act } from "@/effects/store"
 import { setTheme, type Theme, useTheme } from "@/effects/theme"
 
@@ -55,6 +55,19 @@ export function SettingsView({ plan, today }: { readonly plan: Plan; readonly to
         explain="Cuántas veces por semana querés comer una categoría o una receta, contando lo que se cocina y lo que se pide. Completar las busca cumplir, y la Semana muestra cómo vas."
       >
         <GoalList plan={plan} />
+      </Section>
+      <Section
+        title="Dieta"
+        explain="Para la nutrición de la semana. Siendo vegetariano, las metas piden más legumbres y frutos secos, no muestran carne ni pescado, y Completar no propone recetas con carne o pescado."
+      >
+        <Row gap="sm">
+          <Chip on={!plan.vegetarian} onClick={() => act((p) => setVegetarian(p, false))}>
+            Como de todo
+          </Chip>
+          <Chip on={plan.vegetarian === true} onClick={() => act((p) => setVegetarian(p, true))}>
+            Vegetariano
+          </Chip>
+        </Row>
       </Section>
       <Section
         title="Utensilios"

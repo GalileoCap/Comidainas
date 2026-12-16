@@ -31,6 +31,8 @@ El peso del owner en Configuración, y la proteína en g/kg con mínimo 0,8. Nec
 ## Después
 
 - Que Completar proponga un acompañamiento ("Suele acompañar", `A31`) cuando falta verdura en la semana.
+- Otra forma de mostrar la nutrición de la semana. El owner dijo que la lista actual es muy ineficiente y difícil de usar, y va a decir qué cambiar.
+- Dos personas: el owner y su novia. Ella es vegetariana y almuerza en el trabajo, o a veces no almuerza. El owner quiere modelarlo y ver la nutrición de cada uno. Se puede armar para este caso: dos personas, y una que suele almorzar afuera. Hay que discutirlo con el owner antes. La marca de vegetariano (`A33`) pasaría a ser de cada persona.
 
 ## Decisiones de la sesión
 

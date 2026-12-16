@@ -9,6 +9,12 @@ export const setUsualDiners = (plan: Plan, day: Weekday, meal: Meal, n: number):
   diners: { ...plan.diners, [day]: { ...plan.diners[day], [meal]: diners(n) } },
 })
 
+/** Whether the owner is vegetarian (A33): the week's goals and Completar follow it. */
+export const setVegetarian = (plan: Plan, on: boolean): Plan => {
+  const { vegetarian: _, ...rest } = plan
+  return on ? { ...rest, vegetarian: true } : rest
+}
+
 export const toggleNoShop = (plan: Plan, day: Weekday): Plan => ({
   ...plan,
   noShopWeekdays: plan.noShopWeekdays.includes(day)

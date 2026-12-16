@@ -208,6 +208,8 @@ export type Plan = {
   readonly ingredients: Readonly<Record<IngredientId, Ingredient>>
   readonly recipes: readonly Recipe[]
   readonly goals: readonly Goal[]
+  /** The owner eats no meat or fish, eggs and dairy yes (A33). */
+  readonly vegetarian?: true
   readonly cookings: readonly Cooking[]
   /** Only the meals that differ from the default: at home with the usual diners and nothing served. */
   readonly meals: Readonly<Record<MealKey, MealEntry>>

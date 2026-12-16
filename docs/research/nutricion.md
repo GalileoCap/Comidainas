@@ -186,6 +186,24 @@ Cada meta se muestra como objetivo semanal derivado de la diaria. Valores para u
 | Proteína | ≥ 0,8 g/kg por día, solo si hay peso cargado | [EFSA 2012](https://doi.org/10.2903/j.efsa.2012.2557) | fuerte |
 | Energía | Sin meta. Mostrar kcal promedio contra la referencia de 2000 de GAPA | Doc. técnico GAPA | opinión |
 
+## 6. Si sos vegetariano
+
+Para un ovolactovegetariano, que come huevo y lácteos, la DGA 2020-2025 tiene su propio patrón, el Healthy Vegetarian Dietary Pattern (apéndice 3). A 2000 kcal, frente al patrón general:
+
+| Meta | Come de todo | Vegetariano | Fuente | Evidencia |
+|---|---|---|---|---|
+| Legumbres | ≥ 3 comidas (1,5 tazas) | ≥ 6 comidas (3 tazas, unos 540 g cocidas) | DGA 2020-2025, patrón vegetariano | débil |
+| Frutos secos o semillas | ≥ 1 puñado | ≥ 3 puñados (7 oz-eq, unos 100 g) | DGA 2020-2025, patrón vegetariano | débil |
+| Pescado, carne roja y procesada | metas de la sección 5 | no aplican | — | — |
+| Vitamina B12 | se cubre con una dieta variada | necesita huevo, lácteos o suplemento | [Melina 2016](https://doi.org/10.1016/j.jand.2016.09.025), posición de la Academy of Nutrition and Dietetics | fuerte |
+
+- Es un patrón armado por modelado para que cierren los nutrientes, no un resultado de ensayos. Por eso la evidencia es débil.
+- Las cantidades coinciden con las del apéndice 5 de la DGA 2015-2020 y con una tabla de Penn State Extension. Hay que cotejarlas con la tabla de 2020-2025 antes de usarlas para algo más.
+- Las tazas y onzas se convirtieron a comidas y puñados igual que en la sección 5: unos 90 g de legumbre cocida por comida y 30 g por puñado. La conversión es propia.
+- El patrón también sube la soja. La app no tiene un grupo para la soja, que cuenta como legumbre.
+- La proteína tiene la misma meta mínima, 0,8 g/kg ([EFSA 2012](https://doi.org/10.2903/j.efsa.2012.2557)).
+- Las GAPA no tienen un apartado para vegetarianos.
+
 ## Supuestos y límites
 
 - Las metas son para un adulto. Para un hogar de varias personas la app debería calcular por porción consumida y por persona, no por receta.

@@ -10,6 +10,7 @@ import {
   MEALS,
   type Per100g,
   type Plan,
+  type Recipe,
   type Serving,
   type VegGroup,
 } from "./model"
@@ -48,6 +49,18 @@ function addTo<K>(m: Map<K, number>, k: K, n: number): void {
 
 /** What a map holds for `k`: nothing when it holds no entry. */
 const sumOf = <K>(m: ReadonlyMap<K, number>, k: K): number => m.get(k) ?? NOTHING
+
+/** The groups a vegetarian does not eat. */
+const MEATS: readonly FoodGroup[] = ["redMeat", "poultry", "fish", "processedMeat"]
+
+/** Whether a recipe has meat or fish, which a vegetarian does not eat (A33). */
+export const hasMeat = (plan: Plan, recipe: Recipe): boolean =>
+  recipe.ingredients.some((ri) => {
+    const ing = plan.ingredients[ri.ingredient]
+    return (
+      ing?.kind === "food" && ing.nutrition !== undefined && MEATS.includes(ing.nutrition.group)
+    )
+  })
 
 /** Units whose amount is already grams, or millilitres read as grams. */
 const GRAMS_PER: Readonly<Record<string, number>> = { g: 1, kg: 1000, ml: 1, l: 1000 }
@@ -206,6 +219,8 @@ export type WeekNutrition = {
   readonly metrics: readonly Metric[]
   /** Meals at home with a plate, which are what the metrics count. */
   readonly counted: number
+  /** The lunches and dinners of the week, which the guides' goals are for. */
+  readonly meals: number
   /** Meals eaten out or ordered: nothing is known of them. */
   readonly unknownMeals: number
   /** Foods eaten this week with no nutrition loaded, or no grams for their unit, by name. */
@@ -318,9 +333,44 @@ const DEFINITIONS: Readonly<Record<MetricKey, Definition>> = {
   sodium: { name: "Sodio", unit: "g", goal: { max: 14 }, source: "OMS 2012", evidence: "fuerte" },
 }
 
+/**
+ * What a vegetarian's week changes (A33), from the DGA 2020-2025 vegetarian pattern: twice the
+ * legumes and more nuts and seeds, since they take the place of meat and fish.
+ */
+const VEGETARIAN: Partial<Readonly<Record<MetricKey, Definition>>> = {
+  legume: {
+    ...DEFINITIONS.legume,
+    goal: { min: 6 },
+    source: "DGA 2020-2025, patrón vegetariano",
+    evidence: "débil",
+  },
+  nuts: {
+    ...DEFINITIONS.nuts,
+    goal: { min: 3 },
+    source: "DGA 2020-2025, patrón vegetariano",
+    evidence: "débil",
+  },
+}
+
+/** The metrics a vegetarian's week does not show: nothing of them is eaten. */
+const NOT_VEGETARIAN: readonly MetricKey[] = ["fish", "redMeat", "processedMeat"]
+
+/** A share has no amount to scale: half the cereals is half whatever the meals counted. */
+const UNSCALED: readonly MetricKey[] = ["wholeGrain"]
+
+/** The guides' goals with nothing scaled. */
+const WHOLE_WEEK = 1
+
+/** A goal for the share of the week's meals that were counted, with one decimal. */
+const scaled = (goal: Goal, by: number): Goal => ({
+  ...(goal.min !== undefined && { min: round(goal.min * by) }),
+  ...(goal.max !== undefined && { max: round(goal.max * by) }),
+})
+
 /** A metric with its value, or with none when there is nothing to measure it on yet. */
-function metric(key: MetricKey, value: number | null): Metric {
-  const { goal, ...d } = DEFINITIONS[key]
+function metric(def: Definition, key: MetricKey, value: number | null, by: number): Metric {
+  const { goal: whole, ...d } = def
+  const goal = UNSCALED.includes(key) ? whole : scaled(whole, by)
   if (value === null) return { key, ...d, ...goal, value, met: null }
   const has = goal.min !== undefined || goal.max !== undefined
   const met = has
@@ -337,8 +387,16 @@ const whole = (n: number | null): number | null => (n === null ? null : Math.rou
 /** Sodium's milligrams as grams with one decimal. */
 const grams = (mg: number | null): number | null => (mg === null ? null : round(mg / MG_PER_G))
 
-/** The week's nutrition for the owner, a plate per meal at home. */
-export function weekNutrition(plan: Plan, week: readonly Day[]): WeekNutrition {
+/**
+ * The week's nutrition for the owner, a plate per meal at home. Scaled, each goal is for the meals
+ * counted (A32): the guides' are for every lunch and dinner of the week, and a meal out or one
+ * with nothing served would count as one eaten empty.
+ */
+export function weekNutrition(
+  plan: Plan,
+  week: readonly Day[],
+  scale: { readonly scaled: boolean },
+): WeekNutrition {
   const sum = new Map<FoodGroup, number>()
   const veg = new Map<VegGroup, number>()
   const meals = new Map<FoodGroup, number>()
@@ -395,11 +453,23 @@ export function weekNutrition(plan: Plan, week: readonly Day[]): WeekNutrition {
     kcal: whole(t("kcal")),
     sodium: grams(t("sodium")),
   }
-  const metrics = METRIC_KEYS.map((k) => metric(k, values[k]))
+  const possible = week.length * MEALS.length
+  const by = scale.scaled && counted > 0 ? counted / possible : WHOLE_WEEK
+  const vegetarian = plan.vegetarian === true
+  const metrics = METRIC_KEYS.filter((k) => !(vegetarian && NOT_VEGETARIAN.includes(k))).map((k) =>
+    metric((vegetarian && VEGETARIAN[k]) || DEFINITIONS[k], k, values[k], by),
+  )
   const names = (ids: ReadonlySet<IngredientId>): readonly string[] =>
     [...ids].flatMap((id) => {
       const ing = plan.ingredients[id]
       return ing ? [ing.name] : []
     })
-  return { metrics, counted, unknownMeals, missing: names(unknown), untabled: names(untabled) }
+  return {
+    metrics,
+    counted,
+    meals: possible,
+    unknownMeals,
+    missing: names(unknown),
+    untabled: names(untabled),
+  }
 }

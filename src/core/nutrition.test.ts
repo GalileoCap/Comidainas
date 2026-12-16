@@ -62,6 +62,13 @@ const INGREDIENTS: Readonly<Record<string, Ingredient>> = {
     keepsDays: 90,
     nutrition: { group: "refinedGrain" },
   },
+  carne: {
+    kind: "food",
+    name: "Carne",
+    unit: "g",
+    keepsDays: 3,
+    nutrition: { group: "redMeat" },
+  },
   tapas: {
     kind: "food",
     name: "Tapas",
@@ -94,7 +101,7 @@ const lunchOf = (r: Recipe): Plan => {
 }
 
 const valueOf = (plan: Plan, key: string): number | null | undefined =>
-  weekNutrition(plan, week).metrics.find((m) => m.key === key)?.value
+  weekNutrition(plan, week, { scaled: true }).metrics.find((m) => m.key === key)?.value
 
 test("the owner's plate brings its share of the recipe: 240 g of lentils in 4 plates is a legume meal", () => {
   const r = recipe("guiso", [{ ingredient: ingredientId("lenteja"), amount: 240 }])
@@ -119,12 +126,12 @@ test("the table's nutrients count the weight bought, and a food with no row is n
   const plan = lunchOf(r)
   expect(valueOf(plan, "fiber")).toBe(11)
   expect(valueOf(plan, "protein")).toBe(25)
-  expect(weekNutrition(plan, week).untabled).toEqual(["Arroz"])
+  expect(weekNutrition(plan, week, { scaled: true }).untabled).toEqual(["Arroz"])
 })
 
 test("a food with no grams for its unit adds nothing and is named as missing", () => {
   const r = recipe("tarta", [{ ingredient: ingredientId("tapas"), amount: 1 }])
-  const n = weekNutrition(lunchOf(r), week)
+  const n = weekNutrition(lunchOf(r), week, { scaled: true })
   expect(n.metrics.find((m) => m.key === "wholeGrain")?.met).toBeNull()
   expect(n.missing).toEqual(["Tapas"])
 })
@@ -135,4 +142,23 @@ test("Completar prefers the recipe that raises a nutrition goal below its minimu
   const plan = base([plain, legume])
   const proposed = propose(plan, [monday], day("2026-12-13"))
   expect(proposed.cookings[0]?.recipe).toBe(legume.id)
+})
+
+test("a goal is for the meals counted: one lunch of the week's 14 asks 3/14 of the legume meals", () => {
+  const plan = lunchOf(recipe("guiso", [{ ingredient: ingredientId("lenteja"), amount: 240 }]))
+  const legume = (scaled: boolean) =>
+    weekNutrition(plan, week, { scaled }).metrics.find((m) => m.key === "legume")
+  expect(legume(true)).toMatchObject({ min: 0.2, met: true })
+  expect(legume(false)).toMatchObject({ min: 3, met: false })
+})
+
+test("a vegetarian's week asks twice the legumes, shows no meat, and Completar proposes no meat", () => {
+  const meat = recipe("bife", [{ ingredient: ingredientId("carne"), amount: 800 }])
+  const plain = recipe("arroz", [{ ingredient: ingredientId("arroz"), amount: 400 }])
+  const plan: Plan = { ...base([meat, plain]), vegetarian: true }
+  const n = weekNutrition(plan, week, { scaled: false })
+  expect(n.metrics.find((m) => m.key === "legume")?.min).toBe(6)
+  expect(n.metrics.map((m) => m.key)).not.toContain("redMeat")
+  const proposed = propose(plan, [monday], day("2026-12-13"))
+  expect(proposed.cookings.map((c) => c.recipe)).not.toContain(meat.id)
 })

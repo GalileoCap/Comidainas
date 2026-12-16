@@ -446,6 +446,8 @@ function planOf(o: Obj): Plan | Bad {
   const cookings = list(o["cookings"], "cookings", cooking)
   const ms = meals(o["meals"], "meals")
   const bought = list(o["bought"], "bought", str)
+  const vegetarian = o["vegetarian"]
+  if (vegetarian !== undefined && vegetarian !== true) return new Bad("vegetarian")
   if (seq instanceof Bad) return seq
   if (noShopWeekdays instanceof Bad) return noShopWeekdays
   if (noCookDays instanceof Bad) return noCookDays
@@ -467,6 +469,7 @@ function planOf(o: Obj): Plan | Bad {
     ingredients,
     recipes,
     goals,
+    ...(vegetarian && { vegetarian }),
     cookings,
     meals: ms,
     bought,

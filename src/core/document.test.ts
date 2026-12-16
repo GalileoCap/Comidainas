@@ -103,6 +103,7 @@ function full(): Plan {
     ...out,
     noShopWeekdays: [2],
     noCookDays: [MON.value],
+    vegetarian: true,
     goals: [{ counts: "category", which: "Tartas", min: 1, source: "owner" }],
     bought: ["2026-12-14|huevo"],
   }

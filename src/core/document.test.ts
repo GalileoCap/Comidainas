@@ -170,11 +170,12 @@ describe("the exported file", () => {
     })
   })
 
-  test("a file written before spices, ahead windows, diners by weekday, one of each utensil, the two people, the meal eaten out and the grams of a unit in the nutrition still reads", () => {
+  test("a file written before spices, ahead windows, diners by weekday, one of each utensil, the two people, the meal eaten out, the grams of a unit in the nutrition and the device id still reads", () => {
     const old = {
       app: "comidainas",
       plan: {
         ...exportPlan(emptyPlan("t")).plan,
+        device: undefined,
         diners: { lunch: 1, dinner: 2 },
         meals: { "2026-12-14|dinner": { where: "out", diners: 2, note: "cumpleaños" } },
         utensils: { sartén: 1, bowl: 2 },
@@ -226,6 +227,7 @@ describe("the exported file", () => {
     })
     expect(back.value.recipes[0]?.steps[0]?.ahead).toEqual({ min: 0, max: 10 })
     expect(back.value.utensils).toEqual(["bowl", "sartén"])
+    expect(back.value.device).toBe("")
     expect(Object.values(back.value.meals)).toEqual([
       { where: "home", eaters: { owner: "out", partner: "out", guests: 0 }, servings: [] },
     ])

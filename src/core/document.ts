@@ -388,7 +388,9 @@ function utensilsOf(v: unknown): readonly string[] | Bad {
 }
 
 function planOf(o: Obj): Plan | Bad {
-  const device = str(o["device"], "device")
+  // A file written before devices had ids has none. Importing gives it this device's, and a stored
+  // one gets a new id when the store loads it.
+  const device = o["device"] === undefined ? "" : str(o["device"], "device")
   const seq = count(o["seq"], "seq")
   const noShopWeekdays = list(o["noShopWeekdays"], "noShopWeekdays", weekdayOf)
   const noCookDays = list(o["noCookDays"], "noCookDays", day)

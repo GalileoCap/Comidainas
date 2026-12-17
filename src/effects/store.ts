@@ -115,10 +115,13 @@ export async function startStore(): Promise<void> {
   const loaded = await loadPlan()
   // The catalogue may have taken the store while IndexedDB was read.
   if (sandboxed) return
+  const stored = loaded.ok ? loaded.value : null
+  // A plan stored before devices had ids decodes with an empty one.
+  const own = stored?.device === "" ? { ...stored, device: newDeviceId() } : stored
   publish({
     ...state,
     status: "ready",
-    plan: loaded.ok && loaded.value ? share(loaded.value) : emptyPlan(newDeviceId()),
+    plan: own ? share(own) : emptyPlan(newDeviceId()),
     loadProblem: loaded.ok ? null : loaded.error,
   })
 }

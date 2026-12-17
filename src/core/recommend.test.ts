@@ -53,3 +53,47 @@ test("Completar cooks a batch that wastes nothing over a bigger one that throws 
   const proposed = propose(bigBatches(), week, day("2026-12-13"))
   expect(batches(proposed).map((b) => lost(proposed, b))).toEqual(batches(proposed).map(() => 0))
 })
+
+const snack = (id: string, yields: number, keepsDays: number): Recipe => ({
+  ...recipe(id, 2, yields, keepsDays),
+  kind: "snack",
+})
+
+test("Completar cooks a smoothie the day it is drunk, and a salad that keeps once for the days it covers", () => {
+  const monday = day("2026-12-14")
+  const week = weekOf(monday)
+  const licuado = snack("licuado", 1, 1)
+  const ensalada = snack("ensalada", 4, 3)
+  const daily = [
+    { recipe: licuado.id, portions: 1 },
+    { recipe: ensalada.id, portions: 1 },
+  ]
+  const plan: Plan = {
+    ...emptyPlan(),
+    recipes: [licuado, ensalada],
+    snacks: {
+      ...emptyPlan().snacks,
+      owner: { 0: [], 1: daily, 2: daily, 3: daily, 4: [], 5: [], 6: [] },
+      partner: {
+        0: [],
+        1: [],
+        2: [{ recipe: licuado.id, portions: 1 }],
+        3: [],
+        4: [],
+        5: [],
+        6: [],
+      },
+    },
+  }
+  const proposed = propose(plan, week, day("2026-12-13")).cookings.map((c) => [
+    c.recipe,
+    c.day,
+    c.mult,
+  ])
+  expect(proposed).toEqual([
+    ["licuado", "2026-12-14", 1],
+    ["ensalada", "2026-12-14", 1],
+    ["licuado", "2026-12-15", 2],
+    ["licuado", "2026-12-16", 1],
+  ])
+})

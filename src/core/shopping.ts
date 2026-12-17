@@ -5,7 +5,7 @@ import { addDays, type Day, weekday } from "./days"
 import { cookingDays, stepDays } from "./kitchen"
 import { type CookingId, type IngredientId, PEOPLE, type Plan } from "./model"
 import { weighsItself } from "./nutrition"
-import { snackPlates, snacksOn } from "./snacks"
+import { snacksOn } from "./snacks"
 
 /** One ingredient for one cooking, or for a day between meals (null): bought from `from` to `to`. */
 type Window = {
@@ -61,14 +61,18 @@ function windows(plan: Plan, today: Day): readonly Window[] {
 /** How far ahead of today the list buys what is eaten between meals. */
 const SNACK_DAYS = 14
 
-/** What is eaten between meals from today on: bought, fresh enough, by the day it is eaten (A38). */
+/**
+ * The ingredients eaten between meals from today on: bought, fresh enough, by the day they are
+ * eaten (A38). A snack recipe buys through its cooking.
+ */
 function snackWindows(plan: Plan, today: Day): readonly Window[] {
   const out: Window[] = []
   for (let n = 0; n < SNACK_DAYS; n++) {
     const day = addDays(today, n)
     for (const person of PEOPLE) {
-      const { whole, blended } = snackPlates(plan, snacksOn(plan, day, person))
-      for (const [ingredient, amount] of [...whole, ...blended]) {
+      for (const s of snacksOn(plan, day, person)) {
+        if (!("ingredient" in s)) continue
+        const { ingredient, amount } = s
         const ing = plan.ingredients[ingredient]
         if (ing === undefined || ing.kind === "spice") continue
         const earliest = addDays(day, 1 - ing.keepsDays)

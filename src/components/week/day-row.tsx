@@ -200,9 +200,9 @@ function ShopChip({
 
 const LEFT = "inline-flex items-center gap-1 text-small [&>svg]:size-3.5"
 
-/** "4 platos, hasta el jue 17", or "6 porciones, snack". */
+/** "4 platos, hasta el jue 17", or "6 porciones, hasta el jue 17" for a snack. */
 const yields = (b: Batch): string =>
-  b.snack ? `${b.produced} porciones, snack` : `${b.produced} platos, hasta el ${short(lastDay(b))}`
+  `${b.snack ? plural(b.produced, "porción", "porciones") : plural(b.produced, "plato", "platos")}, hasta el ${short(lastDay(b))}`
 
 function CookingCard({
   plan,
@@ -249,7 +249,7 @@ function CookingCard({
       <div className="mt-0.5 text-small text-muted-foreground">{yields(b)}</div>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         {b.snack ? (
-          <Text tone="muted">Snack, no va a las comidas</Text>
+          <Text tone="muted">Entre comidas</Text>
         ) : goes.length === 0 ? (
           <Text tone="faint">Todavía no va a ninguna comida</Text>
         ) : (
@@ -285,9 +285,11 @@ function CookingCard({
             <Button size="sm" onClick={alone(() => act((p) => accept(p, cooking.id)))}>
               Aceptar
             </Button>
-            <Button size="sm" variant="outline" onClick={alone(() => onOther(cooking))}>
-              Otra
-            </Button>
+            {!b.snack && (
+              <Button size="sm" variant="outline" onClick={alone(() => onOther(cooking))}>
+                Otra
+              </Button>
+            )}
             <Button
               size="sm"
               variant="outline"

@@ -133,17 +133,27 @@ describe("shopping trips", () => {
   })
 })
 
-test("the list buys what is eaten between meals from today on, a part of a unit as a whole one", () => {
+test("the list buys the ingredients eaten between meals, a part of a unit as a whole one", () => {
   const banana: Ingredient = { kind: "food", name: "Banana", unit: "u", keepsDays: 5 }
-  const licuado = recipe("licuado", 2, 1, {
-    kind: "snack",
-    ingredients: [{ ingredient: ingredientId("banana"), amount: 1 }],
-  })
+  const half = [{ ingredient: ingredientId("banana"), amount: 0.5 }]
   const plan: Plan = {
-    ...withRecipes(licuado),
+    ...emptyPlan(),
     ingredients: { [ingredientId("banana")]: banana },
-    daySnacks: { [`${TUE}|owner`]: [{ recipe: licuado.id, portions: 1 }] },
+    daySnacks: { [`${TUE}|owner`]: half, [`${WED}|partner`]: half },
   }
   const trips = [...shopping(plan, MON).trips.values()].flat()
   expect(trips).toEqual([{ ingredient: ingredientId("banana"), amount: 1, for: [], snacks: true }])
+})
+
+test("a snack recipe eaten between meals buys through its cooking, and nothing without one", () => {
+  const licuado = recipe("licuado", 2, 1, { kind: "snack", ingredients: uses("banana") })
+  const plan: Plan = {
+    ...withRecipes(licuado),
+    ingredients: { [ingredientId("banana")]: ing(5) },
+    daySnacks: { [`${TUE}|owner`]: [{ recipe: licuado.id, portions: 1 }] },
+  }
+  expect(shopping(plan, MON).trips.size).toBe(0)
+  const cooked = cookOn(plan, "licuado", TUE)
+  const trips = [...shopping(cooked, MON).trips.values()].flat()
+  expect(trips.map((i) => [i.ingredient, i.amount, i.snacks])).toEqual([["banana", 1, false]])
 })

@@ -44,8 +44,8 @@ export function WeekView({
   const lacking = missingPlates(holes(plan, ahead))
   const proposals = plan.cookings.filter((c) => c.proposal).length
   const completable = useMemo(
-    () => proposals === 0 && lacking > 0 && canPropose(plan, days, today),
-    [plan, days, today, proposals, lacking],
+    () => proposals === 0 && canPropose(plan, days, today),
+    [plan, days, today, proposals],
   )
   const goals = weekGoals(plan, days)
 

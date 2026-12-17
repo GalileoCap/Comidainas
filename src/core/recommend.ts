@@ -1,6 +1,6 @@
 // The recommender (A4): fill the week's holes with cookings, one at a time, best score first.
 
-import { batches, holes, lost, mealAt, missingPlates, sidesOf } from "./batches"
+import { batches, holes, lost, mealAt, missingPlates, recipeById, sidesOf } from "./batches"
 import { type Day, diffDays } from "./days"
 import { removeCooking } from "./edits"
 import { countsToward, weekGoals } from "./goals"
@@ -17,6 +17,7 @@ import {
 } from "./model"
 import { weekNutrition } from "./nutrition"
 import { share } from "./share"
+import { proposeSnacks, snackGaps } from "./snack-cookings"
 
 export type Score = { readonly score: number; readonly reasons: readonly string[] }
 
@@ -177,7 +178,7 @@ function addProposal(plan: Plan, c: Candidate): Plan {
 /**
  * Propose cookings for the week's days after `today` until no hole is left or no recipe covers a
  * plate. A low score only ranks: the best candidate fills the hole, with its reasons saying what
- * it costs.
+ * it costs. Then the snack recipes eaten between meals get the cookings they lack (A38).
  */
 export function propose(plan: Plan, week: readonly Day[], today: Day): Plan {
   let out = share(plan)
@@ -187,7 +188,7 @@ export function propose(plan: Plan, week: readonly Day[], today: Day): Plan {
     if (!c) break
     out = addProposal(out, c)
   }
-  return out
+  return proposeSnacks(out, days)
 }
 
 /** What the seen list of `another` records: the recipe, since the same one doubled is not another. */
@@ -204,7 +205,8 @@ export function another(
   seen: readonly string[],
 ): { readonly plan: Plan; readonly replaced: string | null } {
   const old = plan.cookings.find((c) => c.id === id)
-  if (!old) return { plan, replaced: null }
+  // A snack's cooking is the recipe eaten between meals: there is no other to offer (A38).
+  if (!old || recipeById(plan, old.recipe)?.kind === "snack") return { plan, replaced: null }
   const without = share(removeCooking(plan, id))
   const c = best(without, week, [old.day], (x) =>
     seen.includes(proposalKey({ recipe: x.recipe.id })),
@@ -218,7 +220,11 @@ export function another(
 
 /** Whether proposing would add anything to the week. */
 export const canPropose = (plan: Plan, week: readonly Day[], today: Day): boolean =>
-  holes(share(plan), week).length > 0 &&
+  (holes(share(plan), week).length > 0 ||
+    snackGaps(
+      plan,
+      week.filter((d) => d > today),
+    ).length > 0) &&
   propose(plan, week, today).cookings.some(
     (c) => c.proposal !== undefined && !plan.cookings.some((p) => p.id === c.id),
   )

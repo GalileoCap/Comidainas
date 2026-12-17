@@ -83,7 +83,7 @@ export function TodayView({
           <MealCard key={m} plan={plan} decided={decided} day={day} meal={m} />
         ))}
         <Suspense>
-          <SnacksCard plan={plan} day={day} />
+          <SnacksCard plan={plan} day={day} today={today} />
         </Suspense>
         <CookCard plan={plan} decided={decided} day={day} today={today} onCook={onCook} />
         {trip.length > 0 && <ShopCard plan={plan} day={day} items={trip} wide={!half} />}

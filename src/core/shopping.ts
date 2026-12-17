@@ -3,15 +3,17 @@
 import { batches, withoutProposals } from "./batches"
 import { addDays, type Day, weekday } from "./days"
 import { cookingDays, stepDays } from "./kitchen"
-import type { CookingId, IngredientId, Plan } from "./model"
+import { type CookingId, type IngredientId, PEOPLE, type Plan } from "./model"
+import { weighsItself } from "./nutrition"
+import { snackPlates, snacksOn } from "./snacks"
 
-/** One ingredient for one cooking: it can be bought from `from` to `to`. */
+/** One ingredient for one cooking, or for a day between meals (null): bought from `from` to `to`. */
 type Window = {
   readonly ingredient: IngredientId
   readonly amount: number
   readonly from: Day
   readonly to: Day
-  readonly cooking: CookingId
+  readonly cooking: CookingId | null
 }
 
 export type ShoppingItem = {
@@ -19,6 +21,8 @@ export type ShoppingItem = {
   readonly amount: number
   /** The cookings it is bought for. */
   readonly for: readonly CookingId[]
+  /** Bought for eating between meals too (A38). */
+  readonly snacks: boolean
 }
 
 export type Shopping = {
@@ -27,7 +31,7 @@ export type Shopping = {
   /** Windows with no day the owner can go shopping in. */
   readonly unplaceable: readonly {
     readonly ingredient: IngredientId
-    readonly cooking: CookingId
+    readonly cooking: CookingId | null
   }[]
 }
 
@@ -51,6 +55,33 @@ function windows(plan: Plan, today: Day): readonly Window[] {
       out.push({ ingredient, amount: amount * cooking.mult, from, to, cooking: cooking.id })
     }
   }
+  return [...out, ...snackWindows(plan, today)]
+}
+
+/** How far ahead of today the list buys what is eaten between meals. */
+const SNACK_DAYS = 14
+
+/** What is eaten between meals from today on: bought, fresh enough, by the day it is eaten (A38). */
+function snackWindows(plan: Plan, today: Day): readonly Window[] {
+  const out: Window[] = []
+  for (let n = 0; n < SNACK_DAYS; n++) {
+    const day = addDays(today, n)
+    for (const person of PEOPLE) {
+      const { whole, blended } = snackPlates(plan, snacksOn(plan, day, person))
+      for (const [ingredient, amount] of [...whole, ...blended]) {
+        const ing = plan.ingredients[ingredient]
+        if (ing === undefined || ing.kind === "spice") continue
+        const earliest = addDays(day, 1 - ing.keepsDays)
+        out.push({
+          ingredient,
+          amount,
+          from: earliest < today ? today : earliest,
+          to: day,
+          cooking: null,
+        })
+      }
+    }
+  }
   return out
 }
 
@@ -62,7 +93,7 @@ function windows(plan: Plan, today: Day): readonly Window[] {
 export function shopping(plan: Plan, today: Day): Shopping {
   const ws = [...windows(plan, today)].toSorted((a, b) => a.to.localeCompare(b.to))
   const trips: Day[] = []
-  const unplaceable: { ingredient: IngredientId; cooking: CookingId }[] = []
+  const unplaceable: { ingredient: IngredientId; cooking: CookingId | null }[] = []
   for (const w of ws) {
     if (trips.some((t) => w.from <= t && t <= w.to)) continue
     let d = w.to
@@ -71,29 +102,52 @@ export function shopping(plan: Plan, today: Day): Shopping {
     else trips.push(d)
   }
   const days = trips.toSorted()
-  const byTrip = new Map<Day, Map<IngredientId, { amount: number; for: CookingId[] }>>(
-    days.map((t) => [t, new Map()]),
-  )
+  type Item = { amount: number; for: CookingId[]; snacks: boolean }
+  const byTrip = new Map<Day, Map<IngredientId, Item>>(days.map((t) => [t, new Map()]))
   for (const w of ws) {
     const trip = days.findLast((t) => w.from <= t && t <= w.to)
     if (trip === undefined) continue
     const items = byTrip.get(trip)
     if (!items) continue
-    const item = items.get(w.ingredient)
-    if (item) {
-      item.amount += w.amount
-      item.for.push(w.cooking)
-    } else items.set(w.ingredient, { amount: w.amount, for: [w.cooking] })
+    const item = items.get(w.ingredient) ?? emptyItem()
+    item.amount += w.amount
+    if (w.cooking === null) item.snacks = true
+    else item.for.push(w.cooking)
+    items.set(w.ingredient, item)
   }
   return {
     trips: new Map(
       [...byTrip].map(([t, items]) => [
         t,
-        [...items].map(([ingredient, it]) => ({ ingredient, amount: it.amount, for: it.for })),
+        [...items].map(([ingredient, it]) => ({
+          ingredient,
+          amount: wholeUnits(plan, ingredient, it.amount),
+          for: it.for,
+          snacks: it.snacks,
+        })),
       ]),
     ),
     unplaceable,
   }
+}
+
+/** Nothing yet of an ingredient on a trip. */
+const NONE = 0
+
+/** An ingredient a trip does not buy yet. */
+const emptyItem = (): { amount: number; for: CookingId[]; snacks: boolean } => ({
+  amount: NONE,
+  for: [],
+  snacks: false,
+})
+
+/** What a sum of thirds may miss a whole unit by. */
+const ROUNDING = 1e-9
+
+/** An amount as bought: a part of a unit that is not a weight, as half an apple, is a whole one. */
+function wholeUnits(plan: Plan, id: IngredientId, amount: number): number {
+  const ing = plan.ingredients[id]
+  return ing?.kind === "food" && !weighsItself(ing.unit) ? Math.ceil(amount - ROUNDING) : amount
 }
 
 export const boughtKey = (day: Day, ingredient: IngredientId): string => `${day}|${ingredient}`

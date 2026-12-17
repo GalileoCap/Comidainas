@@ -16,6 +16,7 @@ import {
   str,
 } from "./decode"
 import { eatersOf, eatersOrCount, peopleOf, weekEatersOf } from "./decode-people"
+import { daySnacksOf, weekSnacksOf } from "./decode-snacks"
 import {
   type AheadDays,
   type Cooking,
@@ -33,6 +34,7 @@ import {
   type MealKey,
   mealKey,
   type Nutrition,
+  PEOPLE,
   type Per100g,
   type Plan,
   plates,
@@ -206,6 +208,8 @@ function recipe(v: unknown, at: string): Recipe | Bad {
   })
   const steps = list(o["steps"], `${at}.steps`, step)
   const side = o["side"] === true || o["side"] === undefined ? o["side"] : new Bad(`${at}.side`)
+  const blended =
+    o["blended"] === true || o["blended"] === undefined ? o["blended"] : new Bad(`${at}.blended`)
   if (id instanceof Bad) return id
   if (name instanceof Bad) return name
   if (kind instanceof Bad) return kind
@@ -216,6 +220,7 @@ function recipe(v: unknown, at: string): Recipe | Bad {
   if (ingredients instanceof Bad) return ingredients
   if (steps instanceof Bad) return steps
   if (side instanceof Bad) return side
+  if (blended instanceof Bad) return blended
   return {
     id: recipeId(id),
     name,
@@ -227,6 +232,7 @@ function recipe(v: unknown, at: string): Recipe | Bad {
     ingredients,
     steps,
     ...(side && { side }),
+    ...(blended && { blended }),
   }
 }
 
@@ -364,6 +370,8 @@ function planOf(o: Obj): Plan | Bad {
   const cookings = list(o["cookings"], "cookings", cooking)
   const ms = meals(o["meals"], "meals")
   const bought = list(o["bought"], "bought", str)
+  const snacks = weekSnacksOf(o["snacks"], "snacks")
+  const daySnacks = daySnacksOf(o["daySnacks"], "daySnacks")
   if (seq instanceof Bad) return seq
   if (noShopWeekdays instanceof Bad) return noShopWeekdays
   if (noCookDays instanceof Bad) return noCookDays
@@ -376,6 +384,8 @@ function planOf(o: Obj): Plan | Bad {
   if (cookings instanceof Bad) return cookings
   if (ms instanceof Bad) return ms
   if (bought instanceof Bad) return bought
+  if (snacks instanceof Bad) return snacks
+  if (daySnacks instanceof Bad) return daySnacks
   const out: Plan = {
     version: 1,
     seq,
@@ -389,6 +399,8 @@ function planOf(o: Obj): Plan | Bad {
     goals,
     cookings,
     meals: ms,
+    snacks,
+    daySnacks,
     bought,
   }
   return references(out)
@@ -408,6 +420,14 @@ function references(p: Plan): Plan | Bad {
     if (m.sides)
       for (const [i, s] of m.sides.entries())
         if (!cookingIds.has(s.cooking)) return new Bad(`meals.${k}.sides[${i}]`)
+  }
+  const snackLists = [
+    ...Object.values(p.daySnacks),
+    ...PEOPLE.flatMap((who) => Object.values(p.snacks[who])),
+  ]
+  for (const s of snackLists.flat()) {
+    if ("ingredient" in s && !(s.ingredient in p.ingredients)) return new Bad("snacks")
+    if ("recipe" in s && !recipeIds.has(s.recipe)) return new Bad("snacks")
   }
   for (const [i, r] of p.recipes.entries()) {
     for (const [j, x] of r.ingredients.entries()) {

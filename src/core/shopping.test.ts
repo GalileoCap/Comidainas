@@ -132,3 +132,18 @@ describe("shopping trips", () => {
     expect(shopping(p, SUN).trips.size).toBe(0)
   })
 })
+
+test("the list buys what is eaten between meals from today on, a part of a unit as a whole one", () => {
+  const banana: Ingredient = { kind: "food", name: "Banana", unit: "u", keepsDays: 5 }
+  const licuado = recipe("licuado", 2, 1, {
+    kind: "snack",
+    ingredients: [{ ingredient: ingredientId("banana"), amount: 1 }],
+  })
+  const plan: Plan = {
+    ...withRecipes(licuado),
+    ingredients: { [ingredientId("banana")]: banana },
+    daySnacks: { [`${TUE}|owner`]: [{ recipe: licuado.id, portions: 1 }] },
+  }
+  const trips = [...shopping(plan, MON).trips.values()].flat()
+  expect(trips).toEqual([{ ingredient: ingredientId("banana"), amount: 1, for: [], snacks: true }])
+})

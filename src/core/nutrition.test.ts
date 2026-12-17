@@ -253,3 +253,45 @@ test("Sumá names only recipes with room after today, those the week cooks last,
   }
   expect(legume(cooked, day("2026-12-13")).recipes).toEqual([chickpeas.id, lentils.id])
 })
+
+test("between meals counts every day whatever the meals were, and blended fruit one portion a day at most", () => {
+  const manzana = ingredientId("manzana")
+  const licuado: Recipe = {
+    ...recipe("licuado", [{ ingredient: manzana, amount: 480 }]),
+    kind: "snack",
+    blended: true,
+  }
+  const plan: Plan = {
+    ...base([licuado]),
+    ingredients: {
+      ...base([]).ingredients,
+      [manzana]: {
+        kind: "food",
+        name: "Manzana",
+        unit: "g",
+        keepsDays: 9,
+        nutrition: { group: "fruit" },
+      },
+    },
+    snacks: {
+      ...emptyPlan().snacks,
+      owner: {
+        0: [],
+        1: [{ ingredient: manzana, amount: 160 }],
+        2: [],
+        3: [],
+        4: [],
+        5: [],
+        6: [],
+      },
+    },
+    daySnacks: {
+      [`${monday}|owner`]: [
+        { ingredient: manzana, amount: 160 },
+        { recipe: licuado.id, portions: 2 },
+      ],
+    },
+  }
+  // Monday: 2 portions of whole fruit and a smoothie of 3 portions that counts 1. No meal is eaten.
+  expect(valueOf(plan, "fruit")).toBe(3)
+})

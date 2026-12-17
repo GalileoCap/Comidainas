@@ -10,13 +10,14 @@ import { CheckRow } from "./check-row"
 
 /** The recipes an item is bought for, for its tooltip. */
 const forWhat = (plan: Plan, item: ShoppingItem): string =>
-  `Para ${item.for
-    .flatMap((id) => {
+  `Para ${[
+    ...item.for.flatMap((id) => {
       const c = cookingById(plan, id)
       const r = c && recipeById(plan, c.recipe)
       return r ? [r.name] : []
-    })
-    .join(", ")}`
+    }),
+    ...(item.snacks ? ["entre comidas"] : []),
+  ].join(", ")}`
 
 export function ShoppingList({
   plan,

@@ -60,7 +60,17 @@ Para después de 4d: el hierro, el nutriente de más riesgo para una mujer veget
 
 Pedida por el owner el 2026-12-16. La fruta, y quizás los frutos secos o semillas y otras cosas que se comen como snack, van en un plan aparte de almuerzo y cena. Hoy la meta de fruta (`A36`) sólo ve la fruta de las recetas, así que falta siempre. Con este plan, la semana de cada persona también cuenta lo que come entre comidas.
 
-La maqueta para decidirla está en la app, en `#/maqueta` (`src/maqueta/entre-comidas.tsx`), y no guarda nada. Se borra antes de construir la tanda, y nunca se publica.
+El owner aprobó la maqueta el 2026-12-17, y se borró al construir la tanda. La primera parte quedó hecha el 2026-12-17 (`A38`):
+
+1. Lo habitual de cada persona por día de la semana, en Configuración, y lo de un día en Hoy.
+2. Un ingrediente en su unidad o porciones de una receta de snack. La marca "Fruta licuada" de una receta hace que su fruta cuente una porción por día como mucho.
+3. La nutrición lo suma todos los días. Fruta, frutos secos y lácteos no se escalan, y lácteos es una métrica nueva.
+4. Las compras lo suman desde hoy, y redondean a unidades enteras lo que no se pesa.
+
+Falta:
+
+- Que "Sumá" de fruta, frutos secos y lácteos ofrezca sumar uno por día a lo habitual.
+- Que una receta de snack en tanda, como una ensalada de fruta, saque sus porciones de una cocción, y que una que se hace en el momento, como un licuado, entre en Cocinar del día. Hoy las dos compran sus ingredientes por porción comida.
 
 ## Después
 

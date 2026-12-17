@@ -8,12 +8,17 @@ import { EraseAll, FileActs } from "./data"
 import { GoalList } from "./goals"
 import { IngredientList, UtensilList } from "./kitchen"
 import { NutritionFields } from "./nutrition-fields"
-import { PeopleList, UsualEaters } from "./people"
+import { PeopleList, UsualEaters, UsualSnacks } from "./people"
 
-function Kitchen({ part }: { readonly part: "people" | "eaters" | "utensils" | "ingredients" }) {
+function Kitchen({
+  part,
+}: {
+  readonly part: "people" | "eaters" | "snacks" | "utensils" | "ingredients"
+}) {
   const { plan, today } = useSample()
   if (part === "people") return <PeopleList plan={plan} />
   if (part === "eaters") return <UsualEaters plan={plan} today={today} />
+  if (part === "snacks") return <UsualSnacks plan={plan} today={today} />
   if (part === "utensils") return <UtensilList plan={plan} />
   return <IngredientList plan={plan} />
 }
@@ -54,6 +59,12 @@ export const entry: Entry = {
       name: "Quién come",
       about: "Una fila por día de la semana, con cada comida.",
       draw: () => <Kitchen part="eaters" />,
+    },
+    {
+      name: "Entre comidas",
+      about:
+        "Lo habitual de cada uno por día de la semana, con un botón para copiarlo a los demás días.",
+      draw: () => <Kitchen part="snacks" />,
     },
     {
       name: "Metas",

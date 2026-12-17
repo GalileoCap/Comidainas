@@ -19,6 +19,7 @@ export const METRIC_KEYS = [
   "nuts",
   "sugar",
   "fruit",
+  "dairy",
   "fiber",
   "protein",
   "kcal",
@@ -128,6 +129,13 @@ const DEFINITIONS: Readonly<Record<MetricKey, Definition>> = {
     source: "GAPA",
     evidence: "fuerte",
   },
+  dairy: {
+    name: "Lácteos",
+    unit: "porciones",
+    goal: { min: 14 },
+    source: "GAPA",
+    evidence: "moderada",
+  },
   fiber: {
     name: "Fibra",
     unit: "g",
@@ -181,5 +189,8 @@ export function definitionOf(key: MetricKey, info: PersonInfo): Definition {
 /** The metrics a vegetarian's week does not show: nothing of them is eaten. */
 export const NOT_VEGETARIAN: readonly MetricKey[] = ["fish", "redMeat", "processedMeat"]
 
-/** A share has no amount to scale: half the cereals is half whatever the meals counted. */
-export const UNSCALED: readonly MetricKey[] = ["wholeGrain"]
+/**
+ * The goals that stay whole when the week scales to its meals: a share has no amount to scale, and
+ * fruit, nuts and dairy come mostly between meals, which every day has (A38).
+ */
+export const UNSCALED: readonly MetricKey[] = ["wholeGrain", "fruit", "nuts", "dairy"]

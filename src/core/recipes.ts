@@ -46,10 +46,11 @@ export const freshKey = (rows: readonly DraftIngredient[]): IngredientId => {
 }
 
 /** A recipe being edited: its ingredients may still be new to the catalog. */
-export type Draft = Omit<Recipe, "id" | "ingredients" | "side"> & {
+export type Draft = Omit<Recipe, "id" | "ingredients" | "side" | "blended"> & {
   readonly ingredients: readonly DraftIngredient[]
-  /** The form can turn the mark off, which a saved recipe shows by leaving it out. */
+  /** The form can turn the marks off, which a saved recipe shows by leaving them out. */
   readonly side?: boolean
+  readonly blended?: boolean
 }
 
 /** A recipe saved with a blank name gets this one. */
@@ -150,11 +151,12 @@ export function saveRecipe(plan: Plan, typed: Draft, id: RecipeId | null): [Reci
     ...s,
     ingredients: s.ingredients.map((x) => created.get(x) ?? x).filter((x) => has.has(x)),
   }))
-  // Only a meal goes along with another dish.
-  const { side, ...rest } = draft
+  // Only a meal goes along with another dish, and only a snack is blended.
+  const { side, blended, ...rest } = draft
   const body = {
     ...rest,
     ...(draft.kind === "meal" && side === true && { side }),
+    ...(draft.kind === "snack" && blended === true && { blended }),
     name: draft.name.trim() || UNNAMED,
     category: draft.category.trim() || UNCATEGORIZED,
     ingredients,

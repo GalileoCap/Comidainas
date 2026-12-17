@@ -63,6 +63,15 @@ export function DraftFields({
             Suele acompañar
           </Chip>
         )}
+        {draft.kind === "snack" && (
+          <Chip
+            on={draft.blended === true}
+            title="Su fruta cuenta como una porción por día como mucho: la licuada no reemplaza a la entera"
+            onClick={() => onPatch({ blended: draft.blended !== true })}
+          >
+            Fruta licuada
+          </Chip>
+        )}
         <Labeled>
           Categoría
           <Combobox

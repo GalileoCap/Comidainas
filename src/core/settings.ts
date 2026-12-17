@@ -8,6 +8,7 @@ import {
   type IngredientId,
   type Meal,
   mealKey,
+  PEOPLE,
   type Person,
   type PersonInfo,
   type Plan,
@@ -16,7 +17,7 @@ import {
 import { err, ok, type Result } from "./result"
 
 /** The first day the plan says something about: its first cooking or meal, or the week's start. */
-function firstDay(plan: Plan, today: Day): Day {
+export function firstDay(plan: Plan, today: Day): Day {
   const days = [
     weekStart(today),
     ...plan.cookings.map((c) => c.day),
@@ -121,10 +122,18 @@ export function renameIngredient(
   return taken ? err("taken") : ok(setIngredient(plan, id, { ...ing, name: clean }))
 }
 
+/** What a refusal names when the ingredient is eaten between meals (A38). */
+const SNACKS_USE = "Entre comidas"
+
 /** Remove an ingredient no recipe uses. One in use is refused with the recipes that use it. */
 export function removeIngredient(plan: Plan, id: IngredientId): Result<Plan, readonly string[]> {
   const uses = plan.recipes.filter((r) => r.ingredients.some((i) => i.ingredient === id))
   if (uses.length > 0) return err(uses.map((r) => r.name))
+  const snacks = [
+    ...Object.values(plan.daySnacks),
+    ...PEOPLE.flatMap((who) => Object.values(plan.snacks[who])),
+  ].flat()
+  if (snacks.some((s) => "ingredient" in s && s.ingredient === id)) return err([SNACKS_USE])
   const ingredients = Object.fromEntries(Object.entries(plan.ingredients).filter(([k]) => k !== id))
   return ok({ ...plan, ingredients })
 }

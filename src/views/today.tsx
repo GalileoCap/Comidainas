@@ -1,6 +1,7 @@
 // Hoy: what to eat, cook and buy on a day, and the fridge at its end, without leaving the screen.
 
 import { TriangleAlertIcon } from "lucide-react"
+import { lazy, Suspense } from "react"
 import { Banner } from "@/components/card"
 import { Grid, Page } from "@/components/layout"
 import { CookCard, FridgeCard, MealCard, ShopCard } from "@/components/today/cards"
@@ -12,6 +13,10 @@ import { propose } from "@/core/recommend"
 import { tripOn } from "@/core/shopping"
 import { go } from "@/effects/location"
 import { act, notify } from "@/effects/store"
+
+const SnacksCard = lazy(() =>
+  import("@/components/today/snacks-card").then((m) => ({ default: m.SnacksCard })),
+)
 
 /** The meals from today to the end of its week that lack plates. */
 export const holesAhead = (plan: Plan, today: Day): number =>
@@ -77,6 +82,9 @@ export function TodayView({
         {MEALS.map((m) => (
           <MealCard key={m} plan={plan} decided={decided} day={day} meal={m} />
         ))}
+        <Suspense>
+          <SnacksCard plan={plan} day={day} />
+        </Suspense>
         <CookCard plan={plan} decided={decided} day={day} today={today} onCook={onCook} />
         {trip.length > 0 && <ShopCard plan={plan} day={day} items={trip} wide={!half} />}
         <FridgeCard

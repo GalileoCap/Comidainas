@@ -1,11 +1,11 @@
-// Configuración, in tabs: the two people and who has each meal; the days with no shopping and the
+// Configuración, in tabs: the two people, who has each meal and what each eats between them; the days with no shopping and the
 // variety goals; the utensils and the ingredients; the theme and the plan as a file.
 import { Chip } from "@/components/controls"
 import { Page, Row, Section } from "@/components/layout"
 import { EraseAll, FileActs } from "@/components/settings/data"
 import { GoalList } from "@/components/settings/goals"
 import { IngredientList, UtensilList, WEEK } from "@/components/settings/kitchen"
-import { PeopleList, UsualEaters } from "@/components/settings/people"
+import { PeopleList, UsualEaters, UsualSnacks } from "@/components/settings/people"
 import type { Day } from "@/core/days"
 import { plural, WEEKDAY_SHORT } from "@/core/format"
 import type { Plan } from "@/core/model"
@@ -72,6 +72,12 @@ function PeopleTab({ plan, today }: { readonly plan: Plan; readonly today: Day }
         explain="Lo de cada día de la semana, de hoy en adelante, salvo que cambies una comida en Hoy o en la Semana. La vianda es un plato de casa que se come en el trabajo, así que sale de algo cocinado un día antes. Los invitados cuentan platos y nada de nutrición."
       >
         <UsualEaters plan={plan} today={today} />
+      </Section>
+      <Section
+        title="Entre comidas"
+        explain="Lo que cada uno suele comer fuera del almuerzo y la cena, de hoy en adelante: fruta, frutos secos, un yogur o una receta de snack. Cuenta en la nutrición todos los días y entra en las compras. Hoy lo cambia para un día."
+      >
+        <UsualSnacks plan={plan} today={today} />
       </Section>
     </>
   )

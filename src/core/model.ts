@@ -168,6 +168,11 @@ export type Recipe = {
    * share serves it beside the dishes of a meal, and by hand it can also be the meal itself.
    */
   readonly side?: true
+  /**
+   * A snack recipe that blends its fruit, such as a smoothie: its fruit counts one portion a day at
+   * most (A38).
+   */
+  readonly blended?: true
 }
 
 /** A recipe cooked on a day, times `mult`. It leaves one batch. */
@@ -239,8 +244,30 @@ export type Plan = {
   readonly cookings: readonly Cooking[]
   /** Only the meals that differ from the default: at home with the usual diners and nothing served. */
   readonly meals: Readonly<Record<MealKey, MealEntry>>
+  /** What each person usually eats between meals (A38). */
+  readonly snacks: WeekSnacks
+  /** Only the days a person eats between meals other than the usual. */
+  readonly daySnacks: Readonly<Record<DaySnacksKey, readonly Snack[]>>
   /** Shopping items ticked, as `day|ingredient`. */
   readonly bought: readonly string[]
+}
+
+/** One thing eaten between meals (A38): an amount of an ingredient in its unit, or portions of a recipe. */
+export type Snack =
+  | { readonly ingredient: IngredientId; readonly amount: number }
+  | { readonly recipe: RecipeId; readonly portions: number }
+
+/** What each person usually eats between meals, by weekday (A38). */
+export type WeekSnacks = Readonly<Record<Person, Readonly<Record<Weekday, readonly Snack[]>>>>
+
+/** A day and a person, as `day|person`: the key of a day's own snacks. */
+export type DaySnacksKey = `${string}|${Person}`
+export const daySnacksKey = (day: Day, person: Person): DaySnacksKey => `${day}|${person}`
+
+/** Nothing between meals on any day. */
+export const NO_SNACKS: WeekSnacks = {
+  owner: { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] },
+  partner: { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] },
 }
 
 export type MealEaters = Readonly<Record<Meal, Eaters>>
@@ -294,6 +321,8 @@ export const emptyPlan = (): Plan => ({
   goals: [],
   cookings: [],
   meals: {},
+  snacks: NO_SNACKS,
+  daySnacks: {},
   bought: [],
 })
 

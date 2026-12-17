@@ -28,6 +28,7 @@ import {
   type VegGroup,
 } from "./model"
 import { dinersOf, MEATS } from "./people"
+import { snackPlates, snacksOn } from "./snacks"
 
 /** Grams of one portion of vegetable or fruit: the WHO's 400 g a day are about 5 portions. */
 export const PORTION_GRAMS = 80
@@ -37,6 +38,9 @@ export const MEAL_GRAMS = 50
 
 /** Grams of one egg. */
 export const EGG_GRAMS = 50
+
+/** Grams of a portion of dairy: a cup of milk or a yogurt, as GAPA counts it. */
+export const DAIRY_GRAMS = 200
 
 /** Grams of a handful of nuts or seeds. */
 export const HANDFUL_GRAMS = 30
@@ -167,6 +171,13 @@ function weigh(plan: Plan, plate: Plate): Weighed {
   return { group, veg, nutrients, unknown, untabled }
 }
 
+/** Blended fruit counts one portion a day at most: it does not take the place of whole fruit (A38). */
+function blendedFruit(w: Weighed): Weighed {
+  const group = new Map(w.group)
+  group.set("fruit", Math.min(PORTION_GRAMS, sumOf(w.group, "fruit")))
+  return { ...w, group }
+}
+
 export type WeekNutrition = {
   readonly metrics: readonly Metric[]
   /** Meals at home with a plate, which are what the metrics count. */
@@ -260,6 +271,7 @@ function valuesOf(t: Tally): Readonly<Record<MetricKey, number | null>> {
     nuts: round(g("nuts") / HANDFUL_GRAMS),
     sugar: Math.round(g("sugar")),
     fruit: round(g("fruit") / PORTION_GRAMS),
+    dairy: round(g("dairy") / DAIRY_GRAMS),
     fiber: whole(n("fiber")),
     protein: whole(n("protein")),
     kcal: whole(n("kcal")),
@@ -328,6 +340,13 @@ export function weekNutrition(
       for (const u of w.unknown) unknown.add(u)
       for (const u of w.untabled) untabled.add(u)
       for (const r of new Set(recipesAt(plan, entry))) addTo(recipes, r, 1)
+    }
+    // Between meals counts every day, whatever the meals were (A38).
+    const snacks = snackPlates(plan, snacksOn(plan, day, scale.person))
+    for (const w of [weigh(plan, snacks.whole), blendedFruit(weigh(plan, snacks.blended))]) {
+      addPlate(t, w)
+      for (const u of w.unknown) unknown.add(u)
+      for (const u of w.untabled) untabled.add(u)
     }
   }
   const values = valuesOf(t)

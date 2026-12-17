@@ -14,6 +14,7 @@ import {
   withMeal,
 } from "./model"
 import { weekNutrition } from "./nutrition"
+import { setUsualEaters } from "./settings"
 import { share } from "./share"
 
 const day = (s: string): Day => {
@@ -98,4 +99,16 @@ test("her week counts her dinners and a lunch she skipped, and not the lunches s
   expect(hers.counted).toBe(2)
   expect(hers.unknownMeals).toBe(6)
   expect(hers.metrics.find((m) => m.key === "legume")?.value).toBe(1)
+})
+
+test("changing who usually has a meal leaves the past days as they were", () => {
+  const next = setUsualEaters(
+    plan,
+    1,
+    "dinner",
+    { owner: "home", partner: "skip", guests: 0 },
+    tuesday,
+  )
+  expect(mealAt(next, monday, "dinner").eaters.partner).toBe("home")
+  expect(mealAt(next, day("2026-12-21"), "dinner").eaters.partner).toBe("skip")
 })

@@ -42,7 +42,7 @@ export function SettingsView({ plan, today }: { readonly plan: Plan; readonly to
         title="Quién come cada comida"
         explain="Lo de cada día de la semana, salvo que cambies una comida en Hoy o en la Semana. La vianda es un plato de casa que se come en el trabajo, así que sale de algo cocinado un día antes. Los invitados cuentan platos y nada de nutrición."
       >
-        <UsualEaters plan={plan} />
+        <UsualEaters plan={plan} today={today} />
       </Section>
       <Section title="Días que no voy a comprar">
         <Row gap="sm">

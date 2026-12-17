@@ -1,6 +1,6 @@
 // The two people as Configuración edits them (A34): each one's name, diet and weight (A37), and
 // who usually has each meal of the week.
-import type { Weekday } from "@/core/days"
+import type { Day, Weekday } from "@/core/days"
 import { MEAL_NAME, WEEKDAY_LONG } from "@/core/format"
 import { MEALS, PEOPLE, type Person, type Plan } from "@/core/model"
 import { setPersonName, setUsualEaters, setVegetarian, setWeight } from "@/core/settings"
@@ -55,7 +55,7 @@ function PersonRow({ plan, who }: { readonly plan: Plan; readonly who: Person })
 }
 
 /** Who usually has each meal, a row per weekday. */
-export function UsualEaters({ plan }: { readonly plan: Plan }) {
+export function UsualEaters({ plan, today }: { readonly plan: Plan; readonly today: Day }) {
   return (
     <div className="grid max-w-xl grid-cols-[auto_1fr_1fr] gap-x-6 gap-y-3">
       <span />
@@ -65,13 +65,21 @@ export function UsualEaters({ plan }: { readonly plan: Plan }) {
         </Text>
       ))}
       {WEEK.map((w) => (
-        <UsualRow key={w} plan={plan} day={w} />
+        <UsualRow key={w} plan={plan} day={w} today={today} />
       ))}
     </div>
   )
 }
 
-function UsualRow({ plan, day }: { readonly plan: Plan; readonly day: Weekday }) {
+function UsualRow({
+  plan,
+  day,
+  today,
+}: {
+  readonly plan: Plan
+  readonly day: Weekday
+  readonly today: Day
+}) {
   return (
     <>
       <span>{WEEKDAY_LONG[day]}</span>
@@ -81,7 +89,7 @@ function UsualRow({ plan, day }: { readonly plan: Plan; readonly day: Weekday })
           plan={plan}
           eaters={plan.eaters[day][m]}
           label={`${MEAL_NAME[m].toLowerCase()} del ${WEEKDAY_LONG[day]}`}
-          onEaters={(e) => act((p) => setUsualEaters(p, day, m, e))}
+          onEaters={(e) => act((p) => setUsualEaters(p, day, m, e, today))}
         />
       ))}
     </>

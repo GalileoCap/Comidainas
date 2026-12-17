@@ -1,21 +1,53 @@
 // The changes Configuración makes: the two people, who usually has each meal, the days with no
 // shopping, the utensils and the ingredient catalog.
-import type { Weekday } from "./days"
+import { defaultMeal } from "./batches"
+import { addDays, type Day, parseDay, type Weekday, weekday, weekStart } from "./days"
 import {
   type Eaters,
   type Ingredient,
   type IngredientId,
   type Meal,
+  mealKey,
   type Person,
   type PersonInfo,
   type Plan,
+  withMeal,
 } from "./model"
 import { err, ok, type Result } from "./result"
 
-export const setUsualEaters = (plan: Plan, day: Weekday, meal: Meal, eaters: Eaters): Plan => ({
-  ...plan,
-  eaters: { ...plan.eaters, [day]: { ...plan.eaters[day], [meal]: eaters } },
-})
+/** The first day the plan says something about: its first cooking or meal, or the week's start. */
+function firstDay(plan: Plan, today: Day): Day {
+  const days = [
+    weekStart(today),
+    ...plan.cookings.map((c) => c.day),
+    ...Object.keys(plan.meals).flatMap((k) => {
+      const d = parseDay(k.slice(0, DAY_LENGTH))
+      return d.ok ? [d.value] : []
+    }),
+  ]
+  return days.toSorted()[0] ?? today
+}
+
+/** How many characters a Day takes at the start of a MealKey. */
+const DAY_LENGTH = 10
+
+/**
+ * Who usually has a meal on a weekday, from today on. A past day that followed the old usual keeps
+ * it, so its meals and its nutrition do not change after the fact.
+ */
+export function setUsualEaters(
+  plan: Plan,
+  day: Weekday,
+  meal: Meal,
+  eaters: Eaters,
+  today: Day,
+): Plan {
+  let kept = plan
+  for (let d = firstDay(plan, today); d < today; d = addDays(d, 1))
+    if (weekday(d) === day && plan.meals[mealKey(d, meal)] === undefined)
+      kept = withMeal(kept, d, meal, defaultMeal(plan, d, meal))
+  return { ...kept, eaters: { ...plan.eaters, [day]: { ...plan.eaters[day], [meal]: eaters } } }
+}
 
 /** A person's name: a blank one is refused with null. */
 export function setPersonName(plan: Plan, who: Person, name: string): Plan | null {

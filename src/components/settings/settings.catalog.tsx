@@ -11,9 +11,9 @@ import { NutritionFields } from "./nutrition-fields"
 import { PeopleList, UsualEaters } from "./people"
 
 function Kitchen({ part }: { readonly part: "people" | "eaters" | "utensils" | "ingredients" }) {
-  const { plan } = useSample()
+  const { plan, today } = useSample()
   if (part === "people") return <PeopleList plan={plan} />
-  if (part === "eaters") return <UsualEaters plan={plan} />
+  if (part === "eaters") return <UsualEaters plan={plan} today={today} />
   if (part === "utensils") return <UtensilList plan={plan} />
   return <IngredientList plan={plan} />
 }

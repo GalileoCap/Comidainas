@@ -2,12 +2,12 @@
 import { CalendarDaysIcon, CircleDotIcon, HeartIcon } from "lucide-react"
 import type { Entry } from "@/catalogue/entry"
 import { Card } from "./card"
-import { Facts, Grid, Grow, Labeled, Row, Stack, Text } from "./layout"
+import { Facts, Form, FormLine, Grid, Grow, Labeled, Row, Stack, Text } from "./layout"
 
 export const entry: Entry = {
   tier: "standard",
   name: "Espacio y texto",
-  use: "Row pone cosas en fila y Stack una bajo la otra, con un gap de la escala (none, xs, sm, md, lg, xl); Grow empuja lo que sigue al final. Grid es la grilla de tarjetas de Hoy. Text da el tono de un texto, Labeled une palabras con su control, y Facts muestra números con su ícono.",
+  use: "Row pone cosas en fila y Stack una bajo la otra, con un gap de la escala (none, xs, sm, md, lg, xl); Grow empuja lo que sigue al final. Grid es la grilla de tarjetas de Hoy. Text da el tono de un texto, Labeled une palabras con su control, Form y FormLine arman un formulario de líneas con rótulo, y Facts muestra números con su ícono.",
   variants: [
     {
       name: "Fila y pila",
@@ -79,6 +79,20 @@ export const entry: Entry = {
             Dura 3 días
           </Labeled>
         </Stack>
+      ),
+    },
+    {
+      name: "Formulario",
+      about: "Los rótulos en una columna y cada control al lado del suyo.",
+      draw: () => (
+        <Form>
+          <FormLine label="Nombre">
+            <Text>Cebolla</Text>
+          </FormLine>
+          <FormLine label="Se compra">
+            <Text>por u, dura 31 días</Text>
+          </FormLine>
+        </Form>
       ),
     },
   ],

@@ -13,9 +13,9 @@ supersedes: []
 
 Es la primera parte de la tanda 4e de `docs/plan-nutricion.md`. El owner la pidió el 2026-12-16 y aprobó la maqueta el 2026-12-17.
 
-- Lo habitual: en Configuración, pestaña Personas, cada persona tiene lo de cada día de la semana. "Copiar a todos los días" repite un día en los demás.
+- Lo habitual: en Configuración, pestaña Personas, cada persona tiene una línea por cosa con los días de la semana en que la come (`A40`, Configuración sin explicaciones).
   - Un cambio rige de hoy en adelante: un día pasado que seguía lo habitual guarda el de antes, como las comidas.
-- Lo de un día: Hoy tiene la tarjeta "Entre comidas" para los dos. Un cambio ahí vale sólo para ese día, y "Volver a lo habitual" lo deshace.
+- Lo de un día: cada día de la Semana tiene la línea de entre comidas de los dos, y su menú lo cambia sólo para ese día. "Volver a lo habitual" lo deshace. Hoy lo muestra sin editarlo (`A39`, Hoy muestra y la Semana planifica).
 - Qué se come:
   - Un ingrediente del catálogo, en su unidad, como 1 u de banana o 30 g de nueces.
   - O porciones de una receta de snack, como un licuado o una ensalada de fruta.
@@ -27,7 +27,7 @@ Es la primera parte de la tanda 4e de `docs/plan-nutricion.md`. El owner la pidi
 - Las recetas de snack salen de una cocción:
   - Cada día toma sus porciones de una cocción de esa receta que todavía sirve, primero la que vence antes.
   - Completar propone la cocción que falta, el primer día sin cubrir, por las porciones que se comen mientras dura. Un licuado dura un día, así que se propone cada día y entra en Cocinar. Una propuesta de snack no tiene "Otra".
-  - La tarjeta de Hoy avisa las porciones sin cocción, y "Hacerla hoy" agrega la cocción a ese día.
+  - La línea del día en la Semana avisa las porciones sin cocción, y "Cocinarla ese día" agrega la cocción. Hoy las avisa sin botón.
 - Las compras:
   - Suman los ingredientes de entre comidas de los dos, desde hoy y por 14 días. Cada cosa va en la compra que la deja fresca para el día en que se come.
   - Una receta de snack compra por su cocción, como una comida. Sin cocción no compra nada, y Hoy lo avisa.

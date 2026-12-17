@@ -14,7 +14,7 @@ import {
 import { DEFAULT_VEG, weighsItself, withGroup } from "@/core/nutrition"
 import { Combobox } from "../combobox"
 import { Chip, NumberField, type Option, SelectField } from "../controls"
-import { Text } from "../layout"
+import { FormLine, Text } from "../layout"
 
 /** The group list's first line: a food with no group adds nothing to the week. */
 const NO_GROUP = ""
@@ -61,37 +61,45 @@ export function NutritionFields({
       ? chosen.piece
       : undefined
   return (
-    <span className="inline-flex flex-wrap items-center gap-1.5 text-muted-foreground">
-      <Combobox
-        value={n?.fdc === undefined ? NO_ROW : String(n.fdc)}
-        options={ROWS}
-        onValue={(v) => {
-          const row = v === NO_ROW ? undefined : tableRow(Number(v))
-          onFood(row ? withRow(food, row) : withoutRow(food))
-        }}
-        placeholder="Buscar en la tabla…"
-        label={`Fila de la tabla de ${food.name}`}
-        className="w-64"
-      />
-      <SelectField
-        label={`Grupo de ${food.name}`}
-        value={n ? n.group : NO_GROUP}
-        options={GROUPS}
-        onValue={(v) => onFood(withGroup(food, isGroup(v) ? v : null))}
-      />
-      {n?.group === "veg" && (
-        <SelectField
-          label={`Color de ${food.name}`}
-          value={n.veg ?? DEFAULT_VEG}
-          options={VEGS}
+    <>
+      <FormLine label="Tabla">
+        <Combobox
+          value={n?.fdc === undefined ? NO_ROW : String(n.fdc)}
+          options={ROWS}
           onValue={(v) => {
-            if (isVeg(v)) onFood({ ...food, nutrition: { ...n, veg: v } })
+            const row = v === NO_ROW ? undefined : tableRow(Number(v))
+            onFood(row ? withRow(food, row) : withoutRow(food))
           }}
+          placeholder="Buscar en la tabla…"
+          label={`Fila de la tabla de ${food.name}`}
+          className="w-64"
         />
-      )}
+        {n?.per100g && (
+          <Text tone="faint" small>
+            {perText(n.per100g)}
+          </Text>
+        )}
+      </FormLine>
+      <FormLine label="Grupo">
+        <SelectField
+          label={`Grupo de ${food.name}`}
+          value={n ? n.group : NO_GROUP}
+          options={GROUPS}
+          onValue={(v) => onFood(withGroup(food, isGroup(v) ? v : null))}
+        />
+        {n?.group === "veg" && (
+          <SelectField
+            label={`Color de ${food.name}`}
+            value={n.veg ?? DEFAULT_VEG}
+            options={VEGS}
+            onValue={(v) => {
+              if (isVeg(v)) onFood({ ...food, nutrition: { ...n, veg: v } })
+            }}
+          />
+        )}
+      </FormLine>
       {n && !weighsItself(food.unit) && (
-        <>
-          1 {food.unit} pesa
+        <FormLine label={`1 ${food.unit} pesa`}>
           <NumberField
             label={`Gramos de 1 ${food.unit} de ${food.name}`}
             value={n.gramsPerUnit ?? NOT_WEIGHED}
@@ -99,26 +107,16 @@ export function NutritionFields({
             onValue={(gramsPerUnit) => onFood({ ...food, nutrition: { ...n, gramsPerUnit } })}
           />
           g
-        </>
+          {piece && (
+            <Chip
+              on={false}
+              onClick={() => onFood({ ...food, nutrition: { ...n, gramsPerUnit: piece.grams } })}
+            >
+              Usar {piece.grams} g, {piece.name} en la tabla
+            </Chip>
+          )}
+        </FormLine>
       )}
-      {piece && (
-        <>
-          <Text tone="faint" small>
-            En la tabla, {piece.name} pesa {piece.grams} g
-          </Text>
-          <Chip
-            on={false}
-            onClick={() => n && onFood({ ...food, nutrition: { ...n, gramsPerUnit: piece.grams } })}
-          >
-            Usar {piece.grams} g
-          </Chip>
-        </>
-      )}
-      {n?.per100g && (
-        <Text tone="faint" small>
-          {perText(n.per100g)}
-        </Text>
-      )}
-    </span>
+    </>
   )
 }

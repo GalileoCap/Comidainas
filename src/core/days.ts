@@ -6,6 +6,9 @@ export type Day = string & { readonly __brand: "Day" }
 /** 0 is Sunday, as `Date.getUTCDay` counts. */
 export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
+/** The week as the Semana shows it, Monday first. */
+export const WEEK: readonly Weekday[] = [1, 2, 3, 4, 5, 6, 0]
+
 const MS_PER_DAY = 86_400_000
 const SHAPE = /^\d{4}-\d{2}-\d{2}$/
 

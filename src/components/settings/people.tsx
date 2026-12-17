@@ -1,17 +1,26 @@
 // The two people as Configuración edits them (A34): each one's name, diet and weight (A37), who
 // usually has each meal of the week, and what each usually eats between meals (A38).
+import { XIcon } from "lucide-react"
 import { Fragment, useState } from "react"
-import type { Day, Weekday } from "@/core/days"
-import { MEAL_NAME, WEEKDAY_LONG } from "@/core/format"
-import { MEALS, PEOPLE, type Person, type Plan } from "@/core/model"
+import { type Day, WEEK, type Weekday } from "@/core/days"
+import { MEAL_NAME, WEEKDAY_LETTER, WEEKDAY_LONG, WEEKDAY_SHORT } from "@/core/format"
+import {
+  type Eaters,
+  MEALS,
+  type Meal,
+  PEOPLE,
+  type Person,
+  type Plan,
+  PRESENCES,
+} from "@/core/model"
+import { PRESENCE_NAME } from "@/core/people"
 import { setPersonName, setUsualEaters, setVegetarian, setWeight } from "@/core/settings"
-import { everyDaySnacks, setUsualSnacks } from "@/core/snacks"
+import { setUsualAmount, setUsualDays, usualItems, withHowMuch } from "@/core/snacks"
 import { act, notify } from "@/effects/store"
-import { Chip, CommitField, LinkButton, NumberField } from "../controls"
-import { EatersFields } from "../eaters"
+import { Chip, CommitField, IconButton, NumberField, type Option, SelectField } from "../controls"
 import { Row, Stack, Text } from "../layout"
-import { SnacksFields } from "../snacks"
-import { WEEK } from "./kitchen"
+import { Stepper } from "../quantities"
+import { AddSnack, SnackAmount, snackKey, snackName } from "../snacks"
 
 /** What the weight field shows before it is loaded: the week shows protein with no goal. */
 const NO_WEIGHT = 0
@@ -57,52 +66,74 @@ function PersonRow({ plan, who }: { readonly plan: Plan; readonly who: Person })
   )
 }
 
-/** Who usually has each meal, a row per weekday. */
+/** Who usually has each meal: one meal at a time, a row per weekday and a column per person. */
 export function UsualEaters({ plan, today }: { readonly plan: Plan; readonly today: Day }) {
+  const [meal, setMeal] = useState<Meal>("lunch")
+  const set = (day: Weekday, e: Eaters): void => act((p) => setUsualEaters(p, day, meal, e, today))
   return (
-    <div className="grid max-w-xl grid-cols-[auto_1fr_1fr] gap-x-6 gap-y-3">
-      <span />
-      {MEALS.map((m) => (
-        <Text key={m} tone="muted">
-          {MEAL_NAME[m]}
+    <Stack gap="md">
+      <Row gap="sm">
+        {MEALS.map((m) => (
+          <Chip key={m} on={meal === m} onClick={() => setMeal(m)}>
+            {MEAL_NAME[m]}
+          </Chip>
+        ))}
+      </Row>
+      <div className="grid max-w-md grid-cols-[auto_1fr_1fr_auto] items-center gap-x-3 gap-y-1.5">
+        <span />
+        {PEOPLE.map((who) => (
+          <Text key={who} tone="muted" small>
+            {plan.people[who].name}
+          </Text>
+        ))}
+        <Text tone="muted" small>
+          Invitados
         </Text>
-      ))}
-      {WEEK.map((w) => (
-        <UsualRow key={w} plan={plan} day={w} today={today} />
-      ))}
-    </div>
+        {WEEK.map((d) => {
+          const e = plan.eaters[d][meal]
+          const when = `${MEAL_NAME[meal].toLowerCase()} del ${WEEKDAY_LONG[d]}`
+          return (
+            <Fragment key={d}>
+              <span>{WEEKDAY_SHORT[d]}</span>
+              {PEOPLE.map((who) => (
+                <SelectField
+                  key={who}
+                  value={e[who]}
+                  options={PRESENCE_OPTIONS}
+                  label={`${plan.people[who].name}, ${when}`}
+                  onValue={(v) => {
+                    const presence = PRESENCES.find((x) => x === v)
+                    if (presence) set(d, { ...e, [who]: presence })
+                  }}
+                />
+              ))}
+              <Stepper
+                value={e.guests}
+                min={0}
+                label={`Invitados, ${when}`}
+                onValue={(n) => set(d, { ...e, guests: n })}
+              />
+            </Fragment>
+          )
+        })}
+      </div>
+    </Stack>
   )
 }
 
-function UsualRow({
-  plan,
-  day,
-  today,
-}: {
-  readonly plan: Plan
-  readonly day: Weekday
-  readonly today: Day
-}) {
-  return (
-    <>
-      <span>{WEEKDAY_LONG[day]}</span>
-      {MEALS.map((m) => (
-        <EatersFields
-          key={m}
-          plan={plan}
-          eaters={plan.eaters[day][m]}
-          label={`${MEAL_NAME[m].toLowerCase()} del ${WEEKDAY_LONG[day]}`}
-          onEaters={(e) => act((p) => setUsualEaters(p, day, m, e, today))}
-        />
-      ))}
-    </>
-  )
-}
+const PRESENCE_OPTIONS: readonly Option[] = PRESENCES.map((p) => [p, PRESENCE_NAME[p]])
 
-/** What each person usually eats between meals, a row per weekday (A38). */
+/** A weekday toggle: one letter in a round pill. */
+const DAY_CHIP = "size-8 px-0 text-center"
+
+/**
+ * What each person usually eats between meals (A38): a line per thing, with its amount and the
+ * weekdays it is eaten. A day of the Semana changes it for that day.
+ */
 export function UsualSnacks({ plan, today }: { readonly plan: Plan; readonly today: Day }) {
   const [who, setWho] = useState<Person>("owner")
   const name = plan.people[who].name
+  const items = usualItems(plan, who)
   return (
     <Stack gap="md">
       <Row gap="sm">
@@ -112,22 +143,58 @@ export function UsualSnacks({ plan, today }: { readonly plan: Plan; readonly tod
           </Chip>
         ))}
       </Row>
-      <div className="grid max-w-2xl items-start gap-x-4 gap-y-2 md:grid-cols-[6rem_1fr_auto] md:gap-y-4">
-        {WEEK.map((d) => (
-          <Fragment key={d}>
-            <span>{WEEKDAY_LONG[d]}</span>
-            <SnacksFields
-              plan={plan}
-              snacks={plan.snacks[who][d]}
-              label={`${name}, ${WEEKDAY_LONG[d].toLowerCase()}`}
-              edit={(p, s) => setUsualSnacks(p, who, d, s, today)}
-            />
-            <LinkButton quiet onClick={() => act((p) => everyDaySnacks(p, who, d, today))}>
-              Copiar a todos los días
-            </LinkButton>
-          </Fragment>
-        ))}
-      </div>
+      {items.length > 0 && (
+        <div className="max-w-2xl">
+          {items.map(({ snack, days }) => {
+            const what = `${snackName(plan, snack)}, ${name}`
+            return (
+              <div
+                key={snackKey(snack)}
+                className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b py-2"
+              >
+                <span className="min-w-32 flex-1">{snackName(plan, snack)}</span>
+                <SnackAmount
+                  plan={plan}
+                  snack={snack}
+                  label={what}
+                  onAmount={(n) => act((p) => setUsualAmount(p, who, withHowMuch(snack, n), today))}
+                />
+                <Row gap="xs">
+                  {WEEK.map((d) => {
+                    const on = days.includes(d)
+                    const next = on ? days.filter((x) => x !== d) : [...days, d]
+                    return (
+                      <Chip
+                        key={d}
+                        on={on}
+                        className={DAY_CHIP}
+                        aria-label={`${what}, ${WEEKDAY_LONG[d]}`}
+                        onClick={() => act((p) => setUsualDays(p, who, snack, next, today))}
+                      >
+                        {WEEKDAY_LETTER[d]}
+                      </Chip>
+                    )
+                  })}
+                </Row>
+                <IconButton
+                  icon={XIcon}
+                  label={`Sacar ${what}`}
+                  onClick={() => act((p) => setUsualDays(p, who, snack, NO_DAYS, today))}
+                />
+              </div>
+            )
+          })}
+        </div>
+      )}
+      <AddSnack
+        plan={plan}
+        taken={items.map((i) => i.snack)}
+        label={name}
+        add={(p, s) => setUsualDays(p, who, s, WEEK, today)}
+      />
     </Stack>
   )
 }
+
+/** A thing eaten on no weekday: it leaves the usual. */
+const NO_DAYS: readonly Weekday[] = []

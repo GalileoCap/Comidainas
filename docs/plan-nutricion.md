@@ -62,13 +62,14 @@ Pedida por el owner el 2026-12-16. La fruta, y quizás los frutos secos o semill
 
 El owner aprobó la maqueta el 2026-12-17, y se borró al construir la tanda. Quedó hecha el 2026-12-17 (`A38`):
 
-1. Lo habitual de cada persona por día de la semana, en Configuración, y lo de un día en Hoy.
+1. Lo habitual de cada persona por día de la semana, en Configuración.
 2. Un ingrediente en su unidad o porciones de una receta de snack. La marca "Fruta licuada" de una receta hace que su fruta cuente una porción por día como mucho.
 3. La nutrición lo suma todos los días. Fruta, frutos secos y lácteos no se escalan, y lácteos es una métrica nueva.
 4. Las compras lo suman desde hoy, y redondean a unidades enteras lo que no se pesa.
 5. "Sumá" de fruta, frutos secos y lácteos ofrece una porción por día de un ingrediente que la trae, y un toque la suma a lo habitual.
 
-6. Una receta de snack saca sus porciones de una cocción. Completar propone la que falta, el licuado cada día, y entra en Cocinar. Hoy avisa la porción sin cocción y la agrega con un toque. Las compras de la receta salen de la cocción.
+6. Una receta de snack saca sus porciones de una cocción. Completar propone la que falta, el licuado cada día, y entra en Cocinar. Las compras de la receta salen de la cocción.
+7. Lo de un día se ve y se cambia en la Semana, y Hoy sólo lo muestra (`A39`). Lo habitual va por cosa con sus días (`A40`).
 
 ## Después
 

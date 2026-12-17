@@ -3,6 +3,8 @@ import { addDays, type Day, dayOfMonth, monthOf, weekday } from "./days"
 import type { AheadDays, FoodGroup, FoodState, Ingredient, RecipeKind, VegGroup } from "./model"
 
 export const WEEKDAY_SHORT = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"] as const
+/** A weekday in one letter, as a row of day toggles shows it: X is miércoles. */
+export const WEEKDAY_LETTER = ["D", "L", "M", "X", "J", "V", "S"] as const
 export const WEEKDAY_LONG = [
   "Domingo",
   "Lunes",

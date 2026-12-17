@@ -1,6 +1,7 @@
 // What each person eats between meals (A38): the usual by weekday, a day's own when it differs, and
 // what it weighs as food.
-import { addDays, type Day, type Weekday, weekday } from "./days"
+import { addDays, type Day, WEEK, type Weekday, weekday } from "./days"
+import { amount } from "./format"
 import {
   daySnacksKey,
   type IngredientId,
@@ -55,15 +56,6 @@ export function setUsualSnacks(
       kept = setDaySnacks(kept, d, person, snacksOn(plan, d, person))
   const usual: WeekSnacks = { ...plan.snacks, [person]: { ...plan.snacks[person], [day]: snacks } }
   return { ...kept, snacks: usual }
-}
-
-/** The same snacks as a weekday's on every weekday, from today on. */
-export function everyDaySnacks(plan: Plan, person: Person, from: Weekday, today: Day): Plan {
-  const snacks = plan.snacks[person][from]
-  let out = plan
-  for (const d of [0, 1, 2, 3, 4, 5, 6] as const)
-    out = setUsualSnacks(out, person, d, snacks, today)
-  return out
 }
 
 /** Whether two snacks are the same thing, whatever the amount. */
@@ -122,3 +114,83 @@ export function addDaily(plan: Plan, person: Person, snack: Snack, today: Day): 
   }
   return out
 }
+
+/** One thing a person usually eats between meals, with the weekdays they eat it (A38). */
+export type UsualItem = { readonly snack: Snack; readonly days: readonly Weekday[] }
+
+/**
+ * What a person usually eats between meals, one item per thing in the order first eaten in the
+ * week. The amount is the first weekday's: a weekday with another amount keeps it until edited.
+ */
+export function usualItems(plan: Plan, person: Person): readonly UsualItem[] {
+  const out: { snack: Snack; days: Weekday[] }[] = []
+  for (const d of WEEK)
+    for (const s of plan.snacks[person][d]) {
+      const had = out.find((i) => sameSnack(i.snack, s))
+      if (had) had.days.push(d)
+      else out.push({ snack: s, days: [d] })
+    }
+  return out
+}
+
+/** Each weekday's usual changed by `f`, from today on. */
+function editUsual(
+  plan: Plan,
+  person: Person,
+  today: Day,
+  f: (d: Weekday, usual: readonly Snack[]) => readonly Snack[],
+): Plan {
+  let out = plan
+  for (const d of WEEKDAYS) {
+    const usual = out.snacks[person][d]
+    const next = f(d, usual)
+    if (next !== usual) out = setUsualSnacks(out, person, d, next, today)
+  }
+  return out
+}
+
+/**
+ * A thing eaten between meals on these weekdays and no other, from today on: added with its amount
+ * on a weekday without it, and taken out of a weekday not in the list. With no weekday, it leaves the
+ * usual.
+ */
+export const setUsualDays = (
+  plan: Plan,
+  person: Person,
+  snack: Snack,
+  days: readonly Weekday[],
+  today: Day,
+): Plan =>
+  editUsual(plan, person, today, (d, usual) => {
+    const has = usual.some((s) => sameSnack(s, snack))
+    const wants = days.includes(d)
+    if (has === wants) return usual
+    return wants ? [...usual, snack] : usual.filter((s) => !sameSnack(s, snack))
+  })
+
+/** A thing's amount on every weekday it is usually eaten, from today on. */
+export const setUsualAmount = (plan: Plan, person: Person, snack: Snack, today: Day): Plan =>
+  editUsual(plan, person, today, (_, usual) =>
+    usual.some((s) => sameSnack(s, snack) && howMuch(s) !== howMuch(snack))
+      ? usual.map((s) => (sameSnack(s, snack) ? snack : s))
+      : usual,
+  )
+
+/** A snack as a line reads it: "Banana 1 u", "Nueces 30 g", "Licuado 2 porciones". */
+export function snackText(plan: Plan, s: Snack): string | undefined {
+  if ("ingredient" in s) {
+    const ing = plan.ingredients[s.ingredient]
+    return ing?.kind === "food" ? `${ing.name} ${amount(s.amount)} ${ing.unit}` : undefined
+  }
+  const r = plan.recipes.find((x) => x.id === s.recipe)
+  return r
+    ? `${r.name} ${amount(s.portions)} ${s.portions === 1 ? "porción" : "porciones"}`
+    : undefined
+}
+
+/** A day's snacks in one line, or none. */
+export const snacksText = (plan: Plan, snacks: readonly Snack[]): string =>
+  snacks
+    .map((s) => snackText(plan, s))
+    .filter((t) => t !== undefined)
+    .join(", ")

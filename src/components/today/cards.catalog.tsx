@@ -18,7 +18,7 @@ function Day({ ahead }: { readonly ahead: number }) {
     <Grid>
       <MealCard plan={plan} decided={decided} day={day} meal="lunch" />
       <MealCard plan={plan} decided={decided} day={day} meal="dinner" />
-      <SnacksCard plan={plan} day={day} today={today} />
+      <SnacksCard plan={plan} day={day} />
       <CookCard plan={plan} decided={decided} day={day} today={today} onCook={NOTHING} />
       {trip.length > 0 && <ShopCard plan={plan} day={day} items={trip} wide={false} />}
       <FridgeCard plan={plan} decided={decided} day={day} today={today} wide={trip.length === 0} />

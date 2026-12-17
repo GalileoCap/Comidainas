@@ -3,7 +3,7 @@
 import { XIcon } from "lucide-react"
 import { type ReactNode, useState } from "react"
 import { Button } from "@/components/ui/button"
-import type { Weekday } from "@/core/days"
+import { GROUP_NAME, plural } from "@/core/format"
 import { type Ingredient, type IngredientId, ingredientId, type Plan } from "@/core/model"
 import { NEW_INGREDIENT, UNITS } from "@/core/recipes"
 import {
@@ -17,16 +17,16 @@ import { act, notify } from "@/effects/store"
 import {
   CommitField,
   IconButton,
+  LinkButton,
   NumberField,
   type Option,
+  PlainButton,
+  SearchField,
   SelectField,
   TextField,
 } from "../controls"
-import { Explain } from "../layout"
+import { Explain, Form, FormLine, Text } from "../layout"
 import { NutritionFields } from "./nutrition-fields"
-
-/** The week as the Semana shows it, Monday first. */
-export const WEEK: readonly Weekday[] = [1, 2, 3, 4, 5, 6, 0]
 
 const KINDS: readonly Option[] = [
   ["food", "Se compra"],
@@ -83,11 +83,27 @@ export function UtensilList({ plan }: { readonly plan: Plan }) {
   )
 }
 
-/** The ingredient catalog, a row each: name, kind, unit and how long it keeps. */
+/** No ingredient open. */
+const NONE_OPEN = ""
+
+/** Whether an ingredient's name has what was typed, with or without accents. */
+const matches = (name: string, typed: string): boolean => fold(name).includes(fold(typed.trim()))
+const fold = (s: string): string =>
+  s
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+
+/**
+ * The ingredient catalog: a line each with what it is, and a search over the names. A tap opens one
+ * ingredient's form under its line, and closes the one open before.
+ */
 export function IngredientList({ plan }: { readonly plan: Plan }) {
-  const entries = Object.entries(plan.ingredients).toSorted(([, a], [, b]) =>
-    a.name.localeCompare(b.name, "es"),
-  )
+  const [typed, setTyped] = useState("")
+  const [open, setOpen] = useState(NONE_OPEN)
+  const entries = Object.entries(plan.ingredients)
+    .filter(([, ing]) => matches(ing.name, typed))
+    .toSorted(([, a], [, b]) => a.name.localeCompare(b.name, "es"))
   const rename = (id: IngredientId, name: string): void => {
     const r = renameIngredient(plan, id, name)
     if (r.ok) act(() => r.value)
@@ -99,26 +115,59 @@ export function IngredientList({ plan }: { readonly plan: Plan }) {
     if (r.ok) act(() => r.value, `${name} salió del catálogo`)
     else notify(`Lo usa${r.error.length > 1 ? "n" : ""}: ${r.error.join(", ")}`)
   }
-  if (entries.length === 0) return <Explain>Se agregan al cargar recetas.</Explain>
+  if (Object.keys(plan.ingredients).length === 0)
+    return <Explain>Se agregan al cargar recetas.</Explain>
   return (
-    <div>
-      {entries.map(([key, ing]) => {
-        const id = ingredientId(key)
-        return (
-          <IngredientRow
-            key={key}
-            ingredient={ing}
-            onIngredient={(next) => act((p) => setIngredient(p, id, next))}
-            onRename={(name) => rename(id, name)}
-            onRemove={() => remove(id, ing.name)}
-          />
-        )
-      })}
+    <div className="flex max-w-2xl flex-col gap-2">
+      <SearchField value={typed} onValue={setTyped} label="Buscar un ingrediente" />
+      <div>
+        {entries.map(([key, ing]) => {
+          const id = ingredientId(key)
+          const opened = open === key
+          return (
+            <div key={key} className="border-b">
+              <PlainButton
+                aria-expanded={opened}
+                className="flex w-full items-baseline gap-3 py-2 text-left hover:text-primary"
+                onClick={() => setOpen(opened ? NONE_OPEN : key)}
+              >
+                <span className="font-medium">{ing.name}</span>
+                <Text tone="muted" small>
+                  {summary(ing)}
+                </Text>
+                {lacks(ing) && (
+                  <Text tone="bad" small>
+                    sin grupo
+                  </Text>
+                )}
+              </PlainButton>
+              {opened && (
+                <IngredientForm
+                  ingredient={ing}
+                  onIngredient={(next) => act((p) => setIngredient(p, id, next))}
+                  onRename={(name) => rename(id, name)}
+                  onRemove={() => remove(id, ing.name)}
+                />
+              )}
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
 }
 
-function IngredientRow({
+/** What an ingredient is, on its line: "u, dura 31 días, verdura", or "especia". */
+function summary(ing: Ingredient): string {
+  if (ing.kind === "spice") return "especia"
+  const group = ing.nutrition ? `, ${GROUP_NAME[ing.nutrition.group].toLowerCase()}` : ""
+  return `${ing.unit}, dura ${plural(ing.keepsDays, "día", "días")}${group}`
+}
+
+/** A food the week's nutrition cannot count yet. */
+const lacks = (ing: Ingredient): boolean => ing.kind === "food" && ing.nutrition === undefined
+
+function IngredientForm({
   ingredient: ing,
   onIngredient,
   onRename,
@@ -133,67 +182,58 @@ function IngredientRow({
   const units: readonly Option[] = [
     ...new Set([...UNITS, ...(ing.kind === "food" ? [ing.unit] : [])]),
   ].map((u) => [u, u])
-  const food = "inline-flex items-center gap-1.5 text-muted-foreground max-md:col-span-2"
   return (
-    <div className="grid max-w-2xl grid-cols-[auto_1fr_2rem] items-center gap-x-2.5 gap-y-1 border-b py-1.5 md:grid-cols-[1fr_auto_minmax(14rem,auto)_2rem]">
-      <span className="flex min-w-0 items-center max-md:col-span-2">
-        <CommitField
-          value={ing.name}
-          onCommit={onRename}
-          aria-label={`Nombre de ${ing.name}`}
-          className="min-w-0 flex-1 border-transparent bg-transparent px-1.5 shadow-none hover:border-input"
-        />
-      </span>
-      <SelectField
-        label={`Tipo de ${ing.name}`}
-        value={ing.kind}
-        options={KINDS}
-        onValue={(v) =>
-          onIngredient(
-            v === "spice"
-              ? { kind: "spice", name: ing.name, ...mark }
-              : {
-                  kind: "food",
-                  name: ing.name,
-                  unit: NEW_INGREDIENT.unit,
-                  keepsDays: NEW_INGREDIENT.keepsDays,
-                  ...mark,
-                },
-          )
-        }
-      />
-      {ing.kind === "food" ? (
-        <span className={food}>
+    <div className="flex flex-col gap-3 pb-4">
+      <Form>
+        <FormLine label="Nombre">
+          <CommitField value={ing.name} onCommit={onRename} aria-label={`Nombre de ${ing.name}`} />
+        </FormLine>
+        <FormLine label="Tipo">
           <SelectField
-            label={`Unidad de ${ing.name}`}
-            value={ing.unit}
-            options={units}
-            onValue={(unit) => onIngredient({ ...ing, unit })}
+            label={`Tipo de ${ing.name}`}
+            value={ing.kind}
+            options={KINDS}
+            onValue={(v) =>
+              onIngredient(
+                v === "spice"
+                  ? { kind: "spice", name: ing.name, ...mark }
+                  : {
+                      kind: "food",
+                      name: ing.name,
+                      unit: NEW_INGREDIENT.unit,
+                      keepsDays: NEW_INGREDIENT.keepsDays,
+                      ...mark,
+                    },
+              )
+            }
           />
-          dura
-          <NumberField
-            label={`Días que dura ${ing.name}`}
-            value={ing.keepsDays}
-            min={1}
-            onValue={(keepsDays) => onIngredient({ ...ing, keepsDays })}
-          />
-          días
-        </span>
-      ) : (
-        <span className={food}>a gusto</span>
-      )}
-      {/* On the phone the remove button goes up beside the name, and the fields get a line. */}
-      <IconButton
-        icon={XIcon}
-        label={`Sacar ${ing.name}`}
-        className="max-md:col-start-3 max-md:row-start-1"
-        onClick={onRemove}
-      />
-      {ing.kind === "food" && (
-        <span className="col-span-full pl-1.5">
-          <NutritionFields food={ing} onFood={onIngredient} />
-        </span>
-      )}
+        </FormLine>
+        {ing.kind === "food" && (
+          <>
+            <FormLine label="Unidad">
+              <SelectField
+                label={`Unidad de ${ing.name}`}
+                value={ing.unit}
+                options={units}
+                onValue={(unit) => onIngredient({ ...ing, unit })}
+              />
+            </FormLine>
+            <FormLine label="Dura">
+              <NumberField
+                label={`Días que dura ${ing.name}`}
+                value={ing.keepsDays}
+                min={1}
+                onValue={(keepsDays) => onIngredient({ ...ing, keepsDays })}
+              />
+              días
+            </FormLine>
+            <NutritionFields food={ing} onFood={onIngredient} />
+          </>
+        )}
+      </Form>
+      <LinkButton quiet onClick={onRemove}>
+        Sacar del catálogo
+      </LinkButton>
     </div>
   )
 }

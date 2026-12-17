@@ -4,10 +4,10 @@ import { Chip } from "@/components/controls"
 import { Page, Row, Section } from "@/components/layout"
 import { EraseAll, FileActs } from "@/components/settings/data"
 import { GoalList } from "@/components/settings/goals"
-import { IngredientList, UtensilList, WEEK } from "@/components/settings/kitchen"
+import { IngredientList, UtensilList } from "@/components/settings/kitchen"
 import { PeopleList, UsualEaters, UsualSnacks } from "@/components/settings/people"
-import type { Day } from "@/core/days"
-import { plural, WEEKDAY_SHORT } from "@/core/format"
+import { type Day, WEEK } from "@/core/days"
+import { WEEKDAY_SHORT } from "@/core/format"
 import type { Plan } from "@/core/model"
 import { SETTINGS_TABS, type SettingsTab } from "@/core/route"
 import { toggleNoShop } from "@/core/settings"
@@ -61,22 +61,13 @@ export function SettingsView({
 function PeopleTab({ plan, today }: { readonly plan: Plan; readonly today: Day }) {
   return (
     <>
-      <Section
-        title="Personas"
-        explain="Los dos para los que es el plan. Para quien no come carne ni pescado, las metas de la semana piden más legumbres y frutos secos, y el reparto y Completar no le dan recetas con carne o pescado. Con el peso, la semana le pide 0,8 g de proteína por kg por día."
-      >
+      <Section title="Personas">
         <PeopleList plan={plan} />
       </Section>
-      <Section
-        title="Quién come cada comida"
-        explain="Lo de cada día de la semana, de hoy en adelante, salvo que cambies una comida en Hoy o en la Semana. La vianda es un plato de casa que se come en el trabajo, así que sale de algo cocinado un día antes. Los invitados cuentan platos y nada de nutrición."
-      >
+      <Section title="Quién come cada comida">
         <UsualEaters plan={plan} today={today} />
       </Section>
-      <Section
-        title="Entre comidas"
-        explain="Lo que cada uno suele comer fuera del almuerzo y la cena, de hoy en adelante: fruta, frutos secos, un yogur o una receta de snack. Cuenta en la nutrición todos los días y entra en las compras. Hoy lo cambia para un día."
-      >
+      <Section title="Entre comidas">
         <UsualSnacks plan={plan} today={today} />
       </Section>
     </>
@@ -99,10 +90,7 @@ function PlanTab({ plan }: { readonly plan: Plan }) {
           ))}
         </Row>
       </Section>
-      <Section
-        title="Metas de variedad"
-        explain="Cuántas veces por semana querés comer una categoría o una receta, contando lo que se cocina y lo que se pide. Completar las busca cumplir, y la Semana muestra cómo vas."
-      >
+      <Section title="Metas de variedad">
         <GoalList plan={plan} />
       </Section>
     </>
@@ -112,16 +100,10 @@ function PlanTab({ plan }: { readonly plan: Plan }) {
 function KitchenTab({ plan }: { readonly plan: Plan }) {
   return (
     <>
-      <Section
-        title="Utensilios"
-        explain="Los que hay en la cocina, uno de cada uno. Ordenan los pasos: dos pasos con la misma olla no van a la vez."
-      >
+      <Section title="Utensilios">
         <UtensilList plan={plan} />
       </Section>
-      <Section
-        title="Ingredientes"
-        explain="Una especia no tiene cantidad ni vencimiento, y no entra en las compras. Lo que se compra dura los días que dice desde que se compra."
-      >
+      <Section title="Ingredientes">
         <IngredientList plan={plan} />
       </Section>
     </>
@@ -141,16 +123,10 @@ function AppTab({ plan, today }: { readonly plan: Plan; readonly today: Day }) {
           ))}
         </Row>
       </Section>
-      <Section
-        title="Archivo"
-        explain={`Todo se guarda en este navegador: hay ${plural(plan.recipes.length, "receta", "recetas")}, ${plural(Object.keys(plan.ingredients).length, "ingrediente", "ingredientes")} y ${plural(plan.cookings.length, "cocción", "cocciones")}. Exportá un archivo para tener una copia o pasarlo a otro dispositivo, e importalo ahí: reemplaza lo que haya, y se puede deshacer.`}
-      >
+      <Section title="Archivo">
         <FileActs plan={plan} today={today} />
       </Section>
-      <Section
-        title="Empezar de cero"
-        explain="Borra las recetas, los ingredientes, las cocciones y las compras. El tema queda."
-      >
+      <Section title="Empezar de cero" explain="Borra todo menos el tema.">
         <EraseAll />
       </Section>
     </>

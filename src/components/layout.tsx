@@ -112,6 +112,33 @@ export function Labeled({ children }: { readonly children: ReactNode }) {
   return <span className="inline-flex items-center gap-1.5 [&>svg]:size-4">{children}</span>
 }
 
+/** A form of labeled lines: the labels in a column, each control beside its label. */
+export function Form({ children }: { readonly children: ReactNode }) {
+  return (
+    <div className="grid max-w-lg grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2">
+      {children}
+    </div>
+  )
+}
+
+/** A line of a Form: the label in gray, then its controls in a row that wraps. */
+export function FormLine({
+  label,
+  children,
+}: {
+  readonly label: string
+  readonly children: ReactNode
+}) {
+  return (
+    <>
+      <Text tone="muted" small>
+        {label}
+      </Text>
+      <span className="flex flex-wrap items-center gap-1.5">{children}</span>
+    </>
+  )
+}
+
 /** A paragraph that explains, gray and no wider than a line reads well. */
 export function Explain({ children }: { readonly children: ReactNode }) {
   return <p className="max-w-xl text-muted-foreground">{children}</p>

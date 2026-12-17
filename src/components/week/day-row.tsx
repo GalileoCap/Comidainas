@@ -45,6 +45,7 @@ import { Dish, Qty } from "../quantities"
 import { ShoppingList } from "../shopping-list"
 import { tint } from "../tint"
 import { AddMenu, CookingMenu } from "./menus"
+import { SnacksLine } from "./snacks-line"
 
 /** Where a drag would land, while it is over it. */
 const OVER = "rounded-lg outline-2 -outline-offset-2 outline-primary"
@@ -117,10 +118,13 @@ export function DayRow({ plan, day, today, onCook, onOther }: RowProps) {
           {cookings.length > 0 ? "+ Cocinar otra" : "+ Cocinar"}
         </PopMenu>
       </div>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-2.5">
-        {MEALS.map((m) => (
-          <MealCard key={m} plan={plan} day={day} meal={m} />
-        ))}
+      <div className="flex flex-col gap-2.5">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-2.5">
+          {MEALS.map((m) => (
+            <MealCard key={m} plan={plan} day={day} meal={m} />
+          ))}
+        </div>
+        <SnacksLine plan={plan} day={day} />
       </div>
     </div>
   )

@@ -2,7 +2,7 @@
 // would serve meat to a vegetarian or measure the wrong person, in silence.
 import { expect, test } from "vitest"
 import { mealAt } from "./batches"
-import { type Day, parseDay, weekOf } from "./days"
+import { type Day, parseDay, WEEK, weekOf } from "./days"
 import { addCooking, setEaters } from "./edits"
 import {
   emptyPlan,
@@ -16,6 +16,7 @@ import {
 import { weekNutrition } from "./nutrition"
 import { setUsualEaters } from "./settings"
 import { share } from "./share"
+import { setUsualDays, snacksOn, usualItems } from "./snacks"
 
 const day = (s: string): Day => {
   const d = parseDay(s)
@@ -111,4 +112,15 @@ test("changing who usually has a meal leaves the past days as they were", () => 
   )
   expect(mealAt(next, monday, "dinner").eaters.partner).toBe("home")
   expect(mealAt(next, day("2026-12-21"), "dinner").eaters.partner).toBe("skip")
+})
+
+test("a usual snack taken off a weekday leaves that weekday's others, and the past as it was", () => {
+  const banana = { ingredient: ingredientId("banana"), amount: 1 }
+  const nueces = { ingredient: ingredientId("nueces"), amount: 30 }
+  let p = setUsualDays(plan, "owner", banana, WEEK, monday)
+  p = setUsualDays(p, "owner", nueces, [2], monday)
+  p = setUsualDays(p, "owner", banana, [1, 3], tuesday)
+  expect(snacksOn(p, monday, "owner")).toEqual([banana])
+  expect(snacksOn(p, tuesday, "owner")).toEqual([nueces])
+  expect(usualItems(p, "owner").map((i) => i.days)).toEqual([[1, 3], [2]])
 })

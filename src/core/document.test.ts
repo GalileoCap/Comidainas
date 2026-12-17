@@ -123,6 +123,8 @@ function full(): Plan {
     people: { owner: { name: "Vos" }, partner: { name: "Lu", vegetarian: true } },
     goals: [{ counts: "category", which: "Tartas", min: 1, source: "owner" }],
     bought: ["2026-12-14|huevo"],
+    purchases: { "2026-12-14|huevo": 12 },
+    stock: { [ingredientId("huevo")]: { day: MON.value, amount: 4 } },
   }
 }
 

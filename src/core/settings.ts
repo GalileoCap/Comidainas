@@ -15,6 +15,7 @@ import {
   withMeal,
 } from "./model"
 import { err, ok, type Result } from "./result"
+import { forgetStock } from "./stock-edits"
 
 /** The first day the plan says something about: its first cooking or meal, or the week's start. */
 export function firstDay(plan: Plan, today: Day): Day {
@@ -78,7 +79,7 @@ export const toggleNoShop = (plan: Plan, day: Weekday): Plan => ({
     : [...plan.noShopWeekdays, day].toSorted(),
 })
 
-/** Add a utensil, kept sorted. A blank name is refused with null; one already there changes nothing. */
+/** Add a utensil, kept sorted. A blank name is refused with null, and one already there changes nothing. */
 export function addUtensil(plan: Plan, name: string): Plan | null {
   const key = name.trim().toLowerCase()
   if (!key) return null
@@ -131,11 +132,14 @@ export const eatenBetweenMeals = (plan: Plan, id: IngredientId): boolean =>
     .flat()
     .some((s) => "ingredient" in s && s.ingredient === id)
 
-/** Remove an ingredient no recipe uses. One in use is refused with the recipes that use it. */
+/**
+ * Remove an ingredient no recipe uses, with its stock (A43). One in use is refused with the recipes
+ * that use it.
+ */
 export function removeIngredient(plan: Plan, id: IngredientId): Result<Plan, readonly string[]> {
   const uses = plan.recipes.filter((r) => r.ingredients.some((i) => i.ingredient === id))
   if (uses.length > 0) return err(uses.map((r) => r.name))
   if (eatenBetweenMeals(plan, id)) return err([SNACKS_USE])
   const ingredients = Object.fromEntries(Object.entries(plan.ingredients).filter(([k]) => k !== id))
-  return ok({ ...plan, ingredients })
+  return ok(forgetStock({ ...plan, ingredients }, id))
 }

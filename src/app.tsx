@@ -15,7 +15,7 @@ import type { LoadProblem } from "./effects/storage"
 import { redo, undo, useStore } from "./effects/store"
 import { holesAhead, TodayView } from "./views/today"
 
-// Hoy, the screen opened most, comes in the first load; the rest come when first opened (C1, liviana).
+// Hoy, the screen opened most, comes in the first load. The rest come when first opened (C1, liviana).
 const WeekView = lazy(() => import("./views/week").then((m) => ({ default: m.WeekView })))
 const RecipesView = lazy(() => import("./views/recipes").then((m) => ({ default: m.RecipesView })))
 const RecipeEditor = lazy(() =>
@@ -24,6 +24,7 @@ const RecipeEditor = lazy(() =>
 const SettingsView = lazy(() =>
   import("./views/settings").then((m) => ({ default: m.SettingsView })),
 )
+const PantryView = lazy(() => import("./views/pantry").then((m) => ({ default: m.PantryView })))
 const CookingView = lazy(() => import("./views/cooking").then((m) => ({ default: m.CookingView })))
 
 // The catalogue exists only in development: a build drops it, and scripts/check proves it (A23).
@@ -112,6 +113,8 @@ function Screen({
       return <RecipesView plan={plan} recipe={route.recipe} />
     case "recipe-edit":
       return <RecipeEditor key={String(route.recipe)} plan={plan} recipe={route.recipe} />
+    case "pantry":
+      return <PantryView plan={plan} today={today} />
     case "settings":
       return <SettingsView plan={plan} today={today} tab={route.tab} />
     // Only a build reaches here: in development the catalogue drew instead of the app.

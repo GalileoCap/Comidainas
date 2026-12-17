@@ -31,6 +31,8 @@ La tanda quedó hecha el 2026-12-17 (`A42`). Toda unidad convierte por lo que pe
 3. La lista resta el stock. Cada cocción y cada día entre comidas toma primero lo que va a haber ese día sin vencer, y sólo lo que falta va a la lista. Lo que sobra de redondear a la unidad de compra queda para las idas siguientes, mientras no venza.
 4. Una pantalla Despensa lista lo que hay, cuánto y hasta cuándo dura, y deja corregir la cantidad. La lista de compras dice, en cada ítem, si ya hay algo.
 
+La tanda quedó hecha el 2026-12-17 (`A43`). Una cocción usa cada ingrediente el día del primer paso que lo usa, como ya lo compraba la lista.
+
 ## 5c: stock que dura
 
 1. Un ingrediente, especias incluidas, puede durar un tiempo en lugar de contarse: días, semanas o meses.

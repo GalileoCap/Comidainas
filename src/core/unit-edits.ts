@@ -3,7 +3,11 @@ import type { Food, IngredientId, Plan } from "./model"
 import { err, ok, type Result } from "./result"
 import { eatenBetweenMeals, SNACKS_USE } from "./settings"
 import { mapSnacks } from "./snacks"
+import { counted, scaleStock } from "./stock-edits"
 import { converts, gramsOfUnit, inOwnUnit, otherUnits, weighsItself } from "./units"
+
+/** What a refusal names when the food's stock is counted (A43). */
+export const PANTRY_USE = "Despensa"
 
 /** Where a unit is in use: the recipes that write it, by name. */
 export const unitUses = (plan: Plan, id: IngredientId, unit: string): readonly string[] =>
@@ -41,8 +45,8 @@ const dropBuy = (f: Food): Food => {
 
 /**
  * A food counted in another unit of its own. What recipes wrote in the old one without naming it,
- * and what is eaten between meals, is carried over to the new one. When the two units do not
- * convert, a food that something uses is refused with what uses it.
+ * what is eaten between meals and its stock (A43) are carried over to the new one. When the two
+ * units do not convert, a food that something uses is refused with what uses it.
  */
 export function setOwnUnit(
   plan: Plan,
@@ -72,6 +76,7 @@ export function setOwnUnit(
       .filter((r) => r.ingredients.some((i) => i.ingredient === id))
       .map((r) => r.name),
     ...(eatenBetweenMeals(plan, id) ? [SNACKS_USE] : []),
+    ...(counted(plan, id) ? [PANTRY_USE] : []),
   ]
   if (old === null) return usedBy.length > 0 ? err(usedBy) : setUnits(plan, id, next)
   const k = old
@@ -83,7 +88,7 @@ export function setOwnUnit(
         : i,
     ),
   }))
-  const scaled = mapSnacks({ ...plan, recipes }, (s) =>
+  const scaled = mapSnacks(scaleStock({ ...plan, recipes }, id, k), (s) =>
     "ingredient" in s && s.ingredient === id ? { ingredient: id, amount: s.amount * k } : s,
   )
   return setUnits(scaled, id, next)

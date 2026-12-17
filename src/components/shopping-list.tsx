@@ -1,10 +1,11 @@
-// What to buy on a day, to tick while shopping. Today shows it, and the week opens it from the cart.
+// What to buy on a day, to tick while shopping, with what is already there (A43). Today shows it, and the week opens it from the cart.
 import { cookingById, recipeById } from "@/core/batches"
 import type { Day } from "@/core/days"
-import { toggleBought } from "@/core/edits"
-import { boughtQuantity } from "@/core/format"
+import { boughtQuantity, quantity } from "@/core/format"
 import type { Plan } from "@/core/model"
-import { boughtKey, type ShoppingItem } from "@/core/shopping"
+import type { ShoppingItem } from "@/core/shopping"
+import { boughtKey } from "@/core/stock"
+import { toggleBought } from "@/core/stock-edits"
 import { act } from "@/effects/store"
 import { CheckRow } from "./check-row"
 
@@ -37,11 +38,14 @@ export function ShoppingList({
           <CheckRow
             key={it.ingredient}
             checked={plan.bought.includes(key)}
-            onToggle={() => act((p) => toggleBought(p, key))}
+            onToggle={() => act((p) => toggleBought(p, key, it.amount))}
             amount={boughtQuantity(ing, it.amount)}
             title={forWhat(plan, it)}
           >
             {ing ? ing.name : it.ingredient}
+            {it.have > 0 && (
+              <span className="text-muted-foreground"> · ya hay {quantity(ing, it.have)}</span>
+            )}
           </CheckRow>
         )
       })}

@@ -261,7 +261,14 @@ export type Plan = {
   readonly daySnacks: Readonly<Record<DaySnacksKey, readonly Snack[]>>
   /** Shopping items ticked, as `day|ingredient`. */
   readonly bought: readonly string[]
+  /** What each item ticked bought, by the same key, in the food's own unit (A43). */
+  readonly purchases: Readonly<Record<string, number>>
+  /** The owner's last count of each food, by ingredient (A43). */
+  readonly stock: Readonly<Record<IngredientId, StockCount>>
 }
+
+/** How much of a food was left at the end of `day`, counted by the owner, in its own unit (A43). */
+export type StockCount = { readonly day: Day; readonly amount: number }
 
 /** One thing eaten between meals (A38): an amount of an ingredient in its unit, or portions of a recipe. */
 export type Snack =
@@ -318,6 +325,12 @@ export const DEFAULT_UTENSILS: readonly string[] = [
   "tabla",
 ]
 
+/** No item ticked with what it bought. */
+export const NO_PURCHASES: Plan["purchases"] = {}
+
+/** No food counted by the owner. */
+export const NO_STOCK: Plan["stock"] = {}
+
 /** The plan the app starts with: no recipes (A18). */
 export const emptyPlan = (): Plan => ({
   version: 1,
@@ -335,6 +348,8 @@ export const emptyPlan = (): Plan => ({
   snacks: NO_SNACKS,
   daySnacks: {},
   bought: [],
+  purchases: NO_PURCHASES,
+  stock: NO_STOCK,
 })
 
 /** A new id, and the plan that has given it. */

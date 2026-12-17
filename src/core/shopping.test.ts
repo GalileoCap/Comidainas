@@ -142,7 +142,9 @@ test("the list buys the ingredients eaten between meals, a part of a unit as a w
     daySnacks: { [`${TUE}|owner`]: half, [`${WED}|partner`]: half },
   }
   const trips = [...shopping(plan, MON).trips.values()].flat()
-  expect(trips).toEqual([{ ingredient: ingredientId("banana"), amount: 1, for: [], snacks: true }])
+  expect(trips).toEqual([
+    { ingredient: ingredientId("banana"), amount: 1, have: 0, for: [], snacks: true },
+  ])
 })
 
 test("a snack recipe eaten between meals buys through its cooking, and nothing without one", () => {

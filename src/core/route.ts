@@ -24,6 +24,8 @@ export type Route =
   | { readonly screen: "week"; readonly start: Day | null }
   | { readonly screen: "recipes"; readonly recipe: RecipeId | null }
   | { readonly screen: "recipe-edit"; readonly recipe: RecipeId | null }
+  /** What is in the kitchen, counted (A43). */
+  | { readonly screen: "pantry" }
   | { readonly screen: "settings"; readonly tab: SettingsTab | null }
   /** The catalogue of components, only in development (A23). */
   | { readonly screen: "catalogue"; readonly entry: string | null }
@@ -44,6 +46,8 @@ export function parseRoute(hash: string): Route {
       return { screen: "recipes", recipe: arg ? recipeId(decodeURIComponent(arg)) : null }
     case "editar":
       return { screen: "recipe-edit", recipe: arg ? recipeId(decodeURIComponent(arg)) : null }
+    case "despensa":
+      return { screen: "pantry" }
     case "catalogo":
       return { screen: "catalogue", entry: arg ? decodeURIComponent(arg) : null }
     case "configuracion":
@@ -65,6 +69,8 @@ export function routeHash(r: Route): string {
       return r.recipe ? `#/recetas/${encodeURIComponent(r.recipe)}` : "#/recetas"
     case "recipe-edit":
       return r.recipe ? `#/editar/${encodeURIComponent(r.recipe)}` : "#/editar"
+    case "pantry":
+      return "#/despensa"
     case "settings":
       return r.tab ? `#/configuracion/${TAB_SLUG[r.tab]}` : "#/configuracion"
     case "catalogue":

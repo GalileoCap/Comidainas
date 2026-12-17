@@ -26,6 +26,7 @@ import {
 } from "../controls"
 import { Explain, Form, FormLine, Text } from "../layout"
 import { Modal, ModalClose } from "../modal"
+import { LIST_COLUMN } from "../shared-looks"
 import { NutritionFields } from "./nutrition-fields"
 import { UnitFields } from "./unit-fields"
 
@@ -49,7 +50,7 @@ export function UtensilList({ plan }: { readonly plan: Plan }) {
     else notify(`Lo usa${r.error.length > 1 ? "n" : ""}: ${r.error.join("; ")}`)
   }
   return (
-    <div className="flex max-w-2xl flex-col gap-3">
+    <div className={LIST_COLUMN}>
       <div className="flex flex-wrap gap-1.5">
         {plan.utensils.map((u) => (
           <RemovablePill key={u} label={`Sacar ${u}`} onRemove={() => remove(u)}>

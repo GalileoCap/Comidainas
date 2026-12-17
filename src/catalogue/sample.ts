@@ -15,6 +15,7 @@ import {
   type Step,
   withMeal,
 } from "@/core/model"
+import { boughtKey } from "@/core/stock"
 
 const step = (text: string, minutes: number, more: Partial<Step> = {}): Step => ({
   text,
@@ -183,6 +184,10 @@ export function samplePlan(today: Day): Plan {
       { counts: "category", which: "Tartas", min: 1, source: "owner" },
       { counts: "recipe", which: "lentejas", min: 1, max: 2, source: "owner" },
     ],
+    // Eggs counted yesterday and bananas ticked two days ago: the Despensa has both (A43).
+    stock: { [ingredientId("huevo")]: { day: addDays(today, -1), amount: 4 } },
+    bought: [boughtKey(addDays(today, -2), ingredientId("banana"))],
+    purchases: { [boughtKey(addDays(today, -2), ingredientId("banana"))]: 6 },
     cookings: [
       { id: cookingId("c1"), recipe: recipeId("tarta"), day: today, mult: 1 },
       { id: cookingId("c2"), recipe: recipeId("budin"), day: addDays(today, 1), mult: 1 },

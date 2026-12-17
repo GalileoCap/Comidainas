@@ -8,3 +8,6 @@ export const PILL = "rounded-full border px-3 py-0.5 text-small"
 
 /** An icon at the text's size that a tight row does not squeeze. */
 export const ICON = "size-4 shrink-0"
+
+/** A list with its fields under it, no wider than a form reads well. */
+export const LIST_COLUMN = "flex max-w-2xl flex-col gap-3"

@@ -4,6 +4,7 @@ import {
   CalendarDaysIcon,
   CookingPotIcon,
   type LucideIcon,
+  PackageIcon,
   Redo2Icon,
   SettingsIcon,
   Undo2Icon,
@@ -43,6 +44,12 @@ const ITEMS: readonly Item[] = [
     text: "Recetas",
     icon: CookingPotIcon,
     here: (r) => r.screen === "recipes" || r.screen === "recipe-edit",
+  },
+  {
+    to: { screen: "pantry" },
+    text: "Despensa",
+    icon: PackageIcon,
+    here: (r) => r.screen === "pantry",
   },
   {
     to: { screen: "settings", tab: null },

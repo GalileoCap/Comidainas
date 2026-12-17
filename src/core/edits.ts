@@ -326,8 +326,3 @@ export function skipCooking(plan: Plan, day: Day): { readonly plan: Plan; readon
   )
   return { plan: moved, movedTo: to }
 }
-
-export const toggleBought = (plan: Plan, key: string): Plan => ({
-  ...plan,
-  bought: plan.bought.includes(key) ? plan.bought.filter((k) => k !== key) : [...plan.bought, key],
-})

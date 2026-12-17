@@ -127,7 +127,7 @@ function AppTab({ plan, today }: { readonly plan: Plan; readonly today: Day }) {
         <FileActs plan={plan} today={today} />
       </Section>
       <Section title="Empezar de cero" explain="Borra todo menos el tema.">
-        <EraseAll />
+        <EraseAll plan={plan} />
       </Section>
     </>
   )

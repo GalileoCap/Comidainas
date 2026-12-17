@@ -246,7 +246,9 @@ export type Goal = {
 
 export type Plan = {
   readonly version: 1
-  /** The last number given to a new id. */
+  /** This device's short id, which every new id carries so two devices never give the same one. */
+  readonly device: string
+  /** The last number this device gave to a new id. */
   readonly seq: number
   readonly noShopWeekdays: readonly Weekday[]
   readonly noCookDays: readonly Day[]
@@ -350,8 +352,9 @@ export const NO_STOCK: Plan["stock"] = {}
 export const NO_LASTING: Plan["lasting"] = {}
 
 /** The plan the app starts with: no recipes (A18). */
-export const emptyPlan = (): Plan => ({
+export const emptyPlan = (device: string): Plan => ({
   version: 1,
+  device,
   seq: 0,
   noShopWeekdays: [],
   noCookDays: [],
@@ -371,10 +374,20 @@ export const emptyPlan = (): Plan => ({
   lasting: NO_LASTING,
 })
 
+/**
+ * The plan in place of `local` on this device: its contents, with this device's id and a `seq`
+ * past every id either gave, so a file from another device or from earlier gives no id twice.
+ */
+export const onThisDevice = (local: Plan, contents: Plan): Plan => ({
+  ...contents,
+  device: local.device,
+  seq: Math.max(local.seq, contents.seq),
+})
+
 /** A new id, and the plan that has given it. */
 export function nextId(plan: Plan, prefix: string): [string, Plan] {
   const seq = plan.seq + 1
-  return [`${prefix}${seq}`, { ...plan, seq }]
+  return [`${prefix}${plan.device}.${seq}`, { ...plan, seq }]
 }
 
 export const withMeal = (plan: Plan, day: Day, meal: Meal, entry: MealEntry): Plan => ({

@@ -115,6 +115,8 @@ Lo que dicen sus docs (`docs.opalstack.com`, 2026-12-17):
 | 4, pantallas | La primera vez (crear o sumarse), la sección Sync de Configuración y el QR (cargado sólo al abrir esa sección, por el tope de 200 kB). |
 | 5, despliegue | El script de start, el cron de salud y el de respaldo, `scripts/deploy-server` y las entradas de `OWED.md`. El despliegue lo hace el owner. |
 
+La tanda 1 quedó hecha el 2026-12-17. Un dispositivo nuevo saca su id de 6 caracteres al azar, y un plan importado o borrado conserva el id y el `seq` del dispositivo.
+
 ## Decisiones de la sesión
 
 Cada una puede cambiar cuando el owner las mire.

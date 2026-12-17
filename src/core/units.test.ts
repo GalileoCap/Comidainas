@@ -15,7 +15,7 @@ const cebolla = ingredientId("cebolla")
 
 function plan(): Plan {
   return {
-    ...emptyPlan(),
+    ...emptyPlan("t"),
     ingredients: {
       [acelga]: { kind: "food", name: "Acelga", unit: "atado", keepsDays: 4 },
       [lenteja]: {

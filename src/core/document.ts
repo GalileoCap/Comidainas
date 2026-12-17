@@ -388,6 +388,7 @@ function utensilsOf(v: unknown): readonly string[] | Bad {
 }
 
 function planOf(o: Obj): Plan | Bad {
+  const device = str(o["device"], "device")
   const seq = count(o["seq"], "seq")
   const noShopWeekdays = list(o["noShopWeekdays"], "noShopWeekdays", weekdayOf)
   const noCookDays = list(o["noCookDays"], "noCookDays", day)
@@ -408,6 +409,7 @@ function planOf(o: Obj): Plan | Bad {
   const lasting = lastingOf(o["lasting"])
   const snacks = weekSnacksOf(o["snacks"], "snacks")
   const daySnacks = daySnacksOf(o["daySnacks"], "daySnacks")
+  if (device instanceof Bad) return device
   if (seq instanceof Bad) return seq
   if (noShopWeekdays instanceof Bad) return noShopWeekdays
   if (noCookDays instanceof Bad) return noCookDays
@@ -427,6 +429,7 @@ function planOf(o: Obj): Plan | Bad {
   if (daySnacks instanceof Bad) return daySnacks
   const out: Plan = {
     version: 1,
+    device,
     seq,
     noShopWeekdays,
     noCookDays,

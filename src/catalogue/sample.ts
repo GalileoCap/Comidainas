@@ -178,7 +178,7 @@ export const PROPOSED = cookingId("c3")
 /** The sample plan, with its cookings placed around `today`. */
 export function samplePlan(today: Day): Plan {
   const base: Plan = {
-    ...emptyPlan(),
+    ...emptyPlan("muestra"),
     seq: 10,
     ingredients: Object.fromEntries(Object.entries(ING).map(([k, v]) => [ingredientId(k), v])),
     recipes: RECIPES,

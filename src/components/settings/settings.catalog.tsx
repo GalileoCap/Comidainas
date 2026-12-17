@@ -53,6 +53,10 @@ function File() {
   return <FileActs plan={plan} today={today} />
 }
 
+function Erase() {
+  return <EraseAll plan={useSample().plan} />
+}
+
 export const entry: Entry = {
   tier: "special",
   name: "Configuración",
@@ -111,6 +115,6 @@ export const entry: Entry = {
       draw: () => <Units id="lenteja" />,
     },
     { name: "Archivo", about: "Exportar e importar.", draw: File },
-    { name: "Borrar todo", about: "Tocá y aparece la confirmación.", draw: EraseAll },
+    { name: "Borrar todo", about: "Tocá y aparece la confirmación.", draw: Erase },
   ],
 }

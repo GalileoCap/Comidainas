@@ -26,7 +26,7 @@ const recipe = (id: string, liking: Liking, yields = 2, keepsDays = 1): Recipe =
 test("Otra offers another recipe, not the same one at another multiplier", () => {
   const monday = day("2026-12-14")
   const week = weekOf(monday)
-  const plan: Plan = { ...emptyPlan(), recipes: [recipe("tacos", 3), recipe("ensalada", 1)] }
+  const plan: Plan = { ...emptyPlan("t"), recipes: [recipe("tacos", 3), recipe("ensalada", 1)] }
   const proposed = propose(plan, week, day("2026-12-13"))
   const first = proposed.cookings.find((c) => c.proposal && c.day === monday)
   if (!first) return expect.unreachable("no proposal on monday")
@@ -38,7 +38,7 @@ test("Otra offers another recipe, not the same one at another multiplier", () =>
 
 // Big batches: no mix of them fills the week to the plate, and the last meal left short scores below zero.
 const bigBatches = (): Plan => ({
-  ...emptyPlan(),
+  ...emptyPlan("t"),
   recipes: [recipe("guiso", 2, 8, 4), recipe("pollo", 3, 5, 3), recipe("pescado", 2, 3, 1)],
 })
 
@@ -69,10 +69,10 @@ test("Completar cooks a smoothie the day it is drunk, and a salad that keeps onc
     { recipe: ensalada.id, portions: 1 },
   ]
   const plan: Plan = {
-    ...emptyPlan(),
+    ...emptyPlan("t"),
     recipes: [licuado, ensalada],
     snacks: {
-      ...emptyPlan().snacks,
+      ...emptyPlan("t").snacks,
       owner: { 0: [], 1: daily, 2: daily, 3: daily, 4: [], 5: [], 6: [] },
       partner: {
         0: [],

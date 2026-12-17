@@ -42,7 +42,7 @@ const guiso = recipe("guiso", "lenteja")
 
 /** The owner and a vegetarian partner who lunches at work, with a meat dish and a legume one. */
 const plan: Plan = {
-  ...emptyPlan(),
+  ...emptyPlan("t"),
   people: { owner: { name: "Vos" }, partner: { name: "Ella", vegetarian: true } },
   ingredients: {
     [ingredientId("carne")]: {

@@ -3,7 +3,7 @@ import { DownloadIcon, UploadIcon } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import type { Day } from "@/core/days"
-import { emptyPlan, type Plan } from "@/core/model"
+import { emptyPlan, onThisDevice, type Plan } from "@/core/model"
 import { downloadPlan, type ImportProblem, readPlanFile } from "@/effects/file"
 import { notify, replace } from "@/effects/store"
 import { Banner } from "../card"
@@ -26,9 +26,9 @@ const problemText = (p: ImportProblem): string => {
   }
 }
 
-async function importFile(f: File): Promise<void> {
+async function importFile(plan: Plan, f: File): Promise<void> {
   const read = await readPlanFile(f)
-  if (read.ok) replace(read.value, `Importado ${f.name}`)
+  if (read.ok) replace(onThisDevice(plan, read.value), `Importado ${f.name}`)
   else notify(problemText(read.error))
 }
 
@@ -39,7 +39,7 @@ export function FileActs({ plan, today }: { readonly plan: Plan; readonly today:
         <DownloadIcon />
         Exportar
       </Button>
-      <FilePicker accept="application/json,.json" onFile={(f) => void importFile(f)}>
+      <FilePicker accept="application/json,.json" onFile={(f) => void importFile(plan, f)}>
         <UploadIcon />
         Importar
       </FilePicker>
@@ -48,7 +48,7 @@ export function FileActs({ plan, today }: { readonly plan: Plan; readonly today:
 }
 
 /** Borrar todo, asked once more before it erases. */
-export function EraseAll() {
+export function EraseAll({ plan }: { readonly plan: Plan }) {
   const [erasing, setErasing] = useState(false)
   if (!erasing)
     return (
@@ -67,7 +67,7 @@ export function EraseAll() {
           label: "Borrar todo",
           tone: "danger",
           press: () => {
-            replace(emptyPlan(), "Datos borrados")
+            replace(onThisDevice(plan, emptyPlan(plan.device)), "Datos borrados")
             setErasing(false)
           },
         },

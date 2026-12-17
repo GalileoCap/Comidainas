@@ -65,7 +65,7 @@ const recipe = (id: string, ingredients: Recipe["ingredients"]): Recipe => ({
 
 function plan(): Plan {
   return {
-    ...emptyPlan(),
+    ...emptyPlan("t"),
     ingredients: {
       [cebolla]: food("Cebolla", 30),
       [lenteja]: food("Lentejas", 5, {

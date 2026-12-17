@@ -16,7 +16,7 @@ test("an ordered meal counts toward the goal of its category", () => {
   const thursday = day("2026-12-17")
   const plan: Plan = withMeal(
     {
-      ...emptyPlan(),
+      ...emptyPlan("t"),
       recipes: [
         {
           id: recipeId("tequenos"),

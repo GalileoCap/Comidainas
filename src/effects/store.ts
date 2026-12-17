@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react"
 import { emptyPlan, type Plan } from "@/core/model"
 import { share } from "@/core/share"
+import { newDeviceId } from "./device"
 import { type LoadProblem, loadPlan, savePlan } from "./storage"
 
 /** A message at the bottom of the screen, with Deshacer when the change can be undone. */
@@ -25,9 +26,12 @@ const HISTORY = 100
 /** How long a notice stays on screen. */
 const NOTICE_MS = 4000
 
+/** The plan held while the stored one loads. Nothing is shown of it, and loading replaces it. */
+const LOADING_PLAN = emptyPlan("cargando")
+
 let state: Store = {
   status: "loading",
-  plan: emptyPlan(),
+  plan: LOADING_PLAN,
   past: [],
   future: [],
   notice: null,
@@ -71,7 +75,7 @@ export const useStore = (): Store => useSyncExternalStore(subscribe, snapshot)
 
 /**
  * Read the stored plan once, at start.
- * @effects reads IndexedDB, writes the store
+ * @effects reads IndexedDB, draws randomness, writes the store
  */
 export async function startStore(): Promise<void> {
   if (sandboxed) return
@@ -81,7 +85,7 @@ export async function startStore(): Promise<void> {
   publish({
     ...state,
     status: "ready",
-    plan: loaded.ok && loaded.value ? share(loaded.value) : state.plan,
+    plan: loaded.ok && loaded.value ? share(loaded.value) : emptyPlan(newDeviceId()),
     loadProblem: loaded.ok ? null : loaded.error,
   })
 }

@@ -15,14 +15,14 @@ vi.mock("idb-keyval", () => ({
 describe("the stored plan", () => {
   test("one that does not decode is copied aside and reported", async () => {
     db.clear()
-    const broken = { app: "comidainas", plan: { ...emptyPlan(), seq: "x" } }
+    const broken = { app: "comidainas", plan: { ...emptyPlan("t"), seq: "x" } }
     db.set("plan", broken)
     expect(await loadPlan()).toEqual({
       ok: false,
       error: { kind: "unreadable", error: expect.anything() },
     })
-    await savePlan(emptyPlan())
+    await savePlan(emptyPlan("t"))
     expect(db.get("plan-unreadable")).toEqual(broken)
-    expect(db.get("plan")).toEqual(exportPlan(emptyPlan()))
+    expect(db.get("plan")).toEqual(exportPlan(emptyPlan("t")))
   })
 })

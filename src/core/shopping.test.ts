@@ -56,7 +56,7 @@ const recipe = (
   ...more,
 })
 
-const withRecipes = (...rs: Recipe[]): Plan => ({ ...emptyPlan(), recipes: rs })
+const withRecipes = (...rs: Recipe[]): Plan => ({ ...emptyPlan("t"), recipes: rs })
 
 const cookOn = (plan: Plan, id: string, d: Day): Plan => addCooking(plan, recipeId(id), d)
 
@@ -137,7 +137,7 @@ test("the list buys the ingredients eaten between meals, a part of a unit as a w
   const banana: Ingredient = { kind: "food", name: "Banana", unit: "u", keepsDays: 5 }
   const half = [{ ingredient: ingredientId("banana"), amount: 0.5 }]
   const plan: Plan = {
-    ...emptyPlan(),
+    ...emptyPlan("t"),
     ingredients: { [ingredientId("banana")]: banana },
     daySnacks: { [`${TUE}|owner`]: half, [`${WED}|partner`]: half },
   }

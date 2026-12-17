@@ -35,21 +35,21 @@ const served = (plan: Plan, meal: "lunch" | "dinner"): readonly string[] => {
 }
 
 test("a meal emptied by hand takes the plates of a cooking added later that day", () => {
-  let plan: Plan = { ...emptyPlan(), recipes: [recipe("tarta", 3), recipe("guiso", 3)] }
+  let plan: Plan = { ...emptyPlan("t"), recipes: [recipe("tarta", 3), recipe("guiso", 3)] }
   plan = act(plan, (p) => addCooking(p, recipeId("tarta"), WED))
-  const tarta = cookingId("c1")
+  const tarta = cookingId("ct.1")
   plan = act(plan, (p) => choose(p, WED, "lunch", tarta, 0))
   plan = act(plan, (p) => choose(p, WED, "dinner", tarta, 0))
   plan = act(plan, (p) => removeCooking(p, tarta))
   plan = act(plan, (p) => addCooking(p, recipeId("guiso"), WED))
-  expect(served(plan, "lunch")).toEqual(["c2"])
-  expect(served(plan, "dinner")).toEqual(["c2"])
+  expect(served(plan, "lunch")).toEqual(["ct.2"])
+  expect(served(plan, "dinner")).toEqual(["ct.2"])
 })
 
 test("plates taken out of a meal by hand do not go to another meal", () => {
-  let plan: Plan = { ...emptyPlan(), recipes: [recipe("tarta", 1)] }
+  let plan: Plan = { ...emptyPlan("t"), recipes: [recipe("tarta", 1)] }
   plan = act(plan, (p) => addCooking(p, recipeId("tarta"), WED))
-  const tarta = cookingId("c1")
+  const tarta = cookingId("ct.1")
   expect(served(plan, "lunch")).toEqual([tarta])
   plan = act(plan, (p) => choose(p, WED, "lunch", tarta, 0))
   expect(served(plan, "lunch")).toEqual([])

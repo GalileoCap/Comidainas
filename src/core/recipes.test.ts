@@ -7,7 +7,7 @@ import { NEW_INGREDIENT, NEW_RECIPE, saveRecipe } from "./recipes"
 test("a step that uses a new ingredient uses the created one after saving", () => {
   const key = ingredientId("+1")
   const saved = saveRecipe(
-    emptyPlan(),
+    emptyPlan("t"),
     {
       ...NEW_RECIPE,
       name: "Guiso",

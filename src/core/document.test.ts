@@ -14,7 +14,7 @@ function full(): Plan {
   if (!MON.ok) return expect.unreachable()
   const saved = saveRecipe(
     {
-      ...emptyPlan(),
+      ...emptyPlan("t"),
       ingredients: {
         [ingredientId("huevo")]: {
           kind: "food",
@@ -174,7 +174,7 @@ describe("the exported file", () => {
     const old = {
       app: "comidainas",
       plan: {
-        ...exportPlan(emptyPlan()).plan,
+        ...exportPlan(emptyPlan("t")).plan,
         diners: { lunch: 1, dinner: 2 },
         meals: { "2026-12-14|dinner": { where: "out", diners: 2, note: "cumpleaños" } },
         utensils: { sartén: 1, bowl: 2 },

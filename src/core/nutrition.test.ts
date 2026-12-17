@@ -88,7 +88,7 @@ const INGREDIENTS: Readonly<Record<string, Ingredient>> = {
 }
 
 const base = (recipes: readonly Recipe[]): Plan => ({
-  ...emptyPlan(),
+  ...emptyPlan("t"),
   ingredients: Object.fromEntries(
     Object.entries(INGREDIENTS).map(([k, v]) => [ingredientId(k), v]),
   ),
@@ -298,7 +298,7 @@ test("between meals counts every day whatever the meals were, and blended fruit 
       },
     },
     snacks: {
-      ...emptyPlan().snacks,
+      ...emptyPlan("t").snacks,
       owner: {
         0: [],
         1: [{ ingredient: manzana, amount: 160 }],
@@ -335,8 +335,8 @@ test("Sumá of fruit adds a portion a day of the fruit the person already eats b
     ...base([]),
     ingredients: { [ingredientId("anana")]: fruit("Ananá"), [banana]: fruit("Banana") },
     snacks: {
-      ...emptyPlan().snacks,
-      owner: { ...emptyPlan().snacks.owner, 3: [{ ingredient: banana, amount: 1 }] },
+      ...emptyPlan("t").snacks,
+      owner: { ...emptyPlan("t").snacks.owner, 3: [{ ingredient: banana, amount: 1 }] },
     },
   }
   const snack = dailySnack(plan, "owner", "fruit")

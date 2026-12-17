@@ -20,7 +20,7 @@ const lechuga = ingredientId("lechuga")
 
 function plan(bought: Day): Plan {
   return {
-    ...emptyPlan(),
+    ...emptyPlan("t"),
     ingredients: {
       [aceite]: { kind: "food", name: "Aceite", unit: "ml", keepsDays: 365, lasts: 90 },
       [lechuga]: { kind: "food", name: "Lechuga", unit: "u", keepsDays: 1 },

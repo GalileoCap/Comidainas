@@ -6,7 +6,7 @@ import { readRecipe } from "./recipe-text"
 test("a step with data after bars and commas reads its minutes and its ahead window", () => {
   const r = readRecipe(
     "Guiso\n- comino a gusto\n1. Remojar | 1 día antes | solo\n2. Cocinar, 40 min, hasta 3 meses antes",
-    emptyPlan(),
+    emptyPlan("t"),
   )
   const [soak, cook] = r.draft.steps
   expect(soak).toMatchObject({ text: "Remojar", passive: true, ahead: { min: 1, max: 1 } })

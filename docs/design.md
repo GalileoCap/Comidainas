@@ -170,9 +170,9 @@ El owner vio C y dijo que "se lee muy obviamente AI", por la estética y por la 
 
 | Pieza | Qué es |
 | --- | --- |
-| Stock | El owner tiene una idea propia, que también va a descontar los snacks. Lo que el modelo ya permite: la lista resta lo que hay, y una compra tildada suma al stock. |
+| Stock | Cosas contadas, exactas, y cosas que duran un tiempo, estimadas, con correcciones del owner. Descuenta las cocciones y los snacks. El plan está en [`plan-stock.md`](plan-stock.md). |
 | Sync | El mismo documento JSON sincronizado sin servidor propio. Candidatos: un archivo en una carpeta sincronizada vía File System Access API, un Gist privado con token, Google Drive. |
-| Unidades | Conversiones por ingrediente (1 atado de acelga ≈ 500 g) para sumar bien y redondear a lo que se vende. |
+| Unidades | Conversiones por ingrediente (1 atado de acelga ≈ 500 g) para sumar bien y redondear a lo que se vende. En [`plan-stock.md`](plan-stock.md). |
 | Freezer | Una tanda que se congela deja de vencer y vuelve a la heladera con días nuevos. |
 | Precios y locales | Cada ingrediente con precio por local y descuentos por día. Las idas pasan a ser (día, local), y el objetivo combina idas y costo. Con varios locales deja de haber un goloso óptimo, pero el tamaño es chico para buscar exhaustivo. |
 | Scraper | Un proceso aparte que baja precios y descuentos y publica un JSON que la app descarga cuando hay red. Dónde corre (GitHub Actions programado, por ejemplo) se decide en su fase. |

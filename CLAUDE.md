@@ -18,6 +18,7 @@ La sesión sigue sola hasta terminar el trabajo pedido, paso tras paso, sin pedi
 - `docs/design.md`: el diseño funcional, carril MVP y carril final, con las preguntas abiertas.
 - `docs/implementacion.md`: el plan de la primera versión real, paso por paso.
 - `docs/plan-nutricion.md`: el plan de la fase 4, nutrición (`O5`).
+- `docs/plan-stock.md`: el plan de la fase 5, unidades y stock (`O2`).
 - `docs/flujos.md`: las acciones principales, su frecuencia y la meta de pasos de cada una. El diseño de la UI parte de acá.
 - `docs/intent/`: goals, objectives, constraints y actions, uno por archivo. `docs/intent/INDEX.md` lo genera `session-intent index`, y `session-intent check` es el gate.
 - `docs/suppressions.md`: las supresiones y escapes de tipos con su razón, generado por `session-suppressions index`.

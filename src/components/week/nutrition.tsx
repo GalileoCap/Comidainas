@@ -5,9 +5,9 @@ import { type ReactNode, useState } from "react"
 import { recipeById } from "@/core/batches"
 import type { Day } from "@/core/days"
 import { removeCooking } from "@/core/edits"
-import { amount } from "@/core/format"
+import { amount, quantity } from "@/core/format"
 import type { Metric, MetricKey } from "@/core/metrics"
-import { PEOPLE, type Person, type Plan, type RecipeId } from "@/core/model"
+import { PEOPLE, type Person, type Plan, type RecipeId, type Snack } from "@/core/model"
 import { type WeekNutrition, weekNutrition } from "@/core/nutrition"
 import {
   cookingToDrop,
@@ -18,6 +18,7 @@ import {
   type WeekAt,
 } from "@/core/nutrition-fixes"
 import { proposeRecipe } from "@/core/recommend"
+import { addDaily } from "@/core/snacks"
 import { act, notify } from "@/effects/store"
 import { cn } from "@/lib/cn"
 import { Chip, PlainButton } from "../controls"
@@ -109,9 +110,20 @@ function About({ plan, line }: { readonly plan: Plan; readonly line: Line }) {
 }
 
 /** What the fixes of a line need: each person's week, where the fixes act, and what a tap does. */
-type Fixing = { readonly weeks: Weeks; readonly at: WeekAt; readonly onFix: OnFix }
+/** One more of a snack every day of these people's usual. */
+type OnDaily = (who: readonly Person[], s: Snack) => void
+
+type Fixing = {
+  readonly weeks: Weeks
+  readonly at: WeekAt
+  readonly onFix: OnFix
+  readonly onDaily: OnDaily
+}
 
 type Group = { who: Person[]; verb: "Sumá" | "Sacá"; fix: Fix }
+
+/** A fix that a tap applies: a recipe to propose or take out, or one a day between meals. */
+const FIX_LINK = "rounded-md px-1 hover:bg-muted"
 
 /** What a group says when it names no recipe. */
 const noneText = (g: Group): string =>
@@ -131,7 +143,7 @@ function Fixes({
   readonly line: Line
   readonly fixing: Fixing
 }) {
-  const { weeks, at, onFix } = fixing
+  const { weeks, at, onFix, onDaily } = fixing
   const groups = new Map<string, Group>()
   for (const p of PEOPLE) {
     const m = line.of[p]
@@ -140,7 +152,8 @@ function Fixes({
     if (s !== "short" && s !== "over") continue
     const fix = fixesFor(plan, weeks[p], m, p, at)
     const verb = s === "short" ? "Sumá" : "Sacá"
-    const k = `${verb} ${fix.recipes.join()} ${fix.noRoom}`
+    const daily = fix.daily && ("ingredient" in fix.daily ? fix.daily.ingredient : "")
+    const k = `${verb} ${fix.recipes.join()} ${fix.noRoom} ${daily}`
     const g = groups.get(k)
     if (g) g.who.push(p)
     else groups.set(k, { who: [p], verb, fix })
@@ -166,16 +179,41 @@ function Fixes({
           <PlainButton
             key={id}
             title={g.verb === "Sumá" ? "Proponerla en la semana" : "Sacar su cocción de la semana"}
-            className="rounded-md px-1 hover:bg-muted"
+            className={FIX_LINK}
             onClick={() => onFix(g.verb === "Sumá" ? "add" : "drop", id)}
           >
             <Dish plan={plan} recipe={id} />
           </PlainButton>
         ),
       )}
-      {g.fix.recipes.length === 0 && <Text tone="muted">{noneText(g)}</Text>}
+      {g.fix.daily && <Daily plan={plan} snack={g.fix.daily} onAdd={(s) => onDaily(g.who, s)} />}
+      {g.fix.recipes.length === 0 && !g.fix.daily && <Text tone="muted">{noneText(g)}</Text>}
     </span>
   ))
+}
+
+/** "Sumá" one a day of an ingredient between meals, to the usual of each person in the line. */
+function Daily({
+  plan,
+  snack,
+  onAdd,
+}: {
+  readonly plan: Plan
+  readonly snack: Snack
+  readonly onAdd: (s: Snack) => void
+}) {
+  if (!("ingredient" in snack)) return null
+  const ing = plan.ingredients[snack.ingredient]
+  if (ing?.kind !== "food") return null
+  return (
+    <PlainButton
+      title="Sumarlo todos los días a lo habitual de entre comidas"
+      className={FIX_LINK}
+      onClick={() => onAdd(snack)}
+    >
+      {quantity(ing, snack.amount)} de {ing.name.toLowerCase()} por día
+    </PlainButton>
+  )
 }
 
 function MetricLine({
@@ -336,7 +374,9 @@ export function NutritionSection({
     owner: weekNutrition(plan, week, { scaled, person: "owner" }),
     partner: weekNutrition(plan, week, { scaled, person: "partner" }),
   }
-  const fixing: Fixing = { weeks, at: { days: week, today }, onFix: fix }
+  const daily: OnDaily = (who, snack) =>
+    act((p) => who.reduce((out, person) => addDaily(out, person, snack, today), p))
+  const fixing: Fixing = { weeks, at: { days: week, today }, onFix: fix, onDaily: daily }
   const keys = [...new Set(PEOPLE.flatMap((p) => weeks[p].metrics.map((m) => m.key)))]
   const lines: readonly Line[] = keys.map((key) => ({
     key,

@@ -14,8 +14,9 @@ import {
   withMeal,
 } from "./model"
 import { weekNutrition } from "./nutrition"
-import { cookingToDrop, fixesFor } from "./nutrition-fixes"
+import { cookingToDrop, dailySnack, fixesFor } from "./nutrition-fixes"
 import { propose, proposeRecipe } from "./recommend"
+import { addDaily } from "./snacks"
 
 const day = (s: string): Day => {
   const d = parseDay(s)
@@ -294,4 +295,30 @@ test("between meals counts every day whatever the meals were, and blended fruit 
   }
   // Monday: 2 portions of whole fruit and a smoothie of 3 portions that counts 1. No meal is eaten.
   expect(valueOf(plan, "fruit")).toBe(3)
+})
+
+const fruit = (name: string): Ingredient => ({
+  kind: "food",
+  name,
+  unit: "u",
+  keepsDays: 7,
+  nutrition: { group: "fruit", gramsPerUnit: 150 },
+})
+
+test("Sumá of fruit adds a portion a day of the fruit the person already eats between meals", () => {
+  const banana = ingredientId("banana")
+  const plan: Plan = {
+    ...base([]),
+    ingredients: { [ingredientId("anana")]: fruit("Ananá"), [banana]: fruit("Banana") },
+    snacks: {
+      ...emptyPlan().snacks,
+      owner: { ...emptyPlan().snacks.owner, 3: [{ ingredient: banana, amount: 1 }] },
+    },
+  }
+  const snack = dailySnack(plan, "owner", "fruit")
+  expect(snack).toEqual({ ingredient: banana, amount: 1 })
+  if (!snack) return
+  const next = addDaily(plan, "owner", snack, monday)
+  expect(next.snacks.owner[1]).toEqual([{ ingredient: banana, amount: 1 }])
+  expect(next.snacks.owner[3]).toEqual([{ ingredient: banana, amount: 2 }])
 })

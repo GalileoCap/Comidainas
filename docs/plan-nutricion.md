@@ -66,10 +66,10 @@ El owner aprobó la maqueta el 2026-12-17, y se borró al construir la tanda. La
 2. Un ingrediente en su unidad o porciones de una receta de snack. La marca "Fruta licuada" de una receta hace que su fruta cuente una porción por día como mucho.
 3. La nutrición lo suma todos los días. Fruta, frutos secos y lácteos no se escalan, y lácteos es una métrica nueva.
 4. Las compras lo suman desde hoy, y redondean a unidades enteras lo que no se pesa.
+5. "Sumá" de fruta, frutos secos y lácteos ofrece una porción por día de un ingrediente que la trae, y un toque la suma a lo habitual.
 
 Falta:
 
-- Que "Sumá" de fruta, frutos secos y lácteos ofrezca sumar uno por día a lo habitual.
 - Que una receta de snack en tanda, como una ensalada de fruta, saque sus porciones de una cocción, y que una que se hace en el momento, como un licuado, entre en Cocinar del día. Hoy las dos compran sus ingredientes por porción comida.
 
 ## Después

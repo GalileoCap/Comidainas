@@ -11,6 +11,8 @@ import {
 } from "./model"
 import { firstDay } from "./settings"
 
+const WEEKDAYS: readonly Weekday[] = [0, 1, 2, 3, 4, 5, 6]
+
 /** What a person eats between meals on a day: the day's own, or the weekday's usual. */
 export const snacksOn = (plan: Plan, day: Day, person: Person): readonly Snack[] =>
   plan.daySnacks[daySnacksKey(day, person)] ?? plan.snacks[person][weekday(day)]
@@ -105,4 +107,18 @@ export function snackPlates(
       add(r.blended ? blended : whole, i.ingredient, (i.amount * s.portions) / r.plates)
   }
   return { whole, blended }
+}
+
+/** One more of a snack every day of a person's usual, from today on (A38): "Sumá" of a metric. */
+export function addDaily(plan: Plan, person: Person, snack: Snack, today: Day): Plan {
+  let out = plan
+  for (const d of WEEKDAYS) {
+    const usual = out.snacks[person][d]
+    const had = usual.find((s) => sameSnack(s, snack))
+    const next = had
+      ? usual.map((s) => (sameSnack(s, snack) ? withHowMuch(s, howMuch(s) + howMuch(snack)) : s))
+      : [...usual, snack]
+    out = setUsualSnacks(out, person, d, next, today)
+  }
+  return out
 }

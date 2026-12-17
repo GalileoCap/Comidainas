@@ -1,11 +1,29 @@
-// What fixes a metric off its goal (A35): the recipes to add when the week is short of it, the
-// week's recipes that bring the most when it goes past its maximum, and which cooking to take out.
+// What fixes a metric off its goal (A35): the recipes to add when the week is short of it, one a
+// day between meals of what is eaten there (A38), the week's recipes that bring the most when it
+// goes past its maximum, and which cooking to take out.
 
 import { holes, mealAt, recipeById, sidesOf } from "./batches"
 import { addDays, type Day } from "./days"
-import type { Metric } from "./metrics"
-import { type CookingId, MEALS, type Person, type Plan, type Recipe, type RecipeId } from "./model"
-import { plateValues, type WeekNutrition } from "./nutrition"
+import type { Metric, MetricKey } from "./metrics"
+import {
+  type CookingId,
+  type FoodGroup,
+  ingredientId,
+  MEALS,
+  type Person,
+  type Plan,
+  type Recipe,
+  type RecipeId,
+  type Snack,
+} from "./model"
+import {
+  DAIRY_GRAMS,
+  HANDFUL_GRAMS,
+  PORTION_GRAMS,
+  plateValues,
+  type WeekNutrition,
+  weighsItself,
+} from "./nutrition"
 import { hasMeat, hasVianda, vegetarianAt } from "./people"
 
 /** How many recipes a fix names: enough to choose from, few enough to read at a glance. */
@@ -43,10 +61,58 @@ const top = (ranked: readonly Ranked[]): readonly RecipeId[] =>
     .slice(0, FIX_RECIPES)
     .map((r) => r.recipe.id)
 
-/** What fixes a metric: the recipes, and whether some that would fix it have no room this week. */
-export type Fix = { readonly recipes: readonly RecipeId[]; readonly noRoom: boolean }
+/**
+ * What fixes a metric: the recipes, whether some that would fix it have no room this week, and for
+ * what is eaten mostly between meals, one a day of an ingredient that brings it (A38).
+ */
+export type Fix = {
+  readonly recipes: readonly RecipeId[]
+  readonly noRoom: boolean
+  readonly daily?: Snack
+}
 
 const NO_FIX: Fix = { recipes: [], noRoom: false }
+
+/** The metrics fed mostly between meals, with the group that brings each and its portion in grams. */
+const BETWEEN_MEALS: Partial<Readonly<Record<MetricKey, readonly [FoodGroup, number]>>> = {
+  fruit: ["fruit", PORTION_GRAMS],
+  nuts: ["nuts", HANDFUL_GRAMS],
+  dairy: ["dairy", DAIRY_GRAMS],
+}
+
+/**
+ * A portion of an ingredient that brings a metric eaten mostly between meals, to have every day:
+ * one the person already eats between meals if there is one, else the first of the catalog that
+ * the week can weigh. Null when the catalog has none.
+ */
+export function dailySnack(plan: Plan, person: Person, key: MetricKey): Snack | null {
+  const between = BETWEEN_MEALS[key]
+  if (!between) return null
+  const [group, grams] = between
+  const eaten = new Set(
+    Object.values(plan.snacks[person])
+      .flat()
+      .flatMap((s) => ("ingredient" in s ? [s.ingredient] : [])),
+  )
+  const bringing = Object.entries(plan.ingredients)
+    .flatMap(([k, ing]) =>
+      ing.kind === "food" &&
+      ing.nutrition?.group === group &&
+      (weighsItself(ing.unit) || ing.nutrition.gramsPerUnit !== undefined)
+        ? [{ id: ingredientId(k), ing }]
+        : [],
+    )
+    .toSorted(
+      (a, b) =>
+        Number(eaten.has(b.id)) - Number(eaten.has(a.id)) || a.ing.name.localeCompare(b.ing.name),
+    )
+  const first = bringing[0]
+  if (!first) return null
+  return { ingredient: first.id, amount: weighsItself(first.ing.unit) ? grams : ONE_UNIT }
+}
+
+/** One of an ingredient counted in units. */
+const ONE_UNIT = 1
 
 /** Where in the week a fix can act: its days, and today, since what is cooked stays. */
 export type WeekAt = { readonly days: readonly Day[]; readonly today: Day }
@@ -90,6 +156,7 @@ export function fixesFor(
 ): Fix {
   const s = standing(m)
   if (s === "short") {
+    const daily = dailySnack(plan, person, m.key)
     const vegetarian = plan.people[person].vegetarian === true
     const bringing = plan.recipes.filter(
       (r) =>
@@ -107,6 +174,7 @@ export function fixesFor(
         })),
       ),
       noRoom: fitting.length === 0 && bringing.length > 0,
+      ...(daily && { daily }),
     }
   }
   if (s === "over") {

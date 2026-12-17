@@ -22,9 +22,9 @@ import {
   PORTION_GRAMS,
   plateValues,
   type WeekNutrition,
-  weighsItself,
 } from "./nutrition"
 import { hasMeat, hasVianda, vegetarianAt } from "./people"
+import { gramsOfUnit, weighsItself } from "./units"
 
 /** How many recipes a fix names: enough to choose from, few enough to read at a glance. */
 export const FIX_RECIPES = 3
@@ -96,9 +96,7 @@ export function dailySnack(plan: Plan, person: Person, key: MetricKey): Snack | 
   )
   const bringing = Object.entries(plan.ingredients)
     .flatMap(([k, ing]) =>
-      ing.kind === "food" &&
-      ing.nutrition?.group === group &&
-      (weighsItself(ing.unit) || ing.nutrition.gramsPerUnit !== undefined)
+      ing.kind === "food" && ing.nutrition?.group === group && gramsOfUnit(ing, ing.unit) !== null
         ? [{ id: ingredientId(k), ing }]
         : [],
     )

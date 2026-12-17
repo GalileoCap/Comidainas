@@ -29,6 +29,7 @@ import {
 } from "./model"
 import { dinersOf, MEATS } from "./people"
 import { snackPlates, snacksOn } from "./snacks"
+import { gramsOfUnit, ownAmount } from "./units"
 
 /** Grams of one portion of vegetable or fruit: the WHO's 400 g a day are about 5 portions. */
 export const PORTION_GRAMS = 80
@@ -68,34 +69,23 @@ function addTo<K>(m: Map<K, number>, k: K, n: number): void {
 /** What a map holds for `k`: nothing when it holds no entry. */
 const sumOf = <K>(m: ReadonlyMap<K, number>, k: K): number => m.get(k) ?? NOTHING
 
-/** Units whose amount is already grams, or millilitres read as grams. */
-const GRAMS_PER: Readonly<Record<string, number>> = { g: 1, kg: 1000, ml: 1, l: 1000 }
-
 /**
- * The grams of an amount of a food, or null when its unit is not a weight or a volume and it has
- * no grams per unit loaded.
+ * The grams of an amount of a food, or null when its unit is not a weight or a volume and its
+ * grams are not loaded.
  */
 export function gramsOf(food: Food, amount: number): number | null {
-  const per = GRAMS_PER[food.unit]
-  if (per !== undefined) return amount * per
-  const unit = food.nutrition?.gramsPerUnit
-  return unit === undefined ? null : amount * unit
+  const per = gramsOfUnit(food, food.unit)
+  return per === null ? null : amount * per
 }
-
-/** Whether the week can weigh a food's unit without grams per unit. */
-export const weighsItself = (unit: string): boolean => GRAMS_PER[unit] !== undefined
 
 /**
  * A food with its group changed. A vegetable keeps its subgroup, and starts as "other" without
- * one. Any other group drops it. Grams per unit and the ultra-processed mark stay.
+ * one. Any other group drops it. The ultra-processed mark stays.
  */
 export function withGroup(food: Food, group: FoodGroup | null): Food {
   const { nutrition: old, ...rest } = food
   if (group === null) return rest
-  const keep = {
-    ...(old?.gramsPerUnit === undefined ? {} : { gramsPerUnit: old.gramsPerUnit }),
-    ...(old?.ultra ? { ultra: true as const } : {}),
-  }
+  const keep = old?.ultra ? { ultra: true as const } : {}
   const veg = group === "veg" ? { veg: old?.veg ?? DEFAULT_VEG } : {}
   return { ...rest, nutrition: { group, ...veg, ...keep } }
 }
@@ -122,7 +112,7 @@ function plateAt(plan: Plan, day: Day, meal: (typeof MEALS)[number]): Plate | nu
     const recipe = cooking && recipeById(plan, cooking.recipe)
     if (!recipe) return
     for (const ri of recipe.ingredients)
-      addTo(out, ri.ingredient, (ri.amount / recipe.plates) * share)
+      addTo(out, ri.ingredient, (ownAmount(plan, ri) / recipe.plates) * share)
   }
   for (const s of entry.servings) add(s, s.plates / total)
   // A side is one portion per diner, so the owner's is a whole one when there are enough.
@@ -285,7 +275,8 @@ export function plateValues(
   recipe: Recipe,
 ): Readonly<Record<MetricKey, number | null>> {
   const plate = new Map<IngredientId, number>()
-  for (const ri of recipe.ingredients) addTo(plate, ri.ingredient, ri.amount / recipe.plates)
+  for (const ri of recipe.ingredients)
+    addTo(plate, ri.ingredient, ownAmount(plan, ri) / recipe.plates)
   const t = emptyTally()
   addPlate(t, weigh(plan, plate))
   return valuesOf(t)

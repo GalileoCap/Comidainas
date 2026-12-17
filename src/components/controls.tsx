@@ -1,6 +1,6 @@
 // The native controls the screens use, each wrapped once so a screen never writes one itself.
 
-import { type LucideIcon, SearchIcon } from "lucide-react"
+import { type LucideIcon, SearchIcon, XIcon } from "lucide-react"
 import { type ComponentProps, type ReactNode, useRef, useState } from "react"
 import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
@@ -70,6 +70,25 @@ export function Chip({
       )}
       {...props}
     />
+  )
+}
+
+/** A pill with a cross that takes it out, as a utensil or a unit in Configuración. */
+export function RemovablePill({
+  children,
+  label,
+  onRemove,
+}: {
+  readonly children: ReactNode
+  /** What the cross says, as "Sacar tabla". */
+  readonly label: string
+  readonly onRemove: () => void
+}) {
+  return (
+    <span className={cn(PILL, "inline-flex items-center gap-1 pr-1")}>
+      {children}
+      <IconButton icon={XIcon} label={label} className="size-6" onClick={onRemove} />
+    </span>
   )
 }
 

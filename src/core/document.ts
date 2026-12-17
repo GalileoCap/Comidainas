@@ -23,6 +23,7 @@ import {
   cookingId,
   FOOD_GROUPS,
   FOOD_STATES,
+  type Food,
   type FoodGroup,
   type FoodState,
   type Goal,
@@ -34,6 +35,7 @@ import {
   type MealKey,
   mealKey,
   type Nutrition,
+  type OtherUnit,
   PEOPLE,
   type Per100g,
   type Plan,
@@ -46,6 +48,7 @@ import {
   type VegGroup,
 } from "./model"
 import { err, ok, type Result } from "./result"
+import { converts } from "./units"
 
 /** Where the document is wrong, as a path into it. */
 export type DecodeError =
@@ -98,13 +101,11 @@ function nutrition(v: unknown, at: string): Nutrition | Bad {
   if (o instanceof Bad) return o
   const group = oneOf<FoodGroup>(FOOD_GROUPS)(o["group"], `${at}.group`)
   const veg = optional(o["veg"], `${at}.veg`, oneOf<VegGroup>(VEG_GROUPS))
-  const gramsPerUnit = optional(o["gramsPerUnit"], `${at}.gramsPerUnit`, positive)
   const fdc = optional(o["fdc"], `${at}.fdc`, count)
   const state = optional(o["state"], `${at}.state`, oneOf<FoodState>(FOOD_STATES))
   const per = optional(o["per100g"], `${at}.per100g`, per100g)
   if (group instanceof Bad) return group
   if (veg instanceof Bad) return veg
-  if (gramsPerUnit instanceof Bad) return gramsPerUnit
   if (fdc instanceof Bad) return fdc
   if (state instanceof Bad) return state
   if (per instanceof Bad) return per
@@ -112,7 +113,6 @@ function nutrition(v: unknown, at: string): Nutrition | Bad {
   return {
     group,
     ...(veg === undefined ? {} : { veg }),
-    ...(gramsPerUnit === undefined ? {} : { gramsPerUnit }),
     ...(o["ultra"] ? { ultra: true as const } : {}),
     ...(fdc === undefined ? {} : { fdc }),
     ...(state === undefined ? {} : { state }),
@@ -133,17 +133,46 @@ function ingredient(v: unknown, at: string): Ingredient | Bad {
   const unit = str(o["unit"], `${at}.unit`)
   const keepsDays = positive(o["keepsDays"], `${at}.keepsDays`)
   const n = optional(o["nutrition"], `${at}.nutrition`, nutrition)
+  const grams = gramsOf(o, at)
+  const units = optional(o["units"], `${at}.units`, (x, a) => list(x, a, otherUnit))
+  const buyIn = optional(o["buyIn"], `${at}.buyIn`, str)
   if (unit instanceof Bad) return unit
   if (keepsDays instanceof Bad) return keepsDays
   if (n instanceof Bad) return n
-  return {
+  if (grams instanceof Bad) return grams
+  if (units instanceof Bad) return units
+  if (buyIn instanceof Bad) return buyIn
+  const food: Food = {
     kind: "food",
     name,
     unit,
     keepsDays,
     ...mark,
+    ...(grams === undefined ? {} : { grams }),
+    ...(units === undefined ? {} : { units }),
+    ...(buyIn === undefined ? {} : { buyIn }),
     ...(n === undefined ? {} : { nutrition: n }),
   }
+  return buyIn === undefined || converts(food, buyIn) ? food : new Bad(`${at}.buyIn`)
+}
+
+/** The grams of a food's unit. A file written before units has them in the nutrition. */
+function gramsOf(o: Obj, at: string): number | undefined | Bad {
+  if (o["grams"] !== undefined) return positive(o["grams"], `${at}.grams`)
+  const n = o["nutrition"]
+  return isObj(n)
+    ? optional(n["gramsPerUnit"], `${at}.nutrition.gramsPerUnit`, positive)
+    : undefined
+}
+
+function otherUnit(v: unknown, at: string): OtherUnit | Bad {
+  const o = obj(v, at)
+  if (o instanceof Bad) return o
+  const name = str(o["name"], `${at}.name`)
+  const grams = positive(o["grams"], `${at}.grams`)
+  if (name instanceof Bad) return name
+  if (grams instanceof Bad) return grams
+  return { name, grams }
 }
 
 /** A file written before the window has `aheadDays`, the most days ahead, and no least. */
@@ -202,9 +231,11 @@ function recipe(v: unknown, at: string): Recipe | Bad {
     if (i instanceof Bad) return i
     const ing = str(i["ingredient"], `${a}.ingredient`)
     const amount = positive(i["amount"], `${a}.amount`)
+    const unit = optional(i["unit"], `${a}.unit`, str)
     if (ing instanceof Bad) return ing
     if (amount instanceof Bad) return amount
-    return { ingredient: ingredientId(ing), amount }
+    if (unit instanceof Bad) return unit
+    return { ingredient: ingredientId(ing), amount, ...(unit === undefined ? {} : { unit }) }
   })
   const steps = list(o["steps"], `${at}.steps`, step)
   const side = o["side"] === true || o["side"] === undefined ? o["side"] : new Bad(`${at}.side`)
@@ -429,7 +460,10 @@ function references(p: Plan): Plan | Bad {
   }
   for (const [i, r] of p.recipes.entries()) {
     for (const [j, x] of r.ingredients.entries()) {
-      if (!(x.ingredient in p.ingredients)) return new Bad(`recipes[${i}].ingredients[${j}]`)
+      const ing = p.ingredients[x.ingredient]
+      if (ing === undefined) return new Bad(`recipes[${i}].ingredients[${j}]`)
+      if (x.unit !== undefined && (ing.kind !== "food" || !converts(ing, x.unit)))
+        return new Bad(`recipes[${i}].ingredients[${j}].unit`)
     }
   }
   return p

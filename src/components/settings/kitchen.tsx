@@ -1,11 +1,10 @@
 // The kitchen as Configuración edits it: the utensils and the ingredients, with what the week's
 // nutrition reads from each.
-import { XIcon } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { GROUP_NAME, plural } from "@/core/format"
 import { type Ingredient, type IngredientId, ingredientId, type Plan } from "@/core/model"
-import { NEW_INGREDIENT, UNITS } from "@/core/recipes"
+import { NEW_INGREDIENT } from "@/core/recipes"
 import {
   addUtensil,
   removeIngredient,
@@ -14,22 +13,21 @@ import {
   setIngredient,
 } from "@/core/settings"
 import { act, notify } from "@/effects/store"
-import { cn } from "@/lib/cn"
 import {
   CommitField,
-  IconButton,
   LinkButton,
   NumberField,
   type Option,
   PlainButton,
+  RemovablePill,
   SearchField,
   SelectField,
   TextField,
 } from "../controls"
 import { Explain, Form, FormLine, Text } from "../layout"
 import { Modal, ModalClose } from "../modal"
-import { PILL } from "../shared-looks"
 import { NutritionFields } from "./nutrition-fields"
+import { UnitFields } from "./unit-fields"
 
 const KINDS: readonly Option[] = [
   ["food", "Se compra"],
@@ -54,15 +52,9 @@ export function UtensilList({ plan }: { readonly plan: Plan }) {
     <div className="flex max-w-2xl flex-col gap-3">
       <div className="flex flex-wrap gap-1.5">
         {plan.utensils.map((u) => (
-          <span key={u} className={cn(PILL, "inline-flex items-center gap-1 pr-1")}>
+          <RemovablePill key={u} label={`Sacar ${u}`} onRemove={() => remove(u)}>
             {u}
-            <IconButton
-              icon={XIcon}
-              label={`Sacar ${u}`}
-              className="size-6"
-              onClick={() => remove(u)}
-            />
-          </span>
+          </RemovablePill>
         ))}
       </div>
       <form
@@ -160,6 +152,8 @@ export function IngredientList({ plan }: { readonly plan: Plan }) {
                 }
               >
                 <IngredientForm
+                  plan={plan}
+                  id={id}
                   ingredient={ing}
                   onIngredient={(next) => act((p) => setIngredient(p, id, next))}
                   onRename={(name) => rename(id, name)}
@@ -184,18 +178,19 @@ function summary(ing: Ingredient): string {
 const lacks = (ing: Ingredient): boolean => ing.kind === "food" && ing.nutrition === undefined
 
 function IngredientForm({
+  plan,
+  id,
   ingredient: ing,
   onIngredient,
   onRename,
 }: {
+  readonly plan: Plan
+  readonly id: IngredientId
   readonly ingredient: Ingredient
   readonly onIngredient: (i: Ingredient) => void
   readonly onRename: (name: string) => void
 }) {
   const mark = ing.incomplete ? { incomplete: true as const } : {}
-  const units: readonly Option[] = [
-    ...new Set([...UNITS, ...(ing.kind === "food" ? [ing.unit] : [])]),
-  ].map((u) => [u, u])
   return (
     <Form>
       <FormLine label="Nombre">
@@ -223,14 +218,7 @@ function IngredientForm({
       </FormLine>
       {ing.kind === "food" && (
         <>
-          <FormLine label="Unidad">
-            <SelectField
-              label={`Unidad de ${ing.name}`}
-              value={ing.unit}
-              options={units}
-              onValue={(unit) => onIngredient({ ...ing, unit })}
-            />
-          </FormLine>
+          <UnitFields plan={plan} id={id} food={ing} />
           <FormLine label="Dura">
             <NumberField
               label={`Días que dura ${ing.name}`}

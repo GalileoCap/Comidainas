@@ -32,11 +32,11 @@ const ING: Readonly<Record<string, Ingredient>> = {
     kind: "food",
     name: "Espinaca",
     unit: "atado",
+    grams: 300,
     keepsDays: 4,
     nutrition: {
       group: "veg",
       veg: "darkGreen",
-      gramsPerUnit: 300,
       fdc: 168462,
       state: "raw",
       per100g: { kcal: 23, protein: 2.9, fiber: 2.2, sodium: 79 },
@@ -54,10 +54,10 @@ const ING: Readonly<Record<string, Ingredient>> = {
     kind: "food",
     name: "Huevo",
     unit: "u",
+    grams: 50,
     keepsDays: 20,
     nutrition: {
       group: "egg",
-      gramsPerUnit: 50,
       fdc: 171287,
       state: "raw",
       per100g: { kcal: 143, protein: 12.6, fiber: 0, sodium: 142 },
@@ -67,6 +67,8 @@ const ING: Readonly<Record<string, Ingredient>> = {
     kind: "food",
     name: "Lentejas",
     unit: "g",
+    units: [{ name: "paq", grams: 500 }],
+    buyIn: "paq",
     keepsDays: 180,
     nutrition: {
       group: "legume",

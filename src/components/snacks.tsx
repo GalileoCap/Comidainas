@@ -2,9 +2,9 @@
 // The Semana edits a day's with it, and Configuración the usual, item by item.
 import { XIcon } from "lucide-react"
 import { ingredientId, type Plan, recipeId, type Snack } from "@/core/model"
-import { weighsItself } from "@/core/nutrition"
 import { createIngredient, NEW_INGREDIENT } from "@/core/recipes"
 import { howMuch, sameSnack, withHowMuch } from "@/core/snacks"
+import { weighsItself } from "@/core/units"
 import { act } from "@/effects/store"
 import { Combobox } from "./combobox"
 import { IconButton, NumberField, type Option } from "./controls"

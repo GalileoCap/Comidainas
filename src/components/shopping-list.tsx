@@ -2,7 +2,7 @@
 import { cookingById, recipeById } from "@/core/batches"
 import type { Day } from "@/core/days"
 import { toggleBought } from "@/core/edits"
-import { quantity } from "@/core/format"
+import { boughtQuantity } from "@/core/format"
 import type { Plan } from "@/core/model"
 import { boughtKey, type ShoppingItem } from "@/core/shopping"
 import { act } from "@/effects/store"
@@ -38,7 +38,7 @@ export function ShoppingList({
             key={it.ingredient}
             checked={plan.bought.includes(key)}
             onToggle={() => act((p) => toggleBought(p, key))}
-            amount={quantity(ing, it.amount)}
+            amount={boughtQuantity(ing, it.amount)}
             title={forWhat(plan, it)}
           >
             {ing ? ing.name : it.ingredient}

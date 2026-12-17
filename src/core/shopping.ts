@@ -4,8 +4,8 @@ import { batches, withoutProposals } from "./batches"
 import { addDays, type Day, weekday } from "./days"
 import { cookingDays, stepDays } from "./kitchen"
 import { type CookingId, type IngredientId, PEOPLE, type Plan } from "./model"
-import { weighsItself } from "./nutrition"
 import { snacksOn } from "./snacks"
+import { ownAmount, packOf, weighsItself } from "./units"
 
 /** One ingredient for one cooking, or for a day between meals (null): bought from `from` to `to`. */
 type Window = {
@@ -40,7 +40,9 @@ function windows(plan: Plan, today: Day): readonly Window[] {
   const cooks = cookingDays(plan)
   for (const { cooking, recipe } of batches(plan)) {
     const days = stepDays(recipe.steps, cooking.day, cooks)
-    for (const { ingredient, amount } of recipe.ingredients) {
+    for (const ri of recipe.ingredients) {
+      const { ingredient } = ri
+      const amount = ownAmount(plan, ri)
       const ing = plan.ingredients[ingredient]
       if (ing === undefined || ing.kind === "spice") continue
       // A step done ahead brings the purchase of what it uses forward.
@@ -125,7 +127,7 @@ export function shopping(plan: Plan, today: Day): Shopping {
         t,
         [...items].map(([ingredient, it]) => ({
           ingredient,
-          amount: wholeUnits(plan, ingredient, it.amount),
+          amount: asBought(plan, ingredient, it.amount),
           for: it.for,
           snacks: it.snacks,
         })),
@@ -148,10 +150,16 @@ const emptyItem = (): { amount: number; for: CookingId[]; snacks: boolean } => (
 /** What a sum of thirds may miss a whole unit by. */
 const ROUNDING = 1e-9
 
-/** An amount as bought: a part of a unit that is not a weight, as half an apple, is a whole one. */
-function wholeUnits(plan: Plan, id: IngredientId, amount: number): number {
+/**
+ * An amount as bought: whole units of what it is sold in (A42), and otherwise a part of a unit
+ * that is not a weight, as half an apple, is a whole one.
+ */
+function asBought(plan: Plan, id: IngredientId, amount: number): number {
   const ing = plan.ingredients[id]
-  return ing?.kind === "food" && !weighsItself(ing.unit) ? Math.ceil(amount - ROUNDING) : amount
+  if (ing?.kind !== "food") return amount
+  const pack = packOf(ing)
+  if (pack !== null) return Math.ceil(amount / pack - ROUNDING) * pack
+  return weighsItself(ing.unit) ? amount : Math.ceil(amount - ROUNDING)
 }
 
 export const boughtKey = (day: Day, ingredient: IngredientId): string => `${day}|${ingredient}`

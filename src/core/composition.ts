@@ -70,15 +70,14 @@ export const tableRow = (id: number): TableFood | undefined => TABLE.find((f) =>
 
 /**
  * A food with a row of the table: its nutrients, its state and the row's id. The group and the
- * vegetable subgroup become the row's. The grams per unit stay, and so does an ultra-processed
- * mark, which the row can also bring.
+ * vegetable subgroup become the row's. An ultra-processed mark stays, and the row can also bring
+ * one.
  */
 export function withRow(food: Food, row: TableFood): Food {
   const old = food.nutrition
   const n: Nutrition = {
     group: row.group,
     ...(row.veg === undefined ? {} : { veg: row.veg }),
-    ...(old?.gramsPerUnit === undefined ? {} : { gramsPerUnit: old.gramsPerUnit }),
     ...(old?.ultra || row.ultra ? { ultra: true as const } : {}),
     fdc: row.id,
     ...(row.state === undefined ? {} : { state: row.state }),

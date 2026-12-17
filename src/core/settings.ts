@@ -123,17 +123,19 @@ export function renameIngredient(
 }
 
 /** What a refusal names when the ingredient is eaten between meals (A38). */
-const SNACKS_USE = "Entre comidas"
+export const SNACKS_USE = "Entre comidas"
+
+/** Whether anyone eats the ingredient between meals, on a weekday's usual or on a day of its own. */
+export const eatenBetweenMeals = (plan: Plan, id: IngredientId): boolean =>
+  [...Object.values(plan.daySnacks), ...PEOPLE.flatMap((who) => Object.values(plan.snacks[who]))]
+    .flat()
+    .some((s) => "ingredient" in s && s.ingredient === id)
 
 /** Remove an ingredient no recipe uses. One in use is refused with the recipes that use it. */
 export function removeIngredient(plan: Plan, id: IngredientId): Result<Plan, readonly string[]> {
   const uses = plan.recipes.filter((r) => r.ingredients.some((i) => i.ingredient === id))
   if (uses.length > 0) return err(uses.map((r) => r.name))
-  const snacks = [
-    ...Object.values(plan.daySnacks),
-    ...PEOPLE.flatMap((who) => Object.values(plan.snacks[who])),
-  ].flat()
-  if (snacks.some((s) => "ingredient" in s && s.ingredient === id)) return err([SNACKS_USE])
+  if (eatenBetweenMeals(plan, id)) return err([SNACKS_USE])
   const ingredients = Object.fromEntries(Object.entries(plan.ingredients).filter(([k]) => k !== id))
   return ok({ ...plan, ingredients })
 }

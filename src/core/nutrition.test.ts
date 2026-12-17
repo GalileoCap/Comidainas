@@ -324,8 +324,9 @@ const fruit = (name: string): Ingredient => ({
   kind: "food",
   name,
   unit: "u",
+  grams: 150,
   keepsDays: 7,
-  nutrition: { group: "fruit", gramsPerUnit: 150 },
+  nutrition: { group: "fruit" },
 })
 
 test("Sumá of fruit adds a portion a day of the fruit the person already eats between meals", () => {

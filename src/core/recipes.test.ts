@@ -6,7 +6,7 @@ import { NEW_INGREDIENT, NEW_RECIPE, saveRecipe } from "./recipes"
 
 test("a step that uses a new ingredient uses the created one after saving", () => {
   const key = ingredientId("+1")
-  const [id, plan] = saveRecipe(
+  const saved = saveRecipe(
     emptyPlan(),
     {
       ...NEW_RECIPE,
@@ -28,7 +28,9 @@ test("a step that uses a new ingredient uses the created one after saving", () =
     },
     null,
   )
-  const saved = plan.recipes.find((r) => r.id === id)
-  expect(saved?.steps[0]?.ingredients).toEqual([ingredientId("lentejas")])
+  if (!saved.ok) return expect.unreachable(saved.error.join())
+  const [id, plan] = saved.value
+  const recipe = plan.recipes.find((r) => r.id === id)
+  expect(recipe?.steps[0]?.ingredients).toEqual([ingredientId("lentejas")])
   expect(plan.ingredients[ingredientId("lentejas")]?.name).toBe("Lentejas")
 })

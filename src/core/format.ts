@@ -1,6 +1,7 @@
 // How numbers, days and durations read in Spanish.
 import { addDays, type Day, dayOfMonth, monthOf, weekday } from "./days"
 import type { AheadDays, FoodGroup, FoodState, Ingredient, RecipeKind, VegGroup } from "./model"
+import { packOf } from "./units"
 
 export const WEEKDAY_SHORT = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"] as const
 /** A weekday in one letter, as a row of day toggles shows it: X is miércoles. */
@@ -129,15 +130,25 @@ export const aheadText = (a: AheadDays): string =>
         ? `se puede hacer hasta ${daysText(a.max)} antes`
         : `se hace de ${daysText(a.min)} a ${daysText(a.max)} antes`
 
-/** "200 g", or "a gusto" for a spice. */
-export const quantity = (ing: Ingredient | undefined, n: number): string =>
-  ing?.kind === "spice" ? "a gusto" : `${amount(n)}${ing ? ` ${ing.unit}` : ""}`
+/** "200 g", in `unit` when a recipe writes another than the ingredient's, or "a gusto" for a spice. */
+export const quantity = (ing: Ingredient | undefined, n: number, unit?: string): string =>
+  ing?.kind === "spice" ? "a gusto" : `${amount(n)}${ing || unit ? ` ${unit ?? ing?.unit}` : ""}`
+
+/**
+ * What a shopping item buys: "2 atado, 1000 g" for a food sold in units of its own (A42), and
+ * otherwise its amount.
+ */
+export function boughtQuantity(ing: Ingredient | undefined, n: number): string {
+  const pack = ing?.kind === "food" ? packOf(ing) : null
+  if (pack === null || ing?.kind !== "food" || ing.buyIn === undefined) return quantity(ing, n)
+  return `${amount(n / pack)} ${ing.buyIn}, ${quantity(ing, n)}`
+}
 
 /** "3 u huevo" for the prep list, or "pimentón a gusto". */
-export const ingredientLine = (ing: Ingredient, n: number): string =>
+export const ingredientLine = (ing: Ingredient, n: number, unit?: string): string =>
   ing.kind === "spice"
     ? `${ing.name.toLowerCase()} a gusto`
-    : `${amount(n)} ${ing.unit} ${ing.name.toLowerCase()}`
+    : `${amount(n)} ${unit ?? ing.unit} ${ing.name.toLowerCase()}`
 
 /** "45 min, 20 activos": the time in the kitchen and the part that takes the cook's hands. */
 export const timeText = (total: number, active: number): string =>

@@ -11,6 +11,7 @@ import {
   type WeekSnacks,
 } from "./model"
 import { firstDay } from "./settings"
+import { ownAmount } from "./units"
 
 const WEEKDAYS: readonly Weekday[] = [0, 1, 2, 3, 4, 5, 6]
 
@@ -96,7 +97,7 @@ export function snackPlates(
     const r = plan.recipes.find((x) => x.id === s.recipe)
     if (!r) continue
     for (const i of r.ingredients)
-      add(r.blended ? blended : whole, i.ingredient, (i.amount * s.portions) / r.plates)
+      add(r.blended ? blended : whole, i.ingredient, (ownAmount(plan, i) * s.portions) / r.plates)
   }
   return { whole, blended }
 }
@@ -175,6 +176,24 @@ export const setUsualAmount = (plan: Plan, person: Person, snack: Snack, today: 
       ? usual.map((s) => (sameSnack(s, snack) ? snack : s))
       : usual,
   )
+
+/** Every snack of the plan, the usual of each weekday and each day's own, changed by `f`. */
+export function mapSnacks(plan: Plan, f: (s: Snack) => Snack): Plan {
+  const week = (w: Readonly<Record<Weekday, readonly Snack[]>>) => ({
+    0: w[0].map(f),
+    1: w[1].map(f),
+    2: w[2].map(f),
+    3: w[3].map(f),
+    4: w[4].map(f),
+    5: w[5].map(f),
+    6: w[6].map(f),
+  })
+  return {
+    ...plan,
+    snacks: { owner: week(plan.snacks.owner), partner: week(plan.snacks.partner) },
+    daySnacks: Object.fromEntries(Object.entries(plan.daySnacks).map(([k, l]) => [k, l.map(f)])),
+  }
+}
 
 /** A snack as a line reads it: "Banana 1 u", "Nueces 30 g", "Licuado 2 porciones". */
 export function snackText(plan: Plan, s: Snack): string | undefined {

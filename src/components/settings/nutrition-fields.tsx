@@ -1,5 +1,5 @@
 // What the week's nutrition reads from a food, as Configuración edits it: its row of the
-// composition table, the group, the vegetable subgroup and the grams of one unit (A10, A30). The
+// composition table, the group and the vegetable subgroup (A10, A30). The
 // ultra-processed mark stays in the data, though no metric reads it (A36).
 import { TABLE, type TableFood, tableRow, withoutRow, withRow } from "@/core/composition"
 import { amount, GROUP_NAME, STATE_NAME, VEG_NAME } from "@/core/format"
@@ -11,16 +11,13 @@ import {
   VEG_GROUPS,
   type VegGroup,
 } from "@/core/model"
-import { DEFAULT_VEG, weighsItself, withGroup } from "@/core/nutrition"
+import { DEFAULT_VEG, withGroup } from "@/core/nutrition"
 import { Combobox } from "../combobox"
-import { Chip, NumberField, type Option, SelectField } from "../controls"
+import { type Option, SelectField } from "../controls"
 import { FormLine, Text } from "../layout"
 
 /** The group list's first line: a food with no group adds nothing to the week. */
 const NO_GROUP = ""
-
-/** What the grams field shows before they are loaded: the week counts the food as missing. */
-const NOT_WEIGHED = 0
 
 const GROUPS: readonly Option[] = [
   [NO_GROUP, "Sin grupo"],
@@ -54,12 +51,6 @@ export function NutritionFields({
   readonly onFood: (f: Food) => void
 }) {
   const n = food.nutrition
-  const chosen = n?.fdc === undefined ? undefined : tableRow(n.fdc)
-  // The table's piece, offered while the grams of a unit are not already its grams.
-  const piece =
-    chosen?.piece && !weighsItself(food.unit) && n?.gramsPerUnit !== chosen.piece.grams
-      ? chosen.piece
-      : undefined
   return (
     <>
       <FormLine label="Tabla">
@@ -98,25 +89,6 @@ export function NutritionFields({
           />
         )}
       </FormLine>
-      {n && !weighsItself(food.unit) && (
-        <FormLine label={`1 ${food.unit} pesa`}>
-          <NumberField
-            label={`Gramos de 1 ${food.unit} de ${food.name}`}
-            value={n.gramsPerUnit ?? NOT_WEIGHED}
-            min={1}
-            onValue={(gramsPerUnit) => onFood({ ...food, nutrition: { ...n, gramsPerUnit } })}
-          />
-          g
-          {piece && (
-            <Chip
-              on={false}
-              onClick={() => onFood({ ...food, nutrition: { ...n, gramsPerUnit: piece.grams } })}
-            >
-              Usar {piece.grams} g, {piece.name} en la tabla
-            </Chip>
-          )}
-        </FormLine>
-      )}
     </>
   )
 }

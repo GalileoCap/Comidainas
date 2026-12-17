@@ -106,7 +106,7 @@ function RecipeBody({ plan, recipe: r }: { readonly plan: Plan; readonly recipe:
               const ing = plan.ingredients[i.ingredient]
               return (
                 <Ruled key={i.ingredient}>
-                  <b className="font-semibold tabular-nums">{quantity(ing, i.amount)}</b>
+                  <b className="font-semibold tabular-nums">{quantity(ing, i.amount, i.unit)}</b>
                   <span>{ing ? ing.name : i.ingredient}</span>
                 </Ruled>
               )

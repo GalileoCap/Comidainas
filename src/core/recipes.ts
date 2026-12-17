@@ -10,9 +10,12 @@ import {
   plates,
   type Recipe,
   type RecipeId,
+  type RecipeIngredient,
   recipeId,
   type Step,
 } from "./model"
+import { err, ok, type Result } from "./result"
+import { converts } from "./units"
 
 /** An ingredient a draft names that is not in the catalog yet. */
 export type NewIngredient = {
@@ -24,7 +27,7 @@ export type NewIngredient = {
 }
 
 export type DraftIngredient =
-  | { readonly ingredient: IngredientId; readonly amount: number }
+  | { readonly ingredient: IngredientId; readonly amount: number; readonly unit?: string }
   | {
       readonly ingredient: null
       /** Stands for the ingredient in the draft's steps until saving creates it. */
@@ -125,19 +128,42 @@ export function createIngredient(plan: Plan, n: NewIngredient): [IngredientId, P
 }
 
 /**
+ * The names of the draft's ingredients written in a unit they have no grams for (A42): saving
+ * waits for them.
+ */
+export const unweighed = (plan: Plan, d: Draft): readonly string[] =>
+  d.ingredients.flatMap((i) => {
+    if (i.ingredient === null || i.unit === undefined) return []
+    const ing = plan.ingredients[i.ingredient]
+    return ing?.kind === "food" && converts(ing, i.unit) ? [] : [ing?.name ?? i.ingredient]
+  })
+
+/**
  * Save a draft as a new recipe or over `id`. New ingredients with a name are created, the ones
  * without a name are dropped, and steps keep only ingredients the recipe has. An order keeps no
- * ingredients or steps.
+ * ingredients or steps. A draft with an ingredient in a unit it has no grams for is refused with
+ * their names.
  */
-export function saveRecipe(plan: Plan, typed: Draft, id: RecipeId | null): [RecipeId, Plan] {
+export function saveRecipe(
+  plan: Plan,
+  typed: Draft,
+  id: RecipeId | null,
+): Result<[RecipeId, Plan], readonly string[]> {
   // An order is bought ready: what the form held for cooking it is not kept.
   const draft = typed.kind === "order" ? { ...typed, ingredients: [], steps: [] } : typed
+  const missing = unweighed(plan, draft)
+  if (missing.length > 0) return err(missing)
   let out = plan
-  const ingredients: { ingredient: IngredientId; amount: number }[] = []
+  const ingredients: RecipeIngredient[] = []
   const created = new Map<IngredientId, IngredientId>()
   for (const i of draft.ingredients) {
     if (i.ingredient !== null) {
-      ingredients.push({ ingredient: i.ingredient, amount: i.amount })
+      const own = i.unit === undefined || i.unit === ownUnit(plan, i.ingredient)
+      ingredients.push({
+        ingredient: i.ingredient,
+        amount: i.amount,
+        ...(own ? {} : { unit: i.unit }),
+      })
       continue
     }
     const made = createIngredient(out, i.proposed)
@@ -163,10 +189,19 @@ export function saveRecipe(plan: Plan, typed: Draft, id: RecipeId | null): [Reci
     steps,
   }
   if (id !== null)
-    return [id, { ...out, recipes: out.recipes.map((r) => (r.id === id ? { ...body, id } : r)) }]
+    return ok([
+      id,
+      { ...out, recipes: out.recipes.map((r) => (r.id === id ? { ...body, id } : r)) },
+    ])
   const [fresh, next] = nextId(out, "r")
   const rid = recipeId(fresh)
-  return [rid, { ...next, recipes: [...next.recipes, { ...body, id: rid }] }]
+  return ok([rid, { ...next, recipes: [...next.recipes, { ...body, id: rid }] }])
+}
+
+/** The unit an ingredient counts in, or none for a spice. */
+const ownUnit = (plan: Plan, id: IngredientId): string | undefined => {
+  const ing = plan.ingredients[id]
+  return ing?.kind === "food" ? ing.unit : undefined
 }
 
 /**

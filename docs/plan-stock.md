@@ -22,6 +22,8 @@ Hoy cada ingrediente tiene una sola unidad, y una receta escribe la cantidad en 
 3. Un ingrediente puede decir en qué unidad se compra: el arroz en paquetes de 1 kg, la acelga por atado. La lista redondea para arriba a unidades enteras de esa, y muestra cuánto es.
 4. El editor de texto usa la unidad que se escribió. Una que el ingrediente no conoce se avisa en la lectura, y la receta no se guarda hasta cargar cuántas de la suya es.
 
+La tanda quedó hecha el 2026-12-17 (`A42`). Toda unidad convierte por lo que pesa, y los gramos de la unidad propia pasaron de la nutrición al ingrediente. Lo que falta se pide en la fila de la receta.
+
 ## 5b: stock contado
 
 1. Al tildar un ítem de la lista se guarda la cantidad comprada, en la unidad del ingrediente. Lo que se tildó antes de esta tanda no cuenta para el stock.

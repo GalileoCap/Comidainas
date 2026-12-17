@@ -98,8 +98,6 @@ export type Nutrition = {
   readonly group: FoodGroup
   /** Only for a vegetable. */
   readonly veg?: VegGroup
-  /** Grams of one unit, for a unit that is not a weight or a volume. */
-  readonly gramsPerUnit?: number
   /** Ultra-processed (NOVA 4). */
   readonly ultra?: true
   /** The row of USDA FoodData Central the nutrients come from, by its FDC id. */
@@ -109,11 +107,21 @@ export type Nutrition = {
   readonly per100g?: Per100g
 }
 
+/** Another unit a recipe can write a food in, by what one of it weighs (A42): an atado of 500 g. */
+export type OtherUnit = { readonly name: string; readonly grams: number }
+
 /** Bought for each cooking, in an amount of its unit, and fresh for `keepsDays` (A6). */
 export type Food = Incomplete & {
   readonly kind: "food"
   readonly name: string
+  /** The unit the shopping list and the stock count it in. */
   readonly unit: string
+  /** Grams of one of its unit, for a unit that is not a weight or a volume. */
+  readonly grams?: number
+  /** The other units a recipe can write it in (A42). */
+  readonly units?: readonly OtherUnit[]
+  /** The unit it is sold in, when it is not loose: the list buys whole ones (A42). */
+  readonly buyIn?: string
   /** Days it keeps fresh from the day it is bought. */
   readonly keepsDays: number
   /** Loaded in Configuración: without it the ingredient adds nothing to the week's nutrition. */
@@ -150,7 +158,12 @@ export const NOT_AHEAD: AheadDays = { min: 0, max: 0 }
 /** A spice's amount, which nothing reads: it is used to taste. */
 export const TO_TASTE = 1
 
-export type RecipeIngredient = { readonly ingredient: IngredientId; readonly amount: number }
+/** An amount of an ingredient, in `unit` when the recipe writes another than the ingredient's (A42). */
+export type RecipeIngredient = {
+  readonly ingredient: IngredientId
+  readonly amount: number
+  readonly unit?: string
+}
 
 export type Recipe = {
   readonly id: RecipeId

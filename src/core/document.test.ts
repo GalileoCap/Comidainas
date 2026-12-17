@@ -12,7 +12,7 @@ const MON = parseDay("2026-12-14")
 
 function full(): Plan {
   if (!MON.ok) return expect.unreachable()
-  const [rid, p] = saveRecipe(
+  const saved = saveRecipe(
     {
       ...emptyPlan(),
       ingredients: {
@@ -20,10 +20,12 @@ function full(): Plan {
           kind: "food",
           name: "Huevos",
           unit: "u",
+          grams: 50,
+          units: [{ name: "maple", grams: 1500 }],
+          buyIn: "maple",
           keepsDays: 21,
           nutrition: {
             group: "egg",
-            gramsPerUnit: 50,
             fdc: 171287,
             state: "raw",
             per100g: { kcal: 143, protein: 12.6, fiber: 0, sodium: 142 },
@@ -40,7 +42,7 @@ function full(): Plan {
       plates: plates(6),
       keepsDays: 3,
       ingredients: [
-        { ingredient: ingredientId("huevo"), amount: 4 },
+        { ingredient: ingredientId("huevo"), amount: 200, unit: "g" },
         {
           ingredient: null,
           key: ingredientId("+2"),
@@ -62,7 +64,9 @@ function full(): Plan {
     },
     null,
   )
-  const [tequenos, withOrder] = saveRecipe(
+  if (!saved.ok) return expect.unreachable(saved.error.join())
+  const [rid, p] = saved.value
+  const saved2 = saveRecipe(
     p,
     {
       name: "Tequeños",
@@ -76,7 +80,9 @@ function full(): Plan {
     },
     null,
   )
-  const [ensalada, withSide] = saveRecipe(
+  if (!saved2.ok) return expect.unreachable(saved2.error.join())
+  const [tequenos, withOrder] = saved2.value
+  const saved3 = saveRecipe(
     withOrder,
     {
       name: "Ensalada",
@@ -91,6 +97,8 @@ function full(): Plan {
     },
     null,
   )
+  if (!saved3.ok) return expect.unreachable(saved3.error.join())
+  const [ensalada, withSide] = saved3.value
   let out = share(addCooking(withSide, rid, MON.value))
   out = addCooking(out, ensalada, MON.value)
   const side = out.cookings.find((c) => c.recipe === ensalada)
@@ -147,9 +155,20 @@ describe("the exported file", () => {
       ok: false,
       error: { kind: "invalid", at: "cookings[0].recipe" },
     })
+    const unweighed = {
+      ...p,
+      recipes: p.recipes.map((r) => ({
+        ...r,
+        ingredients: r.ingredients.map((i) => ({ ...i, unit: "atado" })),
+      })),
+    }
+    expect(decodeExport(exportPlan(unweighed))).toEqual({
+      ok: false,
+      error: { kind: "invalid", at: "recipes[0].ingredients[0].unit" },
+    })
   })
 
-  test("a file written before spices, ahead windows, diners by weekday, one of each utensil, the two people and the meal eaten out still reads", () => {
+  test("a file written before spices, ahead windows, diners by weekday, one of each utensil, the two people, the meal eaten out and the grams of a unit in the nutrition still reads", () => {
     const old = {
       app: "comidainas",
       plan: {
@@ -157,7 +176,16 @@ describe("the exported file", () => {
         diners: { lunch: 1, dinner: 2 },
         meals: { "2026-12-14|dinner": { where: "out", diners: 2, note: "cumpleaños" } },
         utensils: { sartén: 1, bowl: 2 },
-        ingredients: { huevo: { name: "Huevo", unit: "u", keepsDays: 14, incomplete: true } },
+        ingredients: {
+          huevo: { name: "Huevo", unit: "u", keepsDays: 14, incomplete: true },
+          banana: {
+            kind: "food",
+            name: "Banana",
+            unit: "u",
+            keepsDays: 7,
+            nutrition: { group: "fruit", gramsPerUnit: 150 },
+          },
+        },
         recipes: [
           {
             id: "r1",
@@ -190,6 +218,10 @@ describe("the exported file", () => {
       dinner: { owner: "home", partner: "home", guests: 0 },
     })
     expect(back.value.ingredients[ingredientId("huevo")]?.kind).toBe("food")
+    expect(back.value.ingredients[ingredientId("banana")]).toMatchObject({
+      grams: 150,
+      nutrition: { group: "fruit" },
+    })
     expect(back.value.recipes[0]?.steps[0]?.ahead).toEqual({ min: 0, max: 10 })
     expect(back.value.utensils).toEqual(["bowl", "sartén"])
     expect(Object.values(back.value.meals)).toEqual([

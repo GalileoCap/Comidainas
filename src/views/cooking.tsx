@@ -118,7 +118,7 @@ export function CookingView({
       const ing = plan.ingredients[i.ingredient]
       return {
         key: `i:${b.cooking.id}:${i.ingredient}`,
-        text: ing ? ingredientLine(ing, i.amount * b.cooking.mult) : i.ingredient,
+        text: ing ? ingredientLine(ing, i.amount * b.cooking.mult, i.unit) : i.ingredient,
         recipe: b.recipe.name,
       }
     }),

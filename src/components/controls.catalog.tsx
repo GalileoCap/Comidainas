@@ -11,6 +11,7 @@ import {
   LinkButton,
   NumberField,
   PlainButton,
+  RemovablePill,
   SearchField,
   SelectField,
   TextArea,
@@ -65,6 +66,23 @@ function Chips() {
   )
 }
 
+function Pills() {
+  const [left, setLeft] = useState(["tabla", "olla grande", "sartén"])
+  return (
+    <Row gap="sm">
+      {left.map((u) => (
+        <RemovablePill
+          key={u}
+          label={`Sacar ${u}`}
+          onRemove={() => setLeft(left.filter((x) => x !== u))}
+        >
+          {u}
+        </RemovablePill>
+      ))}
+    </Row>
+  )
+}
+
 function Area() {
   const [text, setText] = useState("Tarta de espinaca\n- 2 atados de espinaca")
   return <TextArea value={text} onValue={setText} aria-label="Receta como texto" />
@@ -73,7 +91,7 @@ function Area() {
 export const entry: Entry = {
   tier: "standard",
   name: "Controles",
-  use: "Una pantalla nunca escribe un botón ni un campo nativo: usa estos. Button (de ui) para acciones con peso, LinkButton para una acción liviana, IconButton para un ícono solo con su nombre, Chip para algo prendido o apagado, PlainButton para una tarjeta o fila que actúa. NumberField toma números, CommitField pasa el texto al salir, TextField al tipear. Para elegir de una lista larga, o crear, está el Combobox.",
+  use: "Una pantalla nunca escribe un botón ni un campo nativo: usa estos. Button (de ui) para acciones con peso, LinkButton para una acción liviana, IconButton para un ícono solo con su nombre, Chip para algo prendido o apagado, RemovablePill para algo de una lista que se saca, PlainButton para una tarjeta o fila que actúa. NumberField toma números, CommitField pasa el texto al salir, TextField al tipear. Para elegir de una lista larga, o crear, está el Combobox.",
   variants: [
     {
       name: "Botones livianos",
@@ -98,6 +116,11 @@ export const entry: Entry = {
       name: "Chips",
       about: "Prendido u apagado, como el tipo de receta o los días sin compras.",
       draw: Chips,
+    },
+    {
+      name: "Pastillas que se sacan",
+      about: "Los utensilios o las otras unidades de un ingrediente, cada una con su cruz.",
+      draw: Pills,
     },
     {
       name: "Campos",

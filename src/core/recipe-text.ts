@@ -9,6 +9,7 @@ import {
   NEW_RECIPE,
   NEW_STEP,
 } from "./recipes"
+import { unweighedUnit } from "./units"
 
 export type Reading = {
   readonly draft: Draft
@@ -115,12 +116,20 @@ function readIngredient(
     const name = v.name.toLowerCase()
     return rest.includes(name) || rest.startsWith(k) || name.startsWith(first)
   })
-  if (hit) return { ingredient: ingredientId(hit[0]), amount }
+  const named = unit === undefined ? undefined : (UNIT_NAMES[unit] ?? unit)
+  if (hit) {
+    const [id, ing] = hit
+    if (ing.kind !== "food" || named === undefined || named === ing.unit)
+      return { ingredient: ingredientId(id), amount }
+    const missing = unweighedUnit(ing, named)
+    if (missing !== null) warnings.push(`falta cuánto pesa 1 ${missing} de ${rest}`)
+    return { ingredient: ingredientId(id), amount, unit: named }
+  }
   warnings.push(`"${rest}" es nuevo`)
   const proposed = {
     ...NEW_INGREDIENT,
     name: capitalized(rest),
-    unit: unit === undefined ? UNNAMED_UNIT : (UNIT_NAMES[unit] ?? unit),
+    unit: named ?? UNNAMED_UNIT,
     keepsDays: NEW_KEEPS_DAYS,
   }
   return { ingredient: null, key, amount, proposed }

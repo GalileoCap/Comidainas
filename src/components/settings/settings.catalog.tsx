@@ -9,6 +9,7 @@ import { GoalList } from "./goals"
 import { IngredientList, UtensilList } from "./kitchen"
 import { NutritionFields } from "./nutrition-fields"
 import { PeopleList, UsualEaters, UsualSnacks } from "./people"
+import { UnitFields } from "./unit-fields"
 
 function Kitchen({
   part,
@@ -38,6 +39,13 @@ function Nutrition({ id }: { readonly id: string }) {
       onFood={(f) => act((p) => setIngredient(p, ingredientId(id), f))}
     />
   )
+}
+
+function Units({ id }: { readonly id: string }) {
+  const { plan } = useSample()
+  const food = plan.ingredients[ingredientId(id)]
+  if (food?.kind !== "food") return null
+  return <UnitFields plan={plan} id={ingredientId(id)} food={food} />
 }
 
 function File() {
@@ -83,14 +91,24 @@ export const entry: Entry = {
     },
     {
       name: "Nutrición de un ingrediente",
-      about:
-        "Una verdura con su fila de la tabla, su color y los gramos de un atado. Está en cada fila de Ingredientes.",
+      about: "Una verdura con su fila de la tabla y su color. Está en cada fila de Ingredientes.",
       draw: () => <Nutrition id="espinaca" />,
     },
     {
       name: "Nutrición sin gramos",
-      about: "Unas tapas ultraprocesadas, sin fila de la tabla ni los gramos de un paquete.",
+      about: "Unas tapas ultraprocesadas, sin fila de la tabla.",
       draw: () => <Nutrition id="tapas" />,
+    },
+    {
+      name: "Unidades de un ingrediente",
+      about:
+        "La espinaca va por atado, con lo que pesa uno y la pieza que ofrece la tabla. Está en cada fila de Ingredientes.",
+      draw: () => <Units id="espinaca" />,
+    },
+    {
+      name: "Unidades con otra para comprar",
+      about: "La lenteja se cuenta en gramos y se compra por paquete de 500 g.",
+      draw: () => <Units id="lenteja" />,
     },
     { name: "Archivo", about: "Exportar e importar.", draw: File },
     { name: "Borrar todo", about: "Tocá y aparece la confirmación.", draw: EraseAll },

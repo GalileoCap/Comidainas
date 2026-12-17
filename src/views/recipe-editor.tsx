@@ -10,7 +10,7 @@ import { recipeById } from "@/core/batches"
 import type { Plan, RecipeId } from "@/core/model"
 import { type Draft, draftOf, NEW_RECIPE, saveRecipe } from "@/core/recipes"
 import { go } from "@/effects/location"
-import { act } from "@/effects/store"
+import { act, notify } from "@/effects/store"
 
 export function RecipeEditor({
   plan,
@@ -24,7 +24,12 @@ export function RecipeEditor({
   const [pasting, setPasting] = useState(false)
   const [text, setText] = useState("")
   const save = (): void => {
-    const [id, next] = saveRecipe(plan, draft, existing ? existing.id : null)
+    const saved = saveRecipe(plan, draft, existing ? existing.id : null)
+    if (!saved.ok) {
+      notify(`Falta cuánto pesa la unidad de ${saved.error.join(", ")}`)
+      return
+    }
+    const [id, next] = saved.value
     act(() => next, existing ? "Receta guardada" : "Receta cargada")
     go({ screen: "recipes", recipe: id })
   }

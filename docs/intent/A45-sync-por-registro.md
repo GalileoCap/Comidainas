@@ -4,8 +4,8 @@ from: [O12]
 source: owner
 status: decided 2026-12-17
 kind: behaviour
-implemented_by: [docs/plan-sync.md, src/core/sync.ts, src/effects/device.ts]
-proven_by: [src/core/sync.test.ts]
+implemented_by: [docs/plan-sync.md, src/core/sync.ts, src/effects/device.ts, server/src/core.rs, server/src/store.rs, server/src/http.rs]
+proven_by: [src/core/sync.test.ts, server/tests/protocol.rs, server/tests/load.rs]
 supersedes: []
 ---
 

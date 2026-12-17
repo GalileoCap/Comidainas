@@ -1,0 +1,10 @@
+id: rs-core-no-effects
+valid:
+  - "use sha2::{Digest, Sha256};"
+  - "fn later(a: Millis, b: Millis) -> bool { a > b }"
+invalid:
+  - "use std::time::SystemTime;"
+  - "fn now() -> u128 { std::time::SystemTime::now().elapsed().as_millis() }"
+  - "use std::{fs, io};"
+  - "use rusqlite::Connection;"
+  - "fn token() { getrandom::fill(&mut [0; 32]); }"

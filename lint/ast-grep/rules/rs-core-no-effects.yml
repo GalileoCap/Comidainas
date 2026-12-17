@@ -1,0 +1,14 @@
+id: rs-core-no-effects
+language: rust
+severity: error
+message: >-
+  The server's core does no I/O, reads no clock and draws no randomness (CODE.md). The effect goes
+  in `store.rs` or `http.rs`, and the core takes what it gives.
+files:
+  - server/src/core.rs
+rule:
+  any:
+    - kind: scoped_identifier
+      regex: ^(::)?(rusqlite|tokio|axum|tower|tower_http|getrandom|std::(fs|net|time|process|env|io|thread))\b
+    - kind: use_declaration
+      regex: ^use (::)?(rusqlite|tokio|axum|tower|tower_http|getrandom)\b|^use (::)?std::\{[^}]*\b(fs|net|time|process|env|io|thread)\b

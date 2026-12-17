@@ -24,7 +24,7 @@ step() { echo "== $*"; }
 
 step ast-grep
 ast-grep test --skip-snapshot-tests >/dev/null
-ast-grep scan --error src
+ast-grep scan --error src server/src
 
 step biome
 pnpm exec biome check .
@@ -35,6 +35,9 @@ pnpm exec tsc -b
 step oxlint
 pnpm exec oxlint --deny-warnings src vite.config.ts
 refuses "length" "max-lines" pnpm exec oxlint --deny-warnings lint/planted/length/long.ts
+
+step cargo
+(cd server && cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings)
 
 step catalogue
 node scripts/catalogue.ts

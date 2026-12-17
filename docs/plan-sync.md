@@ -88,7 +88,7 @@ La app ofrece "Crear un plan nuevo" y "Sumarme a un plan".
 ### El servidor
 
 - Un crate en `server/`, con axum, tokio de un solo hilo y SQLite (`rusqlite` con `bundled`). Una tabla de planes (el digest del token) y una de registros (plan, clave, reloj, valor, número).
-- El tope de 50 MB se sostiene limitando cada request a 1 MB y las conexiones simultáneas a 16. Un test de carga mide el RSS máximo, y el cron de salud lo reinicia si pasa de 50 MB.
+- El tope de 50 MB se sostiene limitando cada request a 1 MB y los requests atendidos a la vez a 8: los demás esperan su turno. Una respuesta de `/sync` corta en unos 512 kB y avisa que hay más (`more`), y el dispositivo pide la página siguiente. Un test de carga (`server/tests/load.rs`) manda 16 dispositivos a la vez con el cuerpo más grande que se acepta y mide el RSS máximo: dio 34 a 38 MB en el build de test y 29 MB en release, en macOS. Con 16 a la vez daba 47 MB, demasiado cerca del tope. El cron de salud lo reinicia si pasa de 50 MB.
 - CORS sólo para `https://comidainas.smplworks.net` y el servidor de desarrollo.
 - Un binario estático (`x86_64-unknown-linux-musl`), compilado con Nix. No depende de la distribución del servidor.
 - Respaldo: una copia diaria de la base con `sqlite3 .backup`, por cron. Además, cada dispositivo tiene el plan entero.
@@ -116,6 +116,16 @@ Lo que dicen sus docs (`docs.opalstack.com`, 2026-12-17):
 | 5, despliegue | El script de start, el cron de salud y el de respaldo, `scripts/deploy-server` y las entradas de `OWED.md`. El despliegue lo hace el owner. |
 
 La tanda 1 quedó hecha el 2026-12-17. Un dispositivo nuevo saca su id de 6 caracteres al azar, y un plan importado o borrado conserva el id y el `seq` del dispositivo.
+
+La tanda 2 quedó hecha el 2026-12-17, en `server/`:
+
+- `core.rs` decide sin I/O: la forma de lo que entra y sale, qué versión de un registro queda y qué es un token. La regla `rs-core-no-effects` de ast-grep lo sostiene.
+- `store.rs` guarda en SQLite. Sólo `open_plan` y `create_plan` dan un `Access`, y cada lectura y escritura lo pide.
+- `http.rs` tiene las llamadas y convierte cada falla en una respuesta `{"error": "<código>"}`: `unauthorized` (401), `malformed`, `bad_stamp` y `bad_key` (400), `too_large` (413) y `stamp_ahead` (422).
+- `/sync` recibe `{since, changes}` y devuelve `{records, upTo, more}`. Un registro es `{key, value, deleted, stamp}`, el `Stored` de `src/core/sync.ts`.
+- Un stamp de más de un día después del reloj del servidor se rechaza (`stamp_ahead`): un dispositivo con el reloj adelantado ganaría todos los choques.
+- `GET /health` responde 204, para el cron de salud.
+- El puerto y la base salen de `COMIDAINAS_PORT` y `COMIDAINAS_DB`. El servidor escucha sólo en `127.0.0.1`, detrás del proxy de OpalStack.
 
 ## Decisiones de la sesión
 

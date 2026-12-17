@@ -1,8 +1,8 @@
 {
   "test_commands": ["scripts/test", "scripts/check"],
   "iterate": { "static": ["scripts/check"] },
-  "tells": { "readers": ["typescript"] },
-  "suppressions": { "skip": ["local-scratch", "node_modules", "dist", "mocks"] },
+  "tells": { "readers": ["typescript", "rust"] },
+  "suppressions": { "skip": ["local-scratch", "node_modules", "dist", "mocks", "server/target"] },
   "layers": {
     "rules": "lint/ast-grep/rules",
     "tests": "lint/ast-grep/tests",

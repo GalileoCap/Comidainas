@@ -3,7 +3,7 @@
 import { BikeIcon, CircleDotIcon } from "lucide-react"
 import { choosable, free, mealAt, sidesOf } from "@/core/batches"
 import type { Day } from "@/core/days"
-import { accompany, autoShare, choose, eatHome, eatOut, order, setEaters } from "@/core/edits"
+import { accompany, autoShare, choose, eatHome, order, setEaters } from "@/core/edits"
 import { MEAL_NAME, short } from "@/core/format"
 import type { Meal, Plan, RecipeId } from "@/core/model"
 import { act } from "@/effects/store"
@@ -37,9 +37,7 @@ export function MealOptions({
             <Ordered plan={plan} recipe={entry.recipe} />
           </MenuLine>
         )}
-        <MenuItem onClick={() => act((p) => eatHome(p, day, meal))}>
-          {entry.where === "order" ? "No pedimos" : "Comemos en casa"}
-        </MenuItem>
+        <MenuItem onClick={() => act((p) => eatHome(p, day, meal))}>No pedimos</MenuItem>
       </>
     )
   }
@@ -101,14 +99,6 @@ export function MealOptions({
           onEaters={(e) => act((p) => setEaters(p, day, meal, e))}
         />
       </div>
-      <MenuItem
-        onClick={() => {
-          act((p) => eatOut(p, day, meal))
-          close()
-        }}
-      >
-        Comemos afuera
-      </MenuItem>
       {entry.manual && (
         <MenuItem onClick={() => act((p) => autoShare(p, day, meal))}>Reparto automático</MenuItem>
       )}

@@ -200,8 +200,6 @@ export type MealEntry =
       /** Chosen by hand: the automatic share leaves it alone. */
       readonly manual?: true
     }
-  /** Nobody eats it from home. The eaters are kept for when it is back at home. */
-  | { readonly where: "out"; readonly eaters: Eaters; readonly note?: string }
   /** Eaten at home, ordered ready: it needs no plates (A25). */
   | { readonly where: "order"; readonly eaters: Eaters; readonly recipe: RecipeId }
 

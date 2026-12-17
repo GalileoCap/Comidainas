@@ -278,9 +278,6 @@ export const setEaters = (plan: Plan, day: Day, meal: Meal, eaters: Eaters): Pla
     return withSides({ ...m, eaters, servings }, sides)
   })
 
-export const eatOut = (plan: Plan, day: Day, meal: Meal): Plan =>
-  editMeal(plan, day, meal, (m) => ({ where: "out", eaters: m.eaters }))
-
 /** Order a dish for a meal, eaten at home. */
 export const order = (plan: Plan, day: Day, meal: Meal, recipe: RecipeId): Plan =>
   editMeal(plan, day, meal, (m) => ({ where: "order", eaters: m.eaters, recipe }))

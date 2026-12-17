@@ -195,9 +195,9 @@ export function samplePlan(today: Day): Plan {
     ],
   }
   const out = withMeal(base, addDays(today, 1), "dinner", {
-    where: "out",
-    eaters: { owner: "home", partner: "home", guests: 0 },
-    note: "cumpleaños",
+    where: "home",
+    eaters: { owner: "out", partner: "out", guests: 0 },
+    servings: [],
   })
   return withMeal(out, addDays(today, 2), "dinner", {
     where: "order",

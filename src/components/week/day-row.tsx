@@ -31,7 +31,7 @@ import {
   type Plan,
   recipeId,
 } from "@/core/model"
-import { dinersOf } from "@/core/people"
+import { dinersOf, nobodyHome, nobodyText } from "@/core/people"
 import { boughtCount, tripOn } from "@/core/shopping"
 import { go } from "@/effects/location"
 import { act, notify } from "@/effects/store"
@@ -316,7 +316,7 @@ function MealCard({
 }) {
   const entry = mealAt(plan, day, meal)
   const lacking = missing(entry)
-  const out = entry.where === "out"
+  const out = nobodyHome(entry)
   const drop = useDrop(["plates"], (_, value) => {
     const cut = value.lastIndexOf("|")
     const key = value.slice(0, cut)
@@ -350,12 +350,10 @@ function MealCard({
     >
       <div className="flex justify-between text-small text-muted-foreground">
         <span>{MEAL_NAME[meal]}</span>
-        {entry.where !== "out" && (
-          <Qty n={dinersOf(entry.eaters)} icon={UserIcon} title="personas" />
-        )}
+        {!out && <Qty n={dinersOf(entry.eaters)} icon={UserIcon} title="personas" />}
       </div>
-      {entry.where === "out" ? (
-        <Text tone="muted">Afuera{entry.note !== undefined && `, ${entry.note}`}</Text>
+      {out ? (
+        <Text tone="muted">{nobodyText(entry.eaters)}</Text>
       ) : entry.where === "order" ? (
         <Ordered plan={plan} recipe={entry.recipe} />
       ) : (

@@ -21,6 +21,17 @@ export const fromHome = (p: Presence): boolean => p === "home" || p === "vianda"
 export const dinersOf = (e: Eaters): Diners =>
   diners(PEOPLE.filter((p) => fromHome(e[p])).length + e.guests)
 
+/** What a meal no one eats from home is called: both out, both skipping it, or each one thing. */
+export function nobodyText(e: Eaters): string {
+  if (PEOPLE.every((p) => e[p] === "out")) return "Afuera"
+  if (PEOPLE.every((p) => e[p] === "skip")) return "No comen"
+  return "Nadie come en casa"
+}
+
+/** Whether no one eats a meal from home: no one takes a plate, guests included. */
+export const nobodyHome = (entry: MealEntry): boolean =>
+  entry.where === "home" && dinersOf(entry.eaters) === 0
+
 /** The people who eat a meal's plates. */
 export const eatingAt = (entry: MealEntry): readonly Person[] =>
   entry.where === "home" ? PEOPLE.filter((p) => fromHome(entry.eaters[p])) : []

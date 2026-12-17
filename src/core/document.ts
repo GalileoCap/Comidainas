@@ -283,11 +283,9 @@ function mealEntry(v: unknown, at: string): MealEntry | Bad {
       ? eatersOrCount(o["diners"], `${at}.diners`)
       : eatersOf(o["eaters"], `${at}.eaters`)
   if (n instanceof Bad) return n
-  if (o["where"] === "out") {
-    const note = optional(o["note"], `${at}.note`, str)
-    if (note instanceof Bad) return note
-    return note === undefined ? { where: "out", eaters: n } : { where: "out", eaters: n, note }
-  }
+  // A meal eaten out was its own kind before: it is the two of them out, and nothing served.
+  if (o["where"] === "out")
+    return { where: "home", eaters: { owner: "out", partner: "out", guests: 0 }, servings: [] }
   if (o["where"] === "order") {
     const rid = str(o["recipe"], `${at}.recipe`)
     return rid instanceof Bad ? rid : { where: "order", eaters: n, recipe: recipeId(rid) }

@@ -178,7 +178,8 @@ function addProposal(plan: Plan, c: Candidate): Plan {
 /**
  * Propose cookings for the week's days after `today` until no hole is left or no recipe covers a
  * plate. A low score only ranks: the best candidate fills the hole, with its reasons saying what
- * it costs. Then the snack recipes eaten between meals get the cookings they lack (A38).
+ * it costs. Then sides while the week is short of vegetables (A41), and the snack recipes eaten
+ * between meals get the cookings they lack (A38).
  */
 export function propose(plan: Plan, week: readonly Day[], today: Day): Plan {
   let out = share(plan)
@@ -188,7 +189,54 @@ export function propose(plan: Plan, week: readonly Day[], today: Day): Plan {
     if (!c) break
     out = addProposal(out, c)
   }
-  return proposeSnacks(out, days)
+  return proposeSnacks(proposeSides(out, week, days), days)
+}
+
+/** At most this many sides proposed per run for the week's vegetables, one a day. */
+const MAX_SIDES = 7
+
+/** The portions of vegetables the week leaves short of their goal, the two people's summed. */
+function vegShort(plan: Plan, week: readonly Day[]): number {
+  let short = 0
+  for (const person of PEOPLE) {
+    const m = weekNutrition(plan, week, { scaled: true, person }).metrics.find(
+      (x) => x.key === "veg",
+    )
+    if (m?.value != null && m.min !== undefined) short += Math.max(0, m.min - m.value)
+  }
+  return short
+}
+
+/**
+ * While the week is short of vegetables, add the side recipe and day that bring the most of them
+ * (A41). A side the week does not cook yet wins a tie, so the week gets variety.
+ */
+function proposeSides(plan: Plan, week: readonly Day[], days: readonly Day[]): Plan {
+  let out = plan
+  for (let round = 0; round < MAX_SIDES; round++) {
+    const short = vegShort(out, week)
+    if (short <= 0) break
+    const cooked = (r: Recipe): number => out.cookings.filter((c) => c.recipe === r.id).length
+    const sides = out.recipes
+      .filter((r) => r.kind === "meal" && r.side)
+      .toSorted((a, b) => cooked(a) - cooked(b))
+    let top: { readonly c: Candidate; readonly gain: number } | null = null
+    for (const recipe of sides)
+      for (const day of days) {
+        const sim = share({
+          ...out,
+          cookings: [...out.cookings, { id: SIMULATED, recipe: recipe.id, day, mult: 1 }],
+        })
+        const gain = short - vegShort(sim, week)
+        if (gain <= 0 || (top && gain <= top.gain)) continue
+        const n = sidePortions(sim, week)
+        const reasons = [`acompaña ${n} plato${n > 1 ? "s" : ""}`, "suma verdura"]
+        top = { gain, c: { score: gain, reasons, recipe, day, mult: 1 } }
+      }
+    if (!top) break
+    out = addProposal(out, top.c)
+  }
+  return out
 }
 
 /** What the seen list of `another` records: the recipe, since the same one doubled is not another. */
@@ -221,6 +269,7 @@ export function another(
 /** Whether proposing would add anything to the week. */
 export const canPropose = (plan: Plan, week: readonly Day[], today: Day): boolean =>
   (holes(share(plan), week).length > 0 ||
+    (plan.recipes.some((r) => r.side) && vegShort(share(plan), week) > 0) ||
     snackGaps(
       plan,
       week.filter((d) => d > today),

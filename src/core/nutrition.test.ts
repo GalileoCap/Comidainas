@@ -71,6 +71,13 @@ const INGREDIENTS: Readonly<Record<string, Ingredient>> = {
     keepsDays: 3,
     nutrition: { group: "redMeat" },
   },
+  lechuga: {
+    kind: "food",
+    name: "Lechuga",
+    unit: "g",
+    keepsDays: 5,
+    nutrition: { group: "veg", veg: "darkGreen" },
+  },
   tapas: {
     kind: "food",
     name: "Tapas",
@@ -179,6 +186,22 @@ test("a vegetarian's week asks twice the legumes, shows no meat, and Completar p
   expect(n.metrics.map((m) => m.key)).not.toContain("redMeat")
   const proposed = propose(plan, [monday], day("2026-12-13"))
   expect(proposed.cookings.map((c) => c.recipe)).not.toContain(meat.id)
+})
+
+test("Completar adds the side that brings vegetables while the week is short of them, and no side without them", () => {
+  const plain = recipe("arroz", [{ ingredient: ingredientId("arroz"), amount: 400 }])
+  const salad: Recipe = {
+    ...recipe("ensalada", [{ ingredient: ingredientId("lechuga"), amount: 640 }]),
+    side: true,
+  }
+  const bread: Recipe = {
+    ...recipe("pan", [{ ingredient: ingredientId("arroz"), amount: 200 }]),
+    side: true,
+  }
+  const proposed = propose(base([plain, salad, bread]), week, day("2026-12-13"))
+  const recipes = proposed.cookings.map((c) => c.recipe)
+  expect(recipes).toContain(salad.id)
+  expect(recipes).not.toContain(bread.id)
 })
 
 /** What fixes the owner's metric `key`. */

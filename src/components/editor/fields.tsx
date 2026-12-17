@@ -57,7 +57,7 @@ export function DraftFields({
         {draft.kind === "meal" && (
           <Chip
             on={draft.side === true}
-            title="Completar no la propone sola, y el reparto la sirve al lado de los platos de cada comida"
+            title="Completar la propone cuando falta verdura, y el reparto la sirve al lado de los platos de cada comida"
             onClick={() => onPatch({ side: draft.side !== true })}
           >
             Suele acompañar

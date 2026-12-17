@@ -29,4 +29,4 @@ Antes, cada plato de una comida tomaba sus platos del total de personas. Elegir 
 
 ## Consequences
 
-Los acompañamientos se guardan aparte de los platos (`sides`). Por eso faltantes, reparto y mover platos no cambian para los platos que llenan. Un archivo exportado antes se lee igual, sin `sides` ni la marca. Para la nutrición, tu plato es el promedio de lo que llena la comida más una porción de cada acompañamiento. Que Completar proponga una ensalada cuando falta verdura queda para después (`docs/plan-nutricion.md`).
+Los acompañamientos se guardan aparte de los platos (`sides`). Por eso faltantes, reparto y mover platos no cambian para los platos que llenan. Un archivo exportado antes se lee igual, sin `sides` ni la marca. Para la nutrición, tu plato es el promedio de lo que llena la comida más una porción de cada acompañamiento. Que Completar proponga una ensalada cuando falta verdura llegó con `A41`.

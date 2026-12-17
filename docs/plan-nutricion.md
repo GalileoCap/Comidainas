@@ -73,7 +73,7 @@ El owner aprobó la maqueta el 2026-12-17, y se borró al construir la tanda. Qu
 
 ## Después
 
-- Que Completar proponga un acompañamiento ("Suele acompañar", `A31`) cuando falta verdura en la semana.
+- Hecho el 2026-12-17: Completar propone un acompañamiento cuando falta verdura (`A41`).
 
 ## Decisiones de la sesión
 

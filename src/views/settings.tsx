@@ -1,5 +1,5 @@
-// Configuración: el tema, las dos personas y quién come cada comida por día, los días sin compras,
-// las metas de variedad, los utensilios, los ingredientes, y el plan como archivo.
+// Configuración, in tabs: the two people and who has each meal; the days with no shopping and the
+// variety goals; the utensils and the ingredients; the theme and the plan as a file.
 import { Chip } from "@/components/controls"
 import { Page, Row, Section } from "@/components/layout"
 import { EraseAll, FileActs } from "@/components/settings/data"
@@ -9,7 +9,9 @@ import { PeopleList, UsualEaters } from "@/components/settings/people"
 import type { Day } from "@/core/days"
 import { plural, WEEKDAY_SHORT } from "@/core/format"
 import type { Plan } from "@/core/model"
+import { SETTINGS_TABS, type SettingsTab } from "@/core/route"
 import { toggleNoShop } from "@/core/settings"
+import { go } from "@/effects/location"
 import { act } from "@/effects/store"
 import { setTheme, type Theme, useTheme } from "@/effects/theme"
 
@@ -19,19 +21,46 @@ const THEMES: readonly (readonly [Theme, string])[] = [
   ["system", "Como el sistema"],
 ]
 
-export function SettingsView({ plan, today }: { readonly plan: Plan; readonly today: Day }) {
-  const theme = useTheme()
+const TAB_NAME: Readonly<Record<SettingsTab, string>> = {
+  people: "Personas",
+  plan: "Plan",
+  kitchen: "Cocina",
+  app: "General",
+}
+
+/** The tab opened when the hash names none: the one changed most. */
+const FIRST_TAB: SettingsTab = "people"
+
+export function SettingsView({
+  plan,
+  today,
+  tab,
+}: {
+  readonly plan: Plan
+  readonly today: Day
+  readonly tab: SettingsTab | null
+}) {
+  const open = tab === null ? FIRST_TAB : tab
   return (
     <Page header={{ title: "Configuración" }}>
-      <Section title="Tema">
-        <Row gap="sm">
-          {THEMES.map(([t, text]) => (
-            <Chip key={t} on={theme === t} onClick={() => setTheme(t)}>
-              {text}
-            </Chip>
-          ))}
-        </Row>
-      </Section>
+      <Row gap="sm">
+        {SETTINGS_TABS.map((t) => (
+          <Chip key={t} on={t === open} onClick={() => go({ screen: "settings", tab: t })}>
+            {TAB_NAME[t]}
+          </Chip>
+        ))}
+      </Row>
+      {open === "people" && <PeopleTab plan={plan} today={today} />}
+      {open === "plan" && <PlanTab plan={plan} />}
+      {open === "kitchen" && <KitchenTab plan={plan} />}
+      {open === "app" && <AppTab plan={plan} today={today} />}
+    </Page>
+  )
+}
+
+function PeopleTab({ plan, today }: { readonly plan: Plan; readonly today: Day }) {
+  return (
+    <>
       <Section
         title="Personas"
         explain="Los dos para los que es el plan. Para quien no come carne ni pescado, las metas de la semana piden más legumbres y frutos secos, y el reparto y Completar no le dan recetas con carne o pescado. Con el peso, la semana le pide 0,8 g de proteína por kg por día."
@@ -40,10 +69,17 @@ export function SettingsView({ plan, today }: { readonly plan: Plan; readonly to
       </Section>
       <Section
         title="Quién come cada comida"
-        explain="Lo de cada día de la semana, salvo que cambies una comida en Hoy o en la Semana. La vianda es un plato de casa que se come en el trabajo, así que sale de algo cocinado un día antes. Los invitados cuentan platos y nada de nutrición."
+        explain="Lo de cada día de la semana, de hoy en adelante, salvo que cambies una comida en Hoy o en la Semana. La vianda es un plato de casa que se come en el trabajo, así que sale de algo cocinado un día antes. Los invitados cuentan platos y nada de nutrición."
       >
         <UsualEaters plan={plan} today={today} />
       </Section>
+    </>
+  )
+}
+
+function PlanTab({ plan }: { readonly plan: Plan }) {
+  return (
+    <>
       <Section title="Días que no voy a comprar">
         <Row gap="sm">
           {WEEK.map((w) => (
@@ -63,6 +99,13 @@ export function SettingsView({ plan, today }: { readonly plan: Plan; readonly to
       >
         <GoalList plan={plan} />
       </Section>
+    </>
+  )
+}
+
+function KitchenTab({ plan }: { readonly plan: Plan }) {
+  return (
+    <>
       <Section
         title="Utensilios"
         explain="Los que hay en la cocina, uno de cada uno. Ordenan los pasos: dos pasos con la misma olla no van a la vez."
@@ -74,6 +117,23 @@ export function SettingsView({ plan, today }: { readonly plan: Plan; readonly to
         explain="Una especia no tiene cantidad ni vencimiento, y no entra en las compras. Lo que se compra dura los días que dice desde que se compra."
       >
         <IngredientList plan={plan} />
+      </Section>
+    </>
+  )
+}
+
+function AppTab({ plan, today }: { readonly plan: Plan; readonly today: Day }) {
+  const theme = useTheme()
+  return (
+    <>
+      <Section title="Tema">
+        <Row gap="sm">
+          {THEMES.map(([t, text]) => (
+            <Chip key={t} on={theme === t} onClick={() => setTheme(t)}>
+              {text}
+            </Chip>
+          ))}
+        </Row>
       </Section>
       <Section
         title="Archivo"
@@ -87,6 +147,6 @@ export function SettingsView({ plan, today }: { readonly plan: Plan; readonly to
       >
         <EraseAll />
       </Section>
-    </Page>
+    </>
   )
 }

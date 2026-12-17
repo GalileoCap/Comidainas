@@ -116,7 +116,7 @@ function Screen({
     case "recipe-edit":
       return <RecipeEditor key={String(route.recipe)} plan={plan} recipe={route.recipe} />
     case "settings":
-      return <SettingsView plan={plan} today={today} />
+      return <SettingsView plan={plan} today={today} tab={route.tab} />
     case "mock":
       return <SnacksMock plan={plan} today={today} />
     // Only a build reaches here: in development the catalogue drew instead of the app.

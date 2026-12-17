@@ -45,7 +45,7 @@ const ITEMS: readonly Item[] = [
     here: (r) => r.screen === "recipes" || r.screen === "recipe-edit",
   },
   {
-    to: { screen: "settings" },
+    to: { screen: "settings", tab: null },
     text: "Configuración",
     icon: SettingsIcon,
     here: (r) => r.screen === "settings",

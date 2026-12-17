@@ -2,12 +2,29 @@
 import { type Day, parseDay } from "./days"
 import { type RecipeId, recipeId } from "./model"
 
+/** Configuración's tabs, in the order they are shown. */
+export const SETTINGS_TABS = ["people", "plan", "kitchen", "app"] as const
+export type SettingsTab = (typeof SETTINGS_TABS)[number]
+
+/** The slug each tab's hash carries. */
+const TAB_SLUG: Readonly<Record<SettingsTab, string>> = {
+  people: "personas",
+  plan: "plan",
+  kitchen: "cocina",
+  app: "general",
+}
+
+function tabOf(slug: string | undefined): SettingsTab | null {
+  const tab = SETTINGS_TABS.find((t) => TAB_SLUG[t] === slug)
+  return tab === undefined ? null : tab
+}
+
 export type Route =
   | { readonly screen: "today"; readonly day: Day | null }
   | { readonly screen: "week"; readonly start: Day | null }
   | { readonly screen: "recipes"; readonly recipe: RecipeId | null }
   | { readonly screen: "recipe-edit"; readonly recipe: RecipeId | null }
-  | { readonly screen: "settings" }
+  | { readonly screen: "settings"; readonly tab: SettingsTab | null }
   /** The mock of tanda 4e, between meals, until the owner decides on it. */
   | { readonly screen: "mock" }
   /** The catalogue of components, only in development (A23). */
@@ -36,7 +53,7 @@ export function parseRoute(hash: string): Route {
     case "configuracion":
     // Links saved as #/datos open it too.
     case "datos":
-      return { screen: "settings" }
+      return { screen: "settings", tab: tabOf(arg) }
     default:
       return { screen: "today", day: dayOrNull(arg) }
   }
@@ -53,7 +70,7 @@ export function routeHash(r: Route): string {
     case "recipe-edit":
       return r.recipe ? `#/editar/${encodeURIComponent(r.recipe)}` : "#/editar"
     case "settings":
-      return "#/configuracion"
+      return r.tab ? `#/configuracion/${TAB_SLUG[r.tab]}` : "#/configuracion"
     case "mock":
       return "#/maqueta"
     case "catalogue":

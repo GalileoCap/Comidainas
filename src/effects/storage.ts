@@ -1,7 +1,9 @@
-// The plan's copy in IndexedDB, written in the same shape as the exported file (A3).
-import { get, set } from "idb-keyval"
+// The plan's copy in IndexedDB, written in the same shape as the exported file (A3), and this
+// device's replica of the plan's records for sync (A45).
+import { del, get, set } from "idb-keyval"
 import { type DecodeError, decodeExport, exportPlan } from "@/core/document"
 import type { Plan } from "@/core/model"
+import { decodeReplica, type Replica, storedReplica } from "@/core/replica"
 import { err, ok, type Result } from "@/core/result"
 
 const KEY = "plan"
@@ -40,6 +42,36 @@ export async function loadPlan(): Promise<Result<Plan | null, LoadProblem>> {
 export async function savePlan(plan: Plan): Promise<Result<null, "unavailable">> {
   try {
     await set(KEY, exportPlan(plan))
+    return ok(null)
+  } catch {
+    return err("unavailable")
+  }
+}
+
+/** Where this device keeps its replica of the plan's records (A45). */
+const REPLICA_KEY = "sync"
+
+/**
+ * This device's replica, or null when it has joined no plan. One that does not decode is reported.
+ * @effects reads IndexedDB
+ */
+export async function loadReplica(): Promise<Result<Replica | null, "unavailable" | "malformed">> {
+  let raw: unknown
+  try {
+    raw = await get(REPLICA_KEY)
+  } catch {
+    return err("unavailable")
+  }
+  return raw === undefined ? ok(null) : decodeReplica(raw)
+}
+
+/**
+ * Keeps `replica`, or forgets it when null.
+ * @effects writes IndexedDB
+ */
+export async function saveReplica(replica: Replica | null): Promise<Result<null, "unavailable">> {
+  try {
+    await (replica === null ? del(REPLICA_KEY) : set(REPLICA_KEY, storedReplica(replica)))
     return ok(null)
   } catch {
     return err("unavailable")

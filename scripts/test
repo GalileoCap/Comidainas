@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# The tests: vitest, with .test.ts in node and .test.tsx in happy-dom, and the server's with cargo.
+# The tests: the server's with cargo, then vitest, with .test.ts in node and .test.tsx in happy-dom.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 command -v ast-grep >/dev/null || exec nix develop --command "$0" "$@"
-pnpm exec vitest run "$@"
+# The server's tests first: they build the binary that vitest's setup starts.
 (cd server && cargo test --locked)
+pnpm exec vitest run "$@"

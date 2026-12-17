@@ -55,10 +55,43 @@ async function persist(plan: Plan): Promise<void> {
   if (saved.ok === state.unsaved) publish({ ...state, unsaved: !saved.ok })
 }
 
+/** Told of every change made on this device, with the plan before and after it. */
+type CommitListener = (before: Plan, after: Plan) => void
+const commitListeners = new Set<CommitListener>()
+
 /** Move to `plan` with `past` and `future` as given, and save it. */
 function commit(plan: Plan, past: readonly Plan[], future: readonly Plan[]): void {
+  const before = state.plan
   publish({ ...state, plan, past, future, loadProblem: null })
   void persist(plan)
+  if (!sandboxed) for (const l of commitListeners) l(before, plan)
+}
+
+/**
+ * Calls `l` after every change made on this device, until the returned function is called.
+ * @effects writes the store
+ */
+export function onCommit(l: CommitListener): () => void {
+  commitListeners.add(l)
+  return () => commitListeners.delete(l)
+}
+
+/**
+ * The plan now, for code that runs outside a render.
+ * @effects reads the store
+ */
+export const currentPlan = (): Plan => state.plan
+
+/**
+ * Put in place the plan another device's changes made, and save it. The history goes, because
+ * undoing a step from before them would undo them too.
+ * @effects writes the store and IndexedDB
+ */
+export function adopt(plan: Plan): void {
+  const next = share(plan)
+  if (JSON.stringify(next) === JSON.stringify(state.plan)) return
+  publish({ ...state, plan: next, past: [], future: [], loadProblem: null })
+  void persist(next)
 }
 
 const subscribe = (l: () => void): (() => void) => {

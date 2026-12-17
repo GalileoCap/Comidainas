@@ -37,6 +37,12 @@
         "--strictPort"
       ],
       "port": 4174
+    },
+    {
+      "name": "server",
+      "runtimeExecutable": "nix",
+      "runtimeArgs": ["develop", "--command", "bash", "-c", "cd server && cargo run"],
+      "port": 8787
     }
   ]
 }

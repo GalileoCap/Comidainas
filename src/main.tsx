@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client"
 import "./index.css"
 import { App } from "./app"
 import { startStore } from "./effects/store"
+import { startSync } from "./effects/sync"
 import { startTheme } from "./effects/theme"
 import { startWorker } from "./effects/worker"
 
@@ -14,5 +15,5 @@ createRoot(root).render(
     <App />
   </StrictMode>,
 )
-void startStore()
+void startStore().then(startSync)
 startWorker()

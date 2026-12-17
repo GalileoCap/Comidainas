@@ -17,7 +17,7 @@
         # On macOS, mkShell's DEVELOPER_DIR breaks Apple's xcrun shims, so the
         # server links and builds SQLite with the system's cc. On Linux (CI),
         # mkShell brings the cc.
-        devShells.default = (if pkgs.stdenv.isDarwin then pkgs.mkShellNoCC else pkgs.mkShell) {
+        devShells.default = (if pkgs.stdenv.hostPlatform.isDarwin then pkgs.mkShellNoCC else pkgs.mkShell) {
           packages = with pkgs; [
             nodejs_22
             pnpm

@@ -34,6 +34,8 @@ export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   test: {
     testTimeout: 2000,
+    // The sync server for the tests that call it (src/effects/api.test.ts).
+    globalSetup: ["scripts/test-server.ts"],
     projects: [
       {
         extends: true,

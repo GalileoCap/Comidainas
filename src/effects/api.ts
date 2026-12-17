@@ -1,0 +1,77 @@
+// The sync server's calls (A45, docs/plan-sync.md). Each takes the server's address, so the tests
+// call a local one.
+import { type Answer, decodeAnswer, decodeToken, type SyncBody } from "@/core/replica"
+import { err, ok, type Result } from "@/core/result"
+
+/**
+ * Why a call failed: no network, a token that opens nothing, a clock the server finds too far
+ * ahead, or anything else the server answered.
+ */
+export type ApiError = "offline" | "unauthorized" | "clock" | "server"
+
+const UNAUTHORIZED = 401
+const UNPROCESSABLE = 422
+
+/** @effects calls the server */
+async function call(
+  base: string,
+  path: string,
+  token: string | null,
+  body: unknown,
+): Promise<Result<unknown, ApiError>> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" }
+  if (token !== null) headers["Authorization"] = `Bearer ${token}`
+  let response: Response
+  try {
+    response = await fetch(`${base}${path}`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+    })
+  } catch {
+    return err("offline")
+  }
+  if (response.status === UNAUTHORIZED) return err("unauthorized")
+  if (response.status === UNPROCESSABLE) return err("clock")
+  if (!response.ok) return err("server")
+  try {
+    return ok(await response.json())
+  } catch {
+    return err("server")
+  }
+}
+
+const tokenIn = (answer: Result<unknown, ApiError>): Result<string, ApiError> => {
+  if (!answer.ok) return answer
+  const token = decodeToken(answer.value)
+  return token.ok ? token : err("server")
+}
+
+/**
+ * A new, empty plan on the server, and its token.
+ * @effects calls the server
+ */
+export const createPlan = async (base: string): Promise<Result<string, ApiError>> =>
+  tokenIn(await call(base, "/plans", null, {}))
+
+/**
+ * A new token for the plan `token` opens. The old one opens nothing anymore.
+ * @effects calls the server
+ */
+export const rotateToken = async (base: string, token: string): Promise<Result<string, ApiError>> =>
+  tokenIn(await call(base, "/token", token, {}))
+
+/**
+ * Sends the queue in `body`, and answers with the records numbered after `body.since`.
+ * @effects calls the server
+ */
+export async function pull(
+  base: string,
+  token: string,
+  body: SyncBody,
+): Promise<Result<Answer, ApiError>> {
+  const answer = await call(base, "/sync", token, body)
+  if (!answer.ok) return answer
+  const decoded = decodeAnswer(answer.value)
+  return decoded.ok ? decoded : err("server")
+}

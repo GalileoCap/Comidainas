@@ -4,3 +4,4 @@ dist/
 CLAUDE.local.md
 .direnv/
 server/target/
+server/*.db*

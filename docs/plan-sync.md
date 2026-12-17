@@ -127,6 +127,14 @@ La tanda 2 quedó hecha el 2026-12-17, en `server/`:
 - `GET /health` responde 204, para el cron de salud.
 - El puerto y la base salen de `COMIDAINAS_PORT` y `COMIDAINAS_DB`. El servidor escucha sólo en `127.0.0.1`, detrás del proxy de OpalStack.
 
+La tanda 3 quedó hecha el 2026-12-17:
+
+- `src/core/replica.ts` es la copia de los registros en el dispositivo: los registros, la cola, el último stamp y el último número leído. Un cambio local se sella y entra a la cola, y la respuesta del servidor saca de la cola sólo lo que no volvió a cambiar mientras viajaba.
+- `src/effects/api.ts` hace las tres llamadas, y `src/effects/sync.ts` decide cuándo: al abrir, al volver la red, al volver a primer plano y 3 segundos después de cada cambio. Expone `startPlan`, `joinPlan`, `replaceToken`, `leavePlan` y el estado (`useSyncStatus`) para las pantallas de la tanda 4.
+- Lo que cambió otro dispositivo reemplaza el plan y borra el historial de deshacer, porque deshacer un paso de antes lo desharía también.
+- La réplica se guarda en IndexedDB bajo `sync`, al lado del plan.
+- `src/effects/api.test.ts` corre contra el servidor de verdad: el setup de vitest (`scripts/test-server.ts`) levanta el binario que compila `cargo test`, así que `scripts/test` corre primero los tests del servidor. Para desarrollar, la configuración `server` de `.claude/launch.json` lo levanta en el puerto 8787, que es el que usa la app en desarrollo.
+
 ## Decisiones de la sesión
 
 Cada una puede cambiar cuando el owner las mire.

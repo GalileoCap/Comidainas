@@ -4,6 +4,7 @@
 - [implementacion.md](implementacion.md): el plan de la primera versión, con las decisiones del owner.
 - [plan-nutricion.md](plan-nutricion.md): el plan de la fase 4, nutrición, en cuatro tandas, con las decisiones de la sesión.
 - [plan-stock.md](plan-stock.md): el plan de la fase 5, unidades y stock, con la idea del owner y las decisiones de la sesión.
+- [plan-sync.md](plan-sync.md): el plan del sync contra un servidor propio en Rust, con las decisiones del owner y de la sesión.
 - [flujos.md](flujos.md): las acciones principales y cuántos pasos debería llevar cada una.
 - [suppressions.md](suppressions.md): cada supresión y escape de tipos del código con su razón, generado.
 - [intent/INDEX.md](intent/INDEX.md): el registro de intent, generado.

@@ -112,7 +112,7 @@ Cada ingrediente del catálogo lleva grupo, subgrupo (sólo verduras), estado, g
 | 3 | Minutos, atención y dependencias por paso, utensilios, orden de cocina por día. | `O9`, `O10` |
 | 4 | Grupo, estado y fuente FDC por ingrediente, metas nutricionales y su puntaje en el recomendador. | `O5` |
 | 5 | Stock (con el descuento de snacks), sync, unidades, freezer. | `O2`, `A3` |
-| 6 | Precios, locales, descuentos y el scraper (`A7`, la única pieza con servidor). | `O8` |
+| 6 | Precios, locales, descuentos y el scraper (`A7`, con servidor como el sync). | `O8` |
 
 La primera versión real junta las fases 1, 2 y 3, porque implementa todo lo que muestra el mock G (`A18`, la primera versión es G). El plan está en [`implementacion.md`](implementacion.md).
 
@@ -171,7 +171,7 @@ El owner vio C y dijo que "se lee muy obviamente AI", por la estética y por la 
 | Pieza | Qué es |
 | --- | --- |
 | Stock | Cosas contadas, exactas, y cosas que duran un tiempo, estimadas, con correcciones del owner. Descuenta las cocciones y los snacks. El plan está en [`plan-stock.md`](plan-stock.md). |
-| Sync | El mismo documento JSON sincronizado sin servidor propio. Candidatos: un archivo en una carpeta sincronizada vía File System Access API, un Gist privado con token, Google Drive. |
+| Sync | El plan sincronizado por registros contra un servidor propio en Rust, con un token por plan (`A45`). El plan está en [`plan-sync.md`](plan-sync.md). |
 | Unidades | Conversiones por ingrediente (1 atado de acelga ≈ 500 g) para sumar bien y redondear a lo que se vende. En [`plan-stock.md`](plan-stock.md). |
 | Freezer | Una tanda que se congela deja de vencer y vuelve a la heladera con días nuevos. |
 | Precios y locales | Cada ingrediente con precio por local y descuentos por día. Las idas pasan a ser (día, local), y el objetivo combina idas y costo. Con varios locales deja de haber un goloso óptimo, pero el tamaño es chico para buscar exhaustivo. |

@@ -31,7 +31,7 @@ Cargar una receta con el editor de texto, planificar una semana con Completar, a
 
 - El set base de recetas reales.
 - Hecho el 2026-12-17: los mocks A a F y v1 se borraron, y siguen en el historial.
-- Sync entre dispositivos, adelantado de la fase 5. El owner lo dejó para más adelante el 2026-12-15 sin elegir proveedor. Lo que se habló:
+- Sync entre dispositivos, adelantado de la fase 5. El 2026-12-17 el owner eligió un servidor propio en Rust: el plan está en [`plan-sync.md`](plan-sync.md). Lo que se había hablado antes:
   - Dropbox, en la carpeta de la app: una sesión por dispositivo con un token que se renueva solo, y la puede usar cualquiera. Es la recomendada. Falta confirmar en la documentación de Dropbox que el token se renueva sin servidor.
   - Un repo privado de GitHub con un token fine-grained: la más simple, pero sólo la puede usar alguien que sepa crear un token.
   - Google Drive y OneDrive: piden volver a iniciar sesión cada hora y cada 24 horas.

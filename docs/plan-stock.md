@@ -44,7 +44,7 @@ La tanda quedó hecha el 2026-12-17 (`A44`). "Me quedé sin" lo pone en la prime
 
 ## Fuera de esta fase por ahora
 
-- Sync: el owner lo dejó para más adelante. Las opciones están en [`implementacion.md`](implementacion.md), sección Después.
+- Sync: tiene su plan, [`plan-sync.md`](plan-sync.md).
 - Freezer.
 - Que la app aprenda cuánto dura algo de lo que tardó en comprarse otra vez.
 

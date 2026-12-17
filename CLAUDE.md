@@ -19,6 +19,7 @@ La sesión sigue sola hasta terminar el trabajo pedido, paso tras paso, sin pedi
 - `docs/implementacion.md`: el plan de la primera versión real, paso por paso.
 - `docs/plan-nutricion.md`: el plan de la fase 4, nutrición (`O5`).
 - `docs/plan-stock.md`: el plan de la fase 5, unidades y stock (`O2`).
+- `docs/plan-sync.md`: el plan del sync contra un servidor propio (`O12`).
 - `docs/flujos.md`: las acciones principales, su frecuencia y la meta de pasos de cada una. El diseño de la UI parte de acá.
 - `docs/intent/`: goals, objectives, constraints y actions, uno por archivo. `docs/intent/INDEX.md` lo genera `session-intent index`, y `session-intent check` es el gate.
 - `docs/suppressions.md`: las supresiones y escapes de tipos con su razón, generado por `session-suppressions index`.
@@ -43,8 +44,9 @@ La sesión sigue sola hasta terminar el trabajo pedido, paso tras paso, sin pedi
 - `O8` Compro cada cosa donde y cuando sale menos, sin buscarlo yo. From `G4`, `G1`.
 - `O9` Sé cuánto me lleva cocinar cada día y en qué orden hacer los pasos. From `G1`.
 - `O10` Sé qué utensilios de cocina voy a usar y lavar. From `G1`.
-- `C1` Sin servidor, en GitHub Pages, offline y liviana. Sólo el scraper de precios puede tener servidor.
+- `C1` Sin servidor, en GitHub Pages, offline y liviana. Sólo el scraper de precios y el sync pueden tener servidor.
 - `O1` Sé qué como en cada comida sin decidirlo ese día. From `G1`.
 - `O2` Sé qué comprar y cuándo, sin armar la lista a mano. From `G1`.
 - `O3` Sé qué preparar cada día, incluida la prep adelantada. From `G1`.
 - `O11` Sé si la semana de cada uno de los dos cumple las recomendaciones. From `G2`, `G1`.
+- `O12` Uso el mismo plan en cada dispositivo, con o sin red. From `G1`. Propuesto.

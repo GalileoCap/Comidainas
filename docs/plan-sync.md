@@ -135,6 +135,13 @@ La tanda 3 quedó hecha el 2026-12-17:
 - La réplica se guarda en IndexedDB bajo `sync`, al lado del plan.
 - `src/effects/api.test.ts` corre contra el servidor de verdad: el setup de vitest (`scripts/test-server.ts`) levanta el binario que compila `cargo test`, así que `scripts/test` corre primero los tests del servidor. Para desarrollar, la configuración `server` de `.claude/launch.json` lo levanta en el puerto 8787, que es el que usa la app en desarrollo.
 
+La tanda 4 quedó hecha el 2026-12-17:
+
+- Sin plan, la app muestra sólo la primera vez (`src/components/welcome/welcome.tsx`): crear un plan nuevo, o pegar el link o el token de otro dispositivo. Si la app abre con `#sumarse=<token>` y el dispositivo no tiene plan, se suma solo y saca el token de la dirección. Si ya tiene otro, avisa que primero hay que salir.
+- Configuración, General: Sincronización (el estado y "Sincronizar"), Sumar otro dispositivo (el QR, el link y "Copiar link") y Token y plan ("Token nuevo" y "Salir del plan", cada uno con su confirmación). El QR lo dibuja `uqr`, que llega sólo al abrir esa sección.
+- Salir del plan deja el dispositivo sin plan y vuelve a la primera vez. Los otros dispositivos lo siguen teniendo.
+- "Empezar de cero" avisa que borra en todos los dispositivos del plan, porque los borrados viajan.
+
 ## Decisiones de la sesión
 
 Cada una puede cambiar cuando el owner las mire.

@@ -1,11 +1,13 @@
-// Configuración, in tabs: the two people, who has each meal and what each eats between them; the days with no shopping and the
-// variety goals; the utensils and the ingredients; the theme and the plan as a file.
+// Configuración, in four tabs. Personas: the two people, who has each meal and what each eats
+// between them. Plan: the days with no shopping and the variety goals. Cocina: the utensils and the
+// ingredients. General: sync, the theme and the plan as a file.
 import { Chip } from "@/components/controls"
 import { Page, Row, Section } from "@/components/layout"
 import { EraseAll, FileActs } from "@/components/settings/data"
 import { GoalList } from "@/components/settings/goals"
 import { IngredientList, UtensilList } from "@/components/settings/kitchen"
 import { PeopleList, UsualEaters, UsualSnacks } from "@/components/settings/people"
+import { JoinAnother, PlanActs, rotateAndTell, SyncState } from "@/components/settings/sync"
 import { type Day, WEEK } from "@/core/days"
 import { WEEKDAY_SHORT } from "@/core/format"
 import type { Plan } from "@/core/model"
@@ -13,6 +15,7 @@ import { SETTINGS_TABS, type SettingsTab } from "@/core/route"
 import { toggleNoShop } from "@/core/settings"
 import { go } from "@/effects/location"
 import { act } from "@/effects/store"
+import { leavePlan, syncNow, useSyncStatus } from "@/effects/sync"
 import { setTheme, type Theme, useTheme } from "@/effects/theme"
 
 const THEMES: readonly (readonly [Theme, string])[] = [
@@ -28,7 +31,7 @@ const TAB_NAME: Readonly<Record<SettingsTab, string>> = {
   app: "General",
 }
 
-/** The tab opened when the hash names none: the one changed most. */
+/** The tab opened when the hash names none. Personas changes most often. */
 const FIRST_TAB: SettingsTab = "people"
 
 export function SettingsView({
@@ -112,8 +115,20 @@ function KitchenTab({ plan }: { readonly plan: Plan }) {
 
 function AppTab({ plan, today }: { readonly plan: Plan; readonly today: Day }) {
   const theme = useTheme()
+  const sync = useSyncStatus()
   return (
     <>
+      <Section title="Sincronización">
+        <SyncState status={sync} onSync={() => void syncNow()} />
+      </Section>
+      {sync.token !== null && (
+        <Section title="Sumar otro dispositivo">
+          <JoinAnother token={sync.token} />
+        </Section>
+      )}
+      <Section title="Token y plan">
+        <PlanActs onRotate={() => void rotateAndTell()} onLeave={() => void leavePlan()} />
+      </Section>
       <Section title="Tema">
         <Row gap="sm">
           {THEMES.map(([t, text]) => (
@@ -126,7 +141,10 @@ function AppTab({ plan, today }: { readonly plan: Plan; readonly today: Day }) {
       <Section title="Archivo">
         <FileActs plan={plan} today={today} />
       </Section>
-      <Section title="Empezar de cero" explain="Borra todo menos el tema.">
+      <Section
+        title="Empezar de cero"
+        explain="Borra todo menos el tema, en todos los dispositivos del plan."
+      >
         <EraseAll plan={plan} />
       </Section>
     </>

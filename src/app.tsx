@@ -1,4 +1,5 @@
-// The app: the navigation, the screen the route names, the notice, and the cooking mode over all.
+// The app: the first visit until this device has a plan, then the navigation, the screen the route
+// names, the notice, and the cooking mode over all.
 import { lazy, Suspense, useState } from "react"
 import { Problem } from "./components/card"
 import { Main, Shell } from "./components/layout"
@@ -13,6 +14,7 @@ import { useKeys } from "./effects/keys"
 import { useRoute } from "./effects/location"
 import type { LoadProblem } from "./effects/storage"
 import { redo, undo, useStore } from "./effects/store"
+import { useSyncStatus } from "./effects/sync"
 import { holesAhead, TodayView } from "./views/today"
 
 // Hoy, the screen opened most, comes in the first load. The rest come when first opened (C1, liviana).
@@ -26,6 +28,8 @@ const SettingsView = lazy(() =>
 )
 const PantryView = lazy(() => import("./views/pantry").then((m) => ({ default: m.PantryView })))
 const CookingView = lazy(() => import("./views/cooking").then((m) => ({ default: m.CookingView })))
+// Only the first visit draws it.
+const WelcomeView = lazy(() => import("./views/welcome").then((m) => ({ default: m.WelcomeView })))
 
 // The catalogue exists only in development: a build drops it, and scripts/check proves it (A23).
 const CatalogueView = import.meta.env.DEV
@@ -39,6 +43,7 @@ const loadText = (p: LoadProblem): string =>
 
 export function App() {
   const store = useStore()
+  const sync = useSyncStatus()
   const route = useRoute()
   const today = useToday()
   const [cooking, setCooking] = useState<Day | null>(null)
@@ -54,7 +59,17 @@ export function App() {
         <CatalogueView slug={route.entry} />
       </Suspense>
     )
-  if (store.status === "loading") return null
+  if (store.status === "loading" || !sync.ready) return null
+  // No plan lives on a device without one on the server (A45).
+  if (sync.token === null || sync.joining)
+    return (
+      <>
+        <Suspense>
+          <WelcomeView />
+        </Suspense>
+        <NoticeBar notice={store.notice} />
+      </>
+    )
   const plan = store.plan
   return (
     <Shell>

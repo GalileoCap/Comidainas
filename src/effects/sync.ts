@@ -2,6 +2,7 @@
 // and the app sends the queue and reads what the other devices changed when it opens, when the
 // network comes back, when it comes back to the front, and a few seconds after each change.
 import { useSyncExternalStore } from "react"
+import { linkedToken } from "@/core/join"
 import { emptyPlan, type Plan } from "@/core/model"
 import { answered, edited, newReplica, type Replica, syncBody } from "@/core/replica"
 import { err, ok, type Result } from "@/core/result"
@@ -9,7 +10,7 @@ import { millis, planFrom } from "@/core/sync"
 import { type ApiError, createPlan, pull, rotateToken } from "./api"
 import { nowMs } from "./clock"
 import { loadReplica, saveReplica } from "./storage"
-import { adopt, currentPlan, onCommit } from "./store"
+import { adopt, currentPlan, notify, onCommit } from "./store"
 
 /** The local server while developing (`server/`, `COMIDAINAS_PORT` unset), the deployed one in the build. */
 const API = import.meta.env.DEV ? "http://localhost:8787" : "https://api.comidainas.smplworks.net"
@@ -23,8 +24,12 @@ const SYNC_DELAY_MS = 3000
 export type SyncProblem = ApiError | "outdated"
 
 export type SyncStatus = {
-  /** Whether this device has joined a plan on the server. */
-  readonly joined: boolean
+  /** Whether this device's replica was read, so `token` says what it holds. */
+  readonly ready: boolean
+  /** The token of the plan this device syncs, for the link that joins another device. Null when it has joined none. */
+  readonly token: string | null
+  /** Set while this device makes a plan or joins one, until it has the plan whole. */
+  readonly joining: boolean
   readonly syncing: boolean
   /** How many changes made here the server has not acknowledged. */
   readonly pending: number
@@ -34,7 +39,15 @@ export type SyncStatus = {
 }
 
 let replica: Replica | null = null
-let status: SyncStatus = { joined: false, syncing: false, pending: 0, problem: null, at: null }
+let status: SyncStatus = {
+  ready: false,
+  token: null,
+  joining: false,
+  syncing: false,
+  pending: 0,
+  problem: null,
+  at: null,
+}
 const listeners = new Set<() => void>()
 let running = false
 let again = false
@@ -50,7 +63,7 @@ const pendingIn = (r: Replica | null): number => (r === null ? 0 : Object.keys(r
 /** @effects writes IndexedDB and the sync status */
 async function keep(r: Replica | null): Promise<void> {
   replica = r
-  publish({ joined: r !== null, pending: pendingIn(r) })
+  publish({ token: r === null ? null : r.token, pending: pendingIn(r) })
   await saveReplica(r)
 }
 
@@ -118,19 +131,36 @@ const syncIfVisible = (): void => {
 const syncOnline = (): void => void syncNow()
 
 /**
+ * The token of a join link the app opened at, taken out of the address so it stays in no history.
+ * @effects reads and writes the address
+ */
+function takeLinkedToken(): string | null {
+  const token = linkedToken(location.hash)
+  if (token !== null) history.replaceState(null, "", "#/")
+  return token
+}
+
+/**
  * Reads this device's replica and starts syncing: now, on every change, when the network comes
- * back and when the app comes back to the front. Runs after the stored plan is read.
- * @effects reads IndexedDB, listens to the network and the page, calls the server
+ * back and when the app comes back to the front. A join link joins its plan when this device has
+ * none. Runs after the stored plan is read.
+ * @effects reads IndexedDB and the address, listens to the network and the page, calls the server
  */
 export async function startSync(): Promise<void> {
+  const linked = takeLinkedToken()
   const loaded = await loadReplica()
   onCommit(recordEdit)
   window.addEventListener("online", syncOnline)
   document.addEventListener("visibilitychange", syncIfVisible)
-  if (!loaded.ok || loaded.value === null) return
-  replica = loaded.value
-  publish({ joined: true, pending: pendingIn(replica) })
-  void syncNow()
+  const held = loaded.ok ? loaded.value : null
+  replica = held
+  publish({ ready: true, token: held === null ? null : held.token, pending: pendingIn(held) })
+  if (held === null && linked !== null) void joinPlan(linked)
+  else if (held !== null && linked !== null && linked !== held.token)
+    notify(
+      "Este dispositivo ya está en un plan. Para sumarte a otro, salí de este en Configuración.",
+    )
+  if (held !== null) void syncNow()
 }
 
 /**
@@ -139,23 +169,30 @@ export async function startSync(): Promise<void> {
  * @effects calls the server, reads the clock, writes the store, IndexedDB and the sync status
  */
 export async function startPlan(): Promise<Result<null, SyncProblem>> {
+  publish({ joining: true })
   const token = await createPlan(API)
-  if (!token.ok) return token
+  if (!token.ok) {
+    publish({ joining: false })
+    return token
+  }
   const plan = currentPlan()
   await keep(edited(newReplica(token.value), emptyPlan(plan.device), plan, millis(nowMs())))
-  const problem = await syncNow()
-  return problem === null ? ok(null) : err(problem)
+  publish({ joining: false })
+  void syncNow()
+  return ok(null)
 }
 
 /**
- * Joins the plan `token` opens, and puts its records in place of the plan on this device. A token
- * the server refuses leaves this device as it was.
+ * Joins the plan `token` opens, and puts its records in place of the plan on this device. A join
+ * that fails, for a refused token or no network, leaves this device as it was.
  * @effects calls the server, writes the store, IndexedDB and the sync status
  */
 export async function joinPlan(token: string): Promise<Result<null, SyncProblem>> {
+  publish({ joining: true })
   await keep(newReplica(token))
   const problem = await syncNow()
-  if (problem === "unauthorized") await keep(null)
+  if (problem !== null) await keep(null)
+  publish({ joining: false })
   return problem === null ? ok(null) : err(problem)
 }
 
@@ -172,20 +209,16 @@ export async function replaceToken(): Promise<Result<null, SyncProblem | "not-jo
 }
 
 /**
- * Leaves the plan on the server. The plan on this device stays as it is, and syncs no more.
- * @effects writes IndexedDB and the sync status
+ * Leaves the plan. This device drops its copy, since no plan lives here without one on the
+ * server, and the other devices keep it.
+ * @effects writes the store, IndexedDB and the sync status
  */
 export async function leavePlan(): Promise<void> {
   clearTimeout(timer)
   await keep(null)
   publish({ problem: null, at: null })
+  adopt(emptyPlan(currentPlan().device))
 }
-
-/**
- * The token of the plan this device syncs, for the link that joins another device.
- * @effects reads the sync state
- */
-export const planToken = (): string | null => (replica === null ? null : replica.token)
 
 const subscribe = (l: () => void): (() => void) => {
   listeners.add(l)

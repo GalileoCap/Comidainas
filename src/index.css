@@ -46,6 +46,9 @@
   /* Inline, so the variables they read resolve where they are used. */
   --shadow-today: inset 4px 0 0 var(--primary);
   --shadow-hollow: inset 0 0 0 1.5px var(--c);
+  /* A QR code is dark on light in both themes, so every camera reads it. */
+  --color-qr-ink: #1d1b18;
+  --color-qr-paper: #ffffff;
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
   --color-good: var(--good);

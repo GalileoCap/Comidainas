@@ -220,3 +220,6 @@ export function samplePlan(today: Day): Plan {
     recipe: recipeId("tequenos"),
   })
 }
+
+/** A plan token of the right length that opens nothing, for the sync pieces. */
+export const SAMPLE_TOKEN = "muestra".padEnd(43, "0")

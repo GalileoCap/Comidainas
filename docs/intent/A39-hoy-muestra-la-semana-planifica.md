@@ -14,7 +14,7 @@ supersedes: []
 El owner lo dijo el 2026-12-17: "Hoy es un lugar de observación, no de planificación", y pidió ver y planear entre comidas en la Semana.
 
 - Cada día de la Semana tiene, debajo de las comidas, la línea de entre comidas de los dos. Su menú cambia lo de ese día para cada uno, vuelve a lo habitual, y cocina ese día una receta de snack sin cocción.
-- Hoy muestra entre comidas sin editarlo, con las porciones sin cocción en rojo. La tarjeta no aparece en un día sin nada entre comidas.
+- Hoy muestra entre comidas sin editarlo, con las porciones sin cocción en rojo. Un día sin nada lo dice, para que se vea (lo pidió el owner el 2026-12-17).
 
 ## Context
 

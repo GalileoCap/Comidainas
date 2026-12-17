@@ -1,0 +1,18 @@
+id: tsx-overlay-through-component
+language: tsx
+severity: error
+message: >-
+  A popover or a dialog goes through PopMenu, Combobox or Modal, which give every one the same
+  frame and padding: import those instead of `ui/popover` or `ui/dialog`.
+files:
+  - src/**
+ignores:
+  - src/components/ui/**
+  - src/components/pop-menu.tsx
+  - src/components/combobox.tsx
+  - src/components/modal.tsx
+rule:
+  kind: import_statement
+  has:
+    field: source
+    regex: 'ui/(popover|dialog)[''"]$'

@@ -2,17 +2,8 @@
 // time in a dialog.
 
 import { GripVerticalIcon, PencilIcon } from "lucide-react"
-import { type ReactNode, useState } from "react"
+import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
 import { stepDeps } from "@/core/kitchen"
 import type { AheadDays, IngredientId, Plan, Step } from "@/core/model"
 import { type Draft, draftIngredients, NEW_STEP, reorderSteps } from "@/core/recipes"
@@ -29,7 +20,8 @@ import {
   TextField,
 } from "../controls"
 import { dragFrom, useDrop } from "../drag"
-import { Labeled, Text } from "../layout"
+import { Form, FormLine, Labeled, Text } from "../layout"
+import { Modal, ModalClose } from "../modal"
 import { ICON } from "../shared-looks"
 
 /** What a step with no text is called where it is listed. */
@@ -82,27 +74,26 @@ export function StepCards({
           + Paso
         </LinkButton>
       </div>
-      <Dialog open={open !== undefined} onOpenChange={(o) => o || setEditing(null)}>
-        {editing !== null && open && (
-          <StepDialog
-            index={editing}
-            step={open}
-            steps={steps}
-            ingredients={ingredients}
-            utensils={utensils}
-            onStep={(patch) => setStep(editing, patch)}
-            onRemove={() => {
-              setSteps(
-                reorderSteps(
-                  steps,
-                  order().filter((k) => k !== editing),
-                ),
-              )
-              setEditing(null)
-            }}
-          />
-        )}
-      </Dialog>
+      {editing !== null && open && (
+        <StepDialog
+          index={editing}
+          step={open}
+          steps={steps}
+          ingredients={ingredients}
+          utensils={utensils}
+          onStep={(patch) => setStep(editing, patch)}
+          onClose={() => setEditing(null)}
+          onRemove={() => {
+            setSteps(
+              reorderSteps(
+                steps,
+                order().filter((k) => k !== editing),
+              ),
+            )
+            setEditing(null)
+          }}
+        />
+      )}
     </>
   )
 }
@@ -227,15 +218,6 @@ function Ahead({
 }
 
 /** A label and its control, a row of the step's dialog. */
-function Field({ label, children }: { readonly label: string; readonly children: ReactNode }) {
-  return (
-    <>
-      <Text tone="muted">{label}</Text>
-      <div className="flex min-w-0 flex-wrap items-center gap-2">{children}</div>
-    </>
-  )
-}
-
 /** Everything about one step. Changes go to the draft as they are made, and Listo closes. */
 function StepDialog({
   index: i,
@@ -244,6 +226,7 @@ function StepDialog({
   ingredients,
   utensils,
   onStep,
+  onClose,
   onRemove,
 }: {
   readonly index: number
@@ -252,6 +235,7 @@ function StepDialog({
   readonly ingredients: readonly (readonly [IngredientId, string])[]
   readonly utensils: readonly Option[]
   readonly onStep: (patch: Partial<Step>) => void
+  readonly onClose: () => void
   readonly onRemove: () => void
 }) {
   const deps = stepDeps(steps, i)
@@ -259,19 +243,30 @@ function StepDialog({
     .slice(0, i)
     .map((q, j) => [String(j), `${j + 1}. ${q.text || UNTITLED}`])
   return (
-    <DialogContent>
-      <DialogHeader>
-        <DialogTitle>Paso {i + 1}</DialogTitle>
-        <DialogDescription>Lo que cambies queda en la receta al guardarla.</DialogDescription>
-      </DialogHeader>
+    <Modal
+      open
+      onClose={onClose}
+      title={`Paso ${i + 1}`}
+      description="Lo que cambies queda en la receta al guardarla."
+      foot={
+        <>
+          <LinkButton quiet onClick={onRemove}>
+            Borrar paso
+          </LinkButton>
+          <ModalClose>
+            <Button>Listo</Button>
+          </ModalClose>
+        </>
+      }
+    >
       <TextField
         value={s.text}
         onValue={(text) => onStep({ text })}
         placeholder="Qué hay que hacer"
         aria-label={`Paso ${i + 1}`}
       />
-      <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3">
-        <Field label="Tarda">
+      <Form>
+        <FormLine label="Tarda">
           <NumberField
             label="Minutos"
             value={s.minutes}
@@ -286,9 +281,9 @@ function StepDialog({
           >
             Corre solo
           </Chip>
-        </Field>
+        </FormLine>
         {i > 0 && (
-          <Field label="Después de">
+          <FormLine label="Después de">
             <MultiSelect
               label="Después de"
               options={before}
@@ -297,9 +292,9 @@ function StepDialog({
               className="flex-1"
               onChosen={(vs) => onStep({ after: vs.map(Number).toSorted((a, b) => a - b) })}
             />
-          </Field>
+          </FormLine>
         )}
-        <Field label="Ingredientes">
+        <FormLine label="Ingredientes">
           <MultiSelect
             label="Ingredientes"
             options={ingredients}
@@ -310,8 +305,8 @@ function StepDialog({
               onStep({ ingredients: ingredients.flatMap(([id]) => (vs.includes(id) ? [id] : [])) })
             }
           />
-        </Field>
-        <Field label="Usa">
+        </FormLine>
+        <FormLine label="Usa">
           <MultiSelect
             label="Usa"
             options={utensils}
@@ -320,19 +315,11 @@ function StepDialog({
             className="flex-1"
             onChosen={(chosen) => onStep({ utensils: chosen })}
           />
-        </Field>
-        <Field label="Adelantar">
+        </FormLine>
+        <FormLine label="Adelantar">
           <Ahead ahead={s.ahead} onAhead={(ahead) => onStep({ ahead })} />
-        </Field>
-      </div>
-      <DialogFooter>
-        <LinkButton quiet onClick={onRemove}>
-          Borrar paso
-        </LinkButton>
-        <DialogClose asChild>
-          <Button>Listo</Button>
-        </DialogClose>
-      </DialogFooter>
-    </DialogContent>
+        </FormLine>
+      </Form>
+    </Modal>
   )
 }

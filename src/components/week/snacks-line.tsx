@@ -27,7 +27,6 @@ export function SnacksLine({ plan, day }: { readonly plan: Plan; readonly day: D
   const empty = lines.every((l) => l.text === "")
   return (
     <PopMenu
-      wide
       label={`${short(day)}, entre comidas: opciones`}
       className={cn(
         empty

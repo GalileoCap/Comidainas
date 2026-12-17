@@ -10,16 +10,17 @@ import { Stack, Text } from "../layout"
 
 /**
  * What each of the two eats between meals on the day, and the portions of a snack recipe with no
- * cooking decided. Absent on a day with nothing between meals.
+ * cooking decided. A day with nothing says so, to make it seen.
  */
 export function SnacksCard({ plan, day }: { readonly plan: Plan; readonly day: Day }) {
   const lines = PEOPLE.map((who) => ({ who, text: snacksText(plan, snacksOn(plan, day, who)) }))
-  if (lines.every((l) => l.text === "")) return null
+  const empty = lines.every((l) => l.text === "")
   const gaps = snackGaps(withoutProposals(plan), [day])
   return (
     <section className={cardClass({})}>
       <CardLabel icon={AppleIcon}>Entre comidas</CardLabel>
       <Stack gap="xs">
+        {empty && <Text tone="muted">Nada. Se planea en la Semana.</Text>}
         {lines.map(
           (l) =>
             l.text !== "" && (

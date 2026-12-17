@@ -1,7 +1,7 @@
 // The kitchen as Configuración edits it: the utensils and the ingredients, with what the week's
 // nutrition reads from each.
 import { XIcon } from "lucide-react"
-import { type ReactNode, useState } from "react"
+import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { GROUP_NAME, plural } from "@/core/format"
 import { type Ingredient, type IngredientId, ingredientId, type Plan } from "@/core/model"
@@ -14,6 +14,7 @@ import {
   setIngredient,
 } from "@/core/settings"
 import { act, notify } from "@/effects/store"
+import { cn } from "@/lib/cn"
 import {
   CommitField,
   IconButton,
@@ -26,6 +27,8 @@ import {
   TextField,
 } from "../controls"
 import { Explain, Form, FormLine, Text } from "../layout"
+import { Modal, ModalClose } from "../modal"
+import { PILL } from "../shared-looks"
 import { NutritionFields } from "./nutrition-fields"
 
 const KINDS: readonly Option[] = [
@@ -33,14 +36,7 @@ const KINDS: readonly Option[] = [
   ["spice", "Especia"],
 ]
 
-/** A line of the utensil list: its name grows, its controls follow. */
-const ITEM_ROW = "flex items-center gap-2 py-1 [&>:first-child]:flex-1"
-
-function ItemRow({ children }: { readonly children: ReactNode }) {
-  return <div className={ITEM_ROW}>{children}</div>
-}
-
-/** The utensils, each removable unless a recipe uses it, and a field to add one. */
+/** The utensils as pills that wrap, each removable unless a recipe uses it, and a field to add one. */
 export function UtensilList({ plan }: { readonly plan: Plan }) {
   const [name, setName] = useState("")
   const add = (): void => {
@@ -55,15 +51,22 @@ export function UtensilList({ plan }: { readonly plan: Plan }) {
     else notify(`Lo usa${r.error.length > 1 ? "n" : ""}: ${r.error.join("; ")}`)
   }
   return (
-    <div className="max-w-sm">
-      {plan.utensils.map((u) => (
-        <ItemRow key={u}>
-          <span>{u}</span>
-          <IconButton icon={XIcon} label={`Sacar ${u}`} onClick={() => remove(u)} />
-        </ItemRow>
-      ))}
+    <div className="flex max-w-2xl flex-col gap-3">
+      <div className="flex flex-wrap gap-1.5">
+        {plan.utensils.map((u) => (
+          <span key={u} className={cn(PILL, "inline-flex items-center gap-1 pr-1")}>
+            {u}
+            <IconButton
+              icon={XIcon}
+              label={`Sacar ${u}`}
+              className="size-6"
+              onClick={() => remove(u)}
+            />
+          </span>
+        ))}
+      </div>
       <form
-        className={ITEM_ROW}
+        className="flex max-w-sm items-center gap-2"
         onSubmit={(e) => {
           e.preventDefault()
           add()
@@ -95,8 +98,8 @@ const fold = (s: string): string =>
     .toLowerCase()
 
 /**
- * The ingredient catalog: a line each with what it is, and a search over the names. A tap opens one
- * ingredient's form under its line, and closes the one open before.
+ * The ingredient catalog: a line each with what it is, and a search over the names. A tap opens the
+ * ingredient's form in a window.
  */
 export function IngredientList({ plan }: { readonly plan: Plan }) {
   const [typed, setTyped] = useState("")
@@ -127,9 +130,9 @@ export function IngredientList({ plan }: { readonly plan: Plan }) {
           return (
             <div key={key} className="border-b">
               <PlainButton
-                aria-expanded={opened}
+                aria-haspopup="dialog"
                 className="flex w-full items-baseline gap-3 py-2 text-left hover:text-primary"
-                onClick={() => setOpen(opened ? NONE_OPEN : key)}
+                onClick={() => setOpen(key)}
               >
                 <span className="font-medium">{ing.name}</span>
                 <Text tone="muted" small>
@@ -141,14 +144,27 @@ export function IngredientList({ plan }: { readonly plan: Plan }) {
                   </Text>
                 )}
               </PlainButton>
-              {opened && (
+              <Modal
+                open={opened}
+                onClose={() => setOpen(NONE_OPEN)}
+                title={ing.name}
+                foot={
+                  <>
+                    <LinkButton quiet onClick={() => remove(id, ing.name)}>
+                      Sacar del catálogo
+                    </LinkButton>
+                    <ModalClose>
+                      <Button>Listo</Button>
+                    </ModalClose>
+                  </>
+                }
+              >
                 <IngredientForm
                   ingredient={ing}
                   onIngredient={(next) => act((p) => setIngredient(p, id, next))}
                   onRename={(name) => rename(id, name)}
-                  onRemove={() => remove(id, ing.name)}
                 />
-              )}
+              </Modal>
             </div>
           )
         })}
@@ -171,69 +187,62 @@ function IngredientForm({
   ingredient: ing,
   onIngredient,
   onRename,
-  onRemove,
 }: {
   readonly ingredient: Ingredient
   readonly onIngredient: (i: Ingredient) => void
   readonly onRename: (name: string) => void
-  readonly onRemove: () => void
 }) {
   const mark = ing.incomplete ? { incomplete: true as const } : {}
   const units: readonly Option[] = [
     ...new Set([...UNITS, ...(ing.kind === "food" ? [ing.unit] : [])]),
   ].map((u) => [u, u])
   return (
-    <div className="flex flex-col gap-3 pb-4">
-      <Form>
-        <FormLine label="Nombre">
-          <CommitField value={ing.name} onCommit={onRename} aria-label={`Nombre de ${ing.name}`} />
-        </FormLine>
-        <FormLine label="Tipo">
-          <SelectField
-            label={`Tipo de ${ing.name}`}
-            value={ing.kind}
-            options={KINDS}
-            onValue={(v) =>
-              onIngredient(
-                v === "spice"
-                  ? { kind: "spice", name: ing.name, ...mark }
-                  : {
-                      kind: "food",
-                      name: ing.name,
-                      unit: NEW_INGREDIENT.unit,
-                      keepsDays: NEW_INGREDIENT.keepsDays,
-                      ...mark,
-                    },
-              )
-            }
-          />
-        </FormLine>
-        {ing.kind === "food" && (
-          <>
-            <FormLine label="Unidad">
-              <SelectField
-                label={`Unidad de ${ing.name}`}
-                value={ing.unit}
-                options={units}
-                onValue={(unit) => onIngredient({ ...ing, unit })}
-              />
-            </FormLine>
-            <FormLine label="Dura">
-              <NumberField
-                label={`Días que dura ${ing.name}`}
-                value={ing.keepsDays}
-                min={1}
-                onValue={(keepsDays) => onIngredient({ ...ing, keepsDays })}
-              />
-              días
-            </FormLine>
-            <NutritionFields food={ing} onFood={onIngredient} />
-          </>
-        )}
-      </Form>
-      <LinkButton quiet onClick={onRemove}>
-        Sacar del catálogo
-      </LinkButton>
-    </div>
+    <Form>
+      <FormLine label="Nombre">
+        <CommitField value={ing.name} onCommit={onRename} aria-label={`Nombre de ${ing.name}`} />
+      </FormLine>
+      <FormLine label="Tipo">
+        <SelectField
+          label={`Tipo de ${ing.name}`}
+          value={ing.kind}
+          options={KINDS}
+          onValue={(v) =>
+            onIngredient(
+              v === "spice"
+                ? { kind: "spice", name: ing.name, ...mark }
+                : {
+                    kind: "food",
+                    name: ing.name,
+                    unit: NEW_INGREDIENT.unit,
+                    keepsDays: NEW_INGREDIENT.keepsDays,
+                    ...mark,
+                  },
+            )
+          }
+        />
+      </FormLine>
+      {ing.kind === "food" && (
+        <>
+          <FormLine label="Unidad">
+            <SelectField
+              label={`Unidad de ${ing.name}`}
+              value={ing.unit}
+              options={units}
+              onValue={(unit) => onIngredient({ ...ing, unit })}
+            />
+          </FormLine>
+          <FormLine label="Dura">
+            <NumberField
+              label={`Días que dura ${ing.name}`}
+              value={ing.keepsDays}
+              min={1}
+              onValue={(keepsDays) => onIngredient({ ...ing, keepsDays })}
+            />
+            días
+          </FormLine>
+          <NutritionFields food={ing} onFood={onIngredient} />
+        </>
+      )}
+    </Form>
   )
 }

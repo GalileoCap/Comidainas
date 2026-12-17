@@ -26,7 +26,7 @@ export function PopMenu({
   readonly label: string
   /** The menu's content, given the function that closes it. */
   readonly renderMenu: (close: () => void) => ReactNode
-  /** A taller menu with a list that scrolls between a fixed head and foot. */
+  /** A taller menu with a MenuList that scrolls between a fixed MenuHead and MenuFoot. */
   readonly wide?: boolean
   readonly children: ReactNode
 }) {
@@ -63,9 +63,12 @@ export function PopMenu({
         collisionPadding={8}
         className={cn(
           "w-[min(20rem,calc(100vw-1rem))] gap-0.5 text-body",
+          // Every menu has the same padding, so no content can reach the edge. A wide menu's head
+          // and foot reach it on their own.
+          "p-3",
           wide
-            ? "max-h-[min(35rem,var(--radix-popover-content-available-height))] overflow-hidden p-0"
-            : "relative max-h-[min(70vh,var(--radix-popover-content-available-height))] overflow-auto p-3",
+            ? "max-h-[min(35rem,var(--radix-popover-content-available-height))] overflow-hidden"
+            : "relative max-h-[min(70vh,var(--radix-popover-content-available-height))] overflow-auto",
         )}
         // The menu is a portal, but React still bubbles its events to the anchor.
         onClick={(e) => e.stopPropagation()}
@@ -125,15 +128,15 @@ export function MenuLine({
 
 /** The parts of a wide menu: a head that stays, a list that scrolls, a foot that stays. */
 export function MenuHead({ children }: { readonly children: ReactNode }) {
-  return <div className="border-b px-4 pt-4 pb-2.5">{children}</div>
+  return <div className="-mx-3 -mt-3 border-b px-4 pt-4 pb-2.5">{children}</div>
 }
 
 export function MenuList({ children }: { readonly children: ReactNode }) {
-  return <div className="relative min-h-0 overflow-auto px-2.5 pt-1.5 pb-2.5">{children}</div>
+  return <div className="relative -mx-3 min-h-0 overflow-auto px-2.5 pt-1.5 pb-2.5">{children}</div>
 }
 
 export function MenuFoot({ children }: { readonly children: ReactNode }) {
-  return <div className="border-t px-2.5 py-1.5 text-muted-foreground">{children}</div>
+  return <div className="-mx-3 -mb-3 border-t px-2.5 py-1.5 text-muted-foreground">{children}</div>
 }
 
 /** A small gray heading inside a menu's list. */

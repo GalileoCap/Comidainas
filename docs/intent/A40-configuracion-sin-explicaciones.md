@@ -4,8 +4,8 @@ from: [O4]
 source: owner
 status: decided 2026-12-17
 kind: design
-implemented_by: [src/views/settings.tsx, src/components/settings/people.tsx, src/components/settings/kitchen.tsx, src/components/settings/nutrition-fields.tsx, src/components/layout.tsx]
-proven_by: [src/core/people.test.ts]
+implemented_by: [src/components/modal.tsx, src/components/pop-menu.tsx, lint/ast-grep/rules/tsx-overlay-through-component.yml, src/components/editor/steps.tsx, src/views/settings.tsx, src/components/settings/people.tsx, src/components/settings/kitchen.tsx, src/components/settings/nutrition-fields.tsx, src/components/layout.tsx]
+proven_by: [src/core/people.test.ts, lint/ast-grep/tests/tsx-overlay-through-component-test.yml]
 supersedes: []
 ---
 
@@ -16,7 +16,9 @@ El owner lo pidió el 2026-12-17: "no todo necesita descripción", y los formula
 - Las secciones no llevan párrafo que explique. Queda sólo el aviso de "Empezar de cero", que borra.
 - Quién come cada comida: una comida por vez con sus chips, y una tabla de días por personas e invitados.
 - Entre comidas habitual: una línea por cosa, con su cantidad y siete chips de días. Agregar la pone todos los días, y un chip la saca de ese día de hoy en adelante.
-- Ingredientes: un buscador y una línea por ingrediente con lo que es, y "sin grupo" cuando la nutrición no lo cuenta. Un toque abre su formulario, con un rótulo por línea.
+- Ingredientes: un buscador y una línea por ingrediente con lo que es, y "sin grupo" cuando la nutrición no lo cuenta. Un toque abre su formulario en una ventana, con un rótulo por línea.
+- Utensilios: pastillas en fila que se acomodan, cada una con su cruz.
+- Todo menú y toda ventana pasa por un componente que pone el marco y el margen: `PopMenu`, `Combobox` o `Modal`. La regla `tsx-overlay-through-component` rechaza importar `ui/popover` o `ui/dialog` en otro lado. Fue porque el menú de entre comidas salió sin margen.
 
 ## Context
 

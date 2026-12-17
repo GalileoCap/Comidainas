@@ -55,7 +55,7 @@ fi
 
 step budget
 pnpm exec vite build --logLevel error
-scripts/budget dist 130
+scripts/budget dist 200
 refuses "budget" "over 1000" scripts/budget dist 1
 # The catalogue is for development only: its word in the build means a module carried it there.
 catalogue_out() { ! grep -rq comidainas-catalogo "$1" || { echo "check: the catalogue reached $1" >&2; return 1; }; }

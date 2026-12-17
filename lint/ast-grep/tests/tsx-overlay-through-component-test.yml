@@ -1,0 +1,7 @@
+id: tsx-overlay-through-component
+valid:
+  - 'import { PopMenu } from "../pop-menu"'
+  - 'import { Modal } from "@/components/modal"'
+invalid:
+  - 'import { PopoverContent } from "@/components/ui/popover"'
+  - 'import { DialogContent } from "@/components/ui/dialog"'

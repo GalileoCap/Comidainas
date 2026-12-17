@@ -8,7 +8,7 @@ Del 2026-12-14. Implementa `A18` (la primera versión es el mock G, sin recetas 
 | --- | --- |
 | Alcance | Todo lo de G: Hoy con modo cocina, la Semana de Cocciones con Completar, Recetas con formulario y editor de texto, compras por día, exportar e importar, offline. |
 | Datos al arrancar | Vacía. El set base de recetas reales se arma después. |
-| Peso | El JS inicial, comprimido con gzip, no pasa de 130 kB. Un gate lo sostiene (`C1`, liviana). Era 120: el owner lo subió el 2026-12-14, cuando la primera versión llegó a 119,7, en vez de pasar a Preact. |
+| Peso | El JS inicial, comprimido con gzip, no pasa de 200 kB. Un gate lo sostiene (`C1`, liviana). Era 120: el owner lo subió a 130 el 2026-12-14, cuando la primera versión llegó a 119,7, en vez de pasar a Preact, y a 200 el 2026-12-17, cuando llegó a 129,9. |
 | Vistas alternativas de la Semana | Quedan en el mock. La app tiene sólo Cocciones. |
 | Publicar | El workflow de GitHub Pages se escribe, y lo activa el owner. |
 

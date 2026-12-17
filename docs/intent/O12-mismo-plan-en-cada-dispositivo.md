@@ -2,7 +2,7 @@
 id: O12
 from: [G1]
 source: inferred
-status: proposed 2026-12-17
+status: approved 2026-12-17
 ---
 
 # O12 Uso el mismo plan en cada dispositivo, con o sin red

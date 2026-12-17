@@ -11,7 +11,7 @@ supersedes: []
 
 # A45 Sync por registro contra un servidor propio en Rust, con un token por plan
 
-El servidor es del owner: en Rust, con 50 MB de RAM como máximo, en OpalStack, detrás de `api.comidainas.smplworks.net`. Guarda el plan en claro y no lo entiende. Sin cuentas: un token por plan, y la primera vez la app ofrece crear un plan o sumarse a uno. El core sigue en TypeScript. La sesión decidió el resto: el plan viaja en registros con clave, un conflicto en el mismo registro lo gana el más nuevo según un reloj lógico híbrido, y los ids nuevos llevan el id del dispositivo.
+El servidor es del owner: en Rust, con 50 MB de RAM como máximo, en OpalStack, detrás de `api.comidainas.smplworks.net`. Guarda el plan en claro y no lo entiende. Sin cuentas: un token por plan, y la primera vez la app ofrece crear un plan o sumarse a uno. El core sigue en TypeScript. La sesión decidió el resto: el plan viaja en registros con clave, un conflicto en el mismo registro lo gana el más nuevo según un reloj lógico híbrido, los ids nuevos llevan el id del dispositivo, y lo borrado que otro registro todavía usa vuelve. No hay datos locales sin un plan en el servidor, y crear un plan no sube nada (owner).
 
 ## Context
 

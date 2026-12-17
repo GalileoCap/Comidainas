@@ -39,17 +39,20 @@ El plan se parte en registros, cada uno con su clave. Sync mueve registros, no e
 | Parte del plan | Clave |
 | --- | --- |
 | `ingredients`, `stock`, `lasting` | `ingredients/<id>`, y así |
-| `recipes`, `goals`, `cookings` | `recipes/<id>`, y así |
+| `recipes`, `cookings` | `recipes/<id>`, y así |
 | `meals`, `daySnacks`, `purchases` | `meals/<clave>`, y así |
+| `goals` | Un solo registro, porque una meta no tiene id |
 | `bought` | `bought/<día\|ingrediente>`, con valor verdadero |
 | `people` | `people/<persona>` |
 | `noShopWeekdays`, `noCookDays`, `eaters`, `utensils`, `snacks` | Un registro cada uno |
 
-Un registro borrado queda como lápida, para que el borrado también viaje. La división es pura: `planRecords(plan)` y `applyRecords(plan, records)` en `src/core/sync.ts`, con un test de que partir y volver a armar da el mismo plan.
+Un registro borrado queda como lápida, para que el borrado también viaje. La lápida guarda el último valor. La división es pura, en `src/core/sync.ts`, con un test de que partir y volver a armar da el mismo plan. Al armar, las listas (`recipes`, `cookings`, `bought`) quedan ordenadas por clave, así todos los dispositivos llegan al mismo plan.
+
+Un borrado puede cruzarse con un cambio que todavía usa lo borrado: un dispositivo saca una cocción mientras el otro sirve un plato de ella, o saca un ingrediente mientras el otro lo suma a una receta. Al armar el plan, lo borrado que otro registro todavía usa vuelve, con el valor de su lápida. Así el plan siempre se lee, y no se pierde lo que hizo el otro.
 
 ### Ids nuevos
 
-Hoy un id nuevo es el prefijo más `plan.seq + 1`. Dos dispositivos sin red darían el mismo id a dos recetas distintas. Con el sync, cada dispositivo tiene un id corto propio, y los ids nuevos lo llevan (`r12-k3`). Los ids viejos no cambian.
+Hoy un id nuevo es el prefijo más `plan.seq + 1`. Dos dispositivos sin red darían el mismo id a dos recetas distintas. Con el sync, cada dispositivo tiene un id corto propio, y los ids nuevos lo llevan (`rk3.12`). El id del dispositivo y su `seq` son del dispositivo y no viajan. Nadie usó la app todavía, así que no hay datos viejos que migrar (owner, 2026-12-17).
 
 ### Conflictos
 
@@ -59,7 +62,7 @@ Cada registro lleva un reloj lógico híbrido: la hora, un contador y el id del 
 
 | Llamada | Qué hace |
 | --- | --- |
-| `POST /plans` | Crea un plan con los registros del dispositivo y devuelve su token. |
+| `POST /plans` | Crea un plan vacío y devuelve su token. |
 | `POST /sync` | Recibe la cola del dispositivo y el último número que vio. Guarda cada registro cuyo reloj es más nuevo, y devuelve los registros con número mayor, más el número nuevo. |
 | `POST /token` | Da un token nuevo al plan y anula el viejo. |
 
@@ -76,10 +79,11 @@ El token va en el encabezado `Authorization`. Son 32 bytes al azar en base64url,
 
 La app ofrece "Crear un plan nuevo" y "Sumarme a un plan".
 
-- Crear sube el plan local, que puede estar vacío, y muestra el link para sumar el otro dispositivo.
-- Sumarse toma el token de un link (`https://comidainas.smplworks.net/#sumarse=<token>`), que la cámara del celular abre desde el QR, o pegado a mano. El plan local se reemplaza por el del servidor, después de avisar si tenía algo.
+- No hay datos locales sin un plan en el servidor (owner, 2026-12-17). La app no muestra nada más hasta crear un plan o sumarse, así que la primera vez necesita red.
+- Crear no sube nada: el servidor da un plan vacío y su token, y la app muestra el link para sumar el otro dispositivo.
+- Sumarse toma el token de un link (`https://comidainas.smplworks.net/#sumarse=<token>`), que la cámara del celular abre desde el QR, o pegado a mano, y baja el plan.
 - El token va después del `#` para que no llegue a ningún log, y la app lo borra de la dirección apenas lo lee.
-- Exportar e importar el JSON siguen como están (`A3`, datos en el navegador, con exportar e importar un JSON).
+- Exportar el JSON sigue como respaldo (`A3`, datos en el navegador, con exportar e importar un JSON). Importar reemplaza el contenido del plan, y se sube como cualquier otro cambio.
 
 ### El servidor
 
@@ -120,6 +124,8 @@ Cada una puede cambiar cuando el owner las mire.
 | Qué viaja | Registros con clave, no el documento entero. | El plan lo usan dos personas. Con el documento entero, el cambio de uno pisa el del otro. |
 | Conflicto en un registro | Queda el más nuevo según un reloj lógico híbrido. | Es simple, todos los dispositivos llegan a lo mismo, y para dos personas un choque en el mismo registro es raro. |
 | Ids nuevos | Llevan el id del dispositivo. | Con `seq` solo, dos dispositivos sin red dan el mismo id. |
+| Un borrado que otro todavía usa | Lo borrado vuelve. | Sacar la referencia perdería lo que hizo el otro, y dejarla haría que el plan no se lea. |
+| Orden de las listas | Por clave. | Todos los dispositivos arman el mismo plan, y el recomendador propone lo mismo en todos. |
 | Dónde va el token | En `Authorization`, y en el link después del `#`. | Ni el servidor ni ningún proxy lo guarda en un log. |
 | El link de sumarse | Un link con QR, que la cámara del celular abre. | No hace falta un lector de QR dentro de la app. |
 | Proceso en OpalStack | Cron cada 10 minutos y `@reboot`. | Sin root no hay systemd, y es lo que usa su instalador de Node. |

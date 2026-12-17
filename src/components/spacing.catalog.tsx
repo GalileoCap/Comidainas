@@ -90,7 +90,7 @@ export const entry: Entry = {
             <Text>Cebolla</Text>
           </FormLine>
           <FormLine label="Se compra">
-            <Text>por u, dura 31 días</Text>
+            <Text>por u, se conserva 31 días</Text>
           </FormLine>
         </Form>
       ),

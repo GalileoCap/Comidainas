@@ -2,7 +2,14 @@
 
 import { withoutProposals } from "./batches"
 import { addDays, type Day, weekday } from "./days"
-import type { CookingId, IngredientId, Plan } from "./model"
+import { LOOK_DAYS, lastingOn } from "./lasting"
+import {
+  type CookingId,
+  type Ingredient,
+  type IngredientId,
+  ingredientId,
+  type Plan,
+} from "./model"
 import { available, boughtKey, draw, goodThrough, ROUNDING } from "./stock"
 import { packOf, weighsItself } from "./units"
 import { cookingUses, snackUses } from "./uses"
@@ -17,7 +24,11 @@ type Window = {
   readonly from: Day
   readonly to: Day
   readonly cooking: CookingId | null
+  readonly lasting: LastingAsk
 }
+
+/** How the list asks for something that lasts (A44): to look whether it is running out, or because it ran out. */
+export type LastingAsk = "look" | "out" | null
 
 export type ShoppingItem = {
   readonly ingredient: IngredientId
@@ -28,6 +39,7 @@ export type ShoppingItem = {
   readonly for: readonly CookingId[]
   /** Bought for eating between meals too (A38). */
   readonly snacks: boolean
+  readonly lasting: LastingAsk
 }
 
 export type Shopping = {
@@ -69,10 +81,37 @@ function windows(plan: Plan, today: Day): readonly Window[] {
         from: earliest < today ? today : earliest,
         to: u.day,
         cooking: u.cooking,
+        lasting: null,
       },
     ]
   })
 }
+
+/**
+ * What lasts and the list asks for (A44): what ran out, on a trip within a week, and what runs
+ * out soon, on the last trip before it does, from the day the list asks to look. The list looks
+ * as far ahead as it buys snacks.
+ */
+function lastingWindows(plan: Plan, today: Day): readonly Window[] {
+  const horizon = addDays(today, SNACK_DAYS)
+  return Object.entries(plan.ingredients).flatMap(([k, ing]): Window[] => {
+    if (ing.lasts === undefined) return []
+    const ingredient = ingredientId(k)
+    const at = lastingOn(plan, ingredient, ing.lasts, today)
+    const one = { ingredient, amount: oneOf(ing), have: NONE, cooking: null }
+    if (at.kind === "out")
+      return [{ ...one, from: today, to: addDays(today, LOOK_DAYS - 1), lasting: "out" }]
+    if (at.kind === "unknown" || at.look > horizon) return []
+    const from = at.look < today ? today : at.look
+    return [{ ...one, from, to: at.runsOut > from ? at.runsOut : from, lasting: "look" }]
+  })
+}
+
+/** One of what an ingredient that lasts is sold in, in its own unit: a pack, or one of its unit. */
+const oneOf = (ing: Ingredient): number => (ing.kind === "food" ? (packOf(ing) ?? ONE) : ONE)
+
+/** One unit of an ingredient. */
+const ONE = 1
 
 /**
  * Greedy interval cover: take the window that closes first, go on the last day in it the owner
@@ -80,7 +119,9 @@ function windows(plan: Plan, today: Day): readonly Window[] {
  * that covers it, so it is as fresh as it can be. Cookings whose purchase day is past are left out.
  */
 export function shopping(plan: Plan, today: Day): Shopping {
-  const ws = [...windows(plan, today)].toSorted((a, b) => a.to.localeCompare(b.to))
+  const ws = [...windows(plan, today), ...lastingWindows(plan, today)].toSorted((a, b) =>
+    a.to.localeCompare(b.to),
+  )
   const trips: Day[] = []
   const unplaceable: { ingredient: IngredientId; cooking: CookingId | null }[] = []
   for (const w of ws) {
@@ -91,8 +132,10 @@ export function shopping(plan: Plan, today: Day): Shopping {
     else trips.push(d)
   }
   const days = trips.toSorted()
-  // Each window goes on the last trip that covers it, so it is as fresh as it can be.
-  const onTrip = (t: Day) => (w: Window) => days.findLast((d) => w.from <= d && d <= w.to) === t
+  // Each window goes on the last trip that covers it, so it is as fresh as it can be. What ran
+  // out goes on the first, since it is missing now (A44).
+  const onTrip = (t: Day) => (w: Window) =>
+    (w.lasting === "out" ? days.find(covers(w)) : days.findLast(covers(w))) === t
   const leftovers = new Map<IngredientId, { amount: number; until: Day }[]>()
   const out = new Map<Day, readonly ShoppingItem[]>()
   for (const t of days) {
@@ -103,7 +146,8 @@ export function shopping(plan: Plan, today: Day): Shopping {
       const missing = lots === undefined ? w.amount : draw(lots, w.amount, w.to)
       item.amount += missing
       item.have += w.have + w.amount - missing
-      if (w.cooking === null) item.snacks = true
+      if (w.lasting !== null) item.lasting = w.lasting
+      else if (w.cooking === null) item.snacks = true
       else item.for.push(w.cooking)
       items.set(w.ingredient, item)
     }
@@ -111,7 +155,9 @@ export function shopping(plan: Plan, today: Day): Shopping {
       if (it.amount <= ROUNDING) return []
       const amount = asBought(plan, ingredient, it.amount)
       keepLeftover(plan, leftovers, ingredient, amount - it.amount, t)
-      return [{ ingredient, amount, have: it.have, for: it.for, snacks: it.snacks }]
+      return [
+        { ingredient, amount, have: it.have, for: it.for, snacks: it.snacks, lasting: it.lasting },
+      ]
     })
     if (bought.length > 0) out.set(t, bought)
   }
@@ -134,8 +180,17 @@ function keepLeftover(
   else lots.push(lot)
 }
 
+/** Whether a trip on `d` buys within a window. */
+const covers = (w: Window) => (d: Day) => w.from <= d && d <= w.to
+
 /** An ingredient on a trip while its windows are summed. */
-type Item = { amount: number; have: number; for: CookingId[]; snacks: boolean }
+type Item = {
+  amount: number
+  have: number
+  for: CookingId[]
+  snacks: boolean
+  lasting: LastingAsk
+}
 
 /** Nothing yet of an ingredient on a trip. */
 const NONE = 0
@@ -146,6 +201,7 @@ const emptyItem = (): Item => ({
   have: NONE,
   for: [],
   snacks: false,
+  lasting: null,
 })
 
 /**

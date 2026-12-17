@@ -16,9 +16,15 @@ export type Use = {
   readonly cooking: CookingId | null
 }
 
+/** Whether what the plan uses of an ingredient is counted: a food that does not last (A44). */
+const counts = (plan: Plan, id: IngredientId): boolean => {
+  const ing = plan.ingredients[id]
+  return ing?.kind === "food" && ing.lasts === undefined
+}
+
 /**
  * What every cooking uses, on the day of its first step that uses each food: a step done ahead
- * uses it earlier. Spices are not counted.
+ * uses it earlier. Spices and what lasts are not counted.
  */
 export function cookingUses(plan: Plan): readonly Use[] {
   const out: Use[] = []
@@ -27,7 +33,7 @@ export function cookingUses(plan: Plan): readonly Use[] {
     const days = stepDays(recipe.steps, cooking.day, cooks)
     for (const ri of recipe.ingredients) {
       const { ingredient } = ri
-      if (plan.ingredients[ingredient]?.kind !== "food") continue
+      if (!counts(plan, ingredient)) continue
       let day = cooking.day
       recipe.steps.forEach((s, i) => {
         const d = days[i]
@@ -49,7 +55,7 @@ export function snackUses(plan: Plan, from: Day, days: number): readonly Use[] {
     const day = addDays(from, n)
     for (const person of PEOPLE)
       for (const s of snacksOn(plan, day, person))
-        if ("ingredient" in s && plan.ingredients[s.ingredient]?.kind === "food")
+        if ("ingredient" in s && counts(plan, s.ingredient))
           out.push({ ingredient: s.ingredient, amount: s.amount, day, cooking: null })
   }
   return out

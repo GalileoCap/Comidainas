@@ -95,10 +95,10 @@ function startOf(
   return first === undefined ? null : { first, lots: [] }
 }
 
-/** The plan's foods with their ids. */
+/** The plan's counted foods with their ids: what lasts is not counted (A44). */
 const foods = (plan: Plan): readonly (readonly [IngredientId, Food])[] =>
   Object.entries(plan.ingredients).flatMap(([k, ing]) =>
-    ing.kind === "food" ? [[ingredientId(k), ing] as const] : [],
+    ing.kind === "food" && ing.lasts === undefined ? [[ingredientId(k), ing] as const] : [],
   )
 
 /**

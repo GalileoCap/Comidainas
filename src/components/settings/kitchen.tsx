@@ -2,7 +2,8 @@
 // nutrition reads from each.
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { GROUP_NAME, plural } from "@/core/format"
+import { daysText, GROUP_NAME, plural } from "@/core/format"
+import { LASTS_DAYS } from "@/core/lasting"
 import { type Ingredient, type IngredientId, ingredientId, type Plan } from "@/core/model"
 import { NEW_INGREDIENT } from "@/core/recipes"
 import {
@@ -77,6 +78,26 @@ export function UtensilList({ plan }: { readonly plan: Plan }) {
       </form>
     </div>
   )
+}
+
+/** What "En la despensa" says of an ingredient that lasts (A44), and of one that does not. */
+const LASTING = "lasts"
+const NOT_LASTING = "not"
+
+const FOOD_FOLLOW: readonly Option[] = [
+  [NOT_LASTING, "Se cuenta"],
+  [LASTING, "Dura un tiempo"],
+]
+
+const SPICE_FOLLOW: readonly Option[] = [
+  [NOT_LASTING, "No se sigue"],
+  [LASTING, "Dura un tiempo"],
+]
+
+/** An ingredient that lasts `days` days from each purchase, or that does not last (null). */
+function withLasts(ing: Ingredient, days: number | null): Ingredient {
+  const { lasts: _gone, ...rest } = ing
+  return days === null ? rest : { ...rest, lasts: days }
 }
 
 /** No ingredient open. */
@@ -168,11 +189,16 @@ export function IngredientList({ plan }: { readonly plan: Plan }) {
   )
 }
 
-/** What an ingredient is, on its line: "u, dura 31 días, verdura", or "especia". */
+/**
+ * What an ingredient is, on its line: "u, se conserva 31 días, verdura", "ml, una compra dura 3
+ * meses", or "especia".
+ */
 function summary(ing: Ingredient): string {
-  if (ing.kind === "spice") return "especia"
+  const lasts = ing.lasts === undefined ? null : `una compra dura ${daysText(ing.lasts)}`
+  if (ing.kind === "spice") return lasts === null ? "especia" : `especia, ${lasts}`
   const group = ing.nutrition ? `, ${GROUP_NAME[ing.nutrition.group].toLowerCase()}` : ""
-  return `${ing.unit}, dura ${plural(ing.keepsDays, "día", "días")}${group}`
+  const keeps = lasts === null ? `se conserva ${plural(ing.keepsDays, "día", "días")}` : lasts
+  return `${ing.unit}, ${keeps}${group}`
 }
 
 /** A food the week's nutrition cannot count yet. */
@@ -217,18 +243,39 @@ function IngredientForm({
           }
         />
       </FormLine>
+      <FormLine label="En la despensa">
+        <SelectField
+          label={`Cómo se sigue ${ing.name}`}
+          value={ing.lasts === undefined ? NOT_LASTING : LASTING}
+          options={ing.kind === "food" ? FOOD_FOLLOW : SPICE_FOLLOW}
+          onValue={(v) => onIngredient(withLasts(ing, v === LASTING ? LASTS_DAYS : null))}
+        />
+        {ing.lasts !== undefined && (
+          <>
+            <NumberField
+              label={`Días que dura una compra de ${ing.name}`}
+              value={ing.lasts}
+              min={1}
+              onValue={(n) => onIngredient(withLasts(ing, n))}
+            />
+            días
+          </>
+        )}
+      </FormLine>
       {ing.kind === "food" && (
         <>
           <UnitFields plan={plan} id={id} food={ing} />
-          <FormLine label="Dura">
-            <NumberField
-              label={`Días que dura ${ing.name}`}
-              value={ing.keepsDays}
-              min={1}
-              onValue={(keepsDays) => onIngredient({ ...ing, keepsDays })}
-            />
-            días
-          </FormLine>
+          {ing.lasts === undefined && (
+            <FormLine label="Se conserva">
+              <NumberField
+                label={`Días que se conserva ${ing.name}`}
+                value={ing.keepsDays}
+                min={1}
+                onValue={(keepsDays) => onIngredient({ ...ing, keepsDays })}
+              />
+              días
+            </FormLine>
+          )}
           <NutritionFields food={ing} onFood={onIngredient} />
         </>
       )}

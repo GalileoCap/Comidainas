@@ -79,7 +79,9 @@ const ING: Readonly<Record<string, Ingredient>> = {
     },
   },
   banana: { kind: "food", name: "Banana", unit: "u", keepsDays: 5, incomplete: true },
-  pimenton: { kind: "spice", name: "Pimentón" },
+  pimenton: { kind: "spice", name: "Pimentón", lasts: 180 },
+  aceite: { kind: "food", name: "Aceite", unit: "ml", keepsDays: 365, lasts: 90 },
+  provenzal: { kind: "spice", name: "Provenzal", lasts: 90 },
 }
 
 const RECIPES: readonly Recipe[] = [
@@ -186,7 +188,13 @@ export function samplePlan(today: Day): Plan {
     ],
     // Eggs counted yesterday and bananas ticked two days ago: the Despensa has both (A43).
     stock: { [ingredientId("huevo")]: { day: addDays(today, -1), amount: 4 } },
-    bought: [boughtKey(addDays(today, -2), ingredientId("banana"))],
+    bought: [
+      boughtKey(addDays(today, -2), ingredientId("banana")),
+      boughtKey(addDays(today, -85), ingredientId("provenzal")),
+      boughtKey(addDays(today, -40), ingredientId("aceite")),
+    ],
+    // The oil ran out yesterday, and the provenzal runs out in five days (A44).
+    lasting: { [ingredientId("aceite")]: { said: "out", day: addDays(today, -1) } },
     purchases: { [boughtKey(addDays(today, -2), ingredientId("banana"))]: 6 },
     cookings: [
       { id: cookingId("c1"), recipe: recipeId("tarta"), day: today, mult: 1 },

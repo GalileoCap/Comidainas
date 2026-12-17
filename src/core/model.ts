@@ -126,10 +126,17 @@ export type Food = Incomplete & {
   readonly keepsDays: number
   /** Loaded in Configuración: without it the ingredient adds nothing to the week's nutrition. */
   readonly nutrition?: Nutrition
+  /** Days one purchase lasts in use, for a food not bought for each cooking (A44). */
+  readonly lasts?: number
 }
 
 /** A pantry ingredient added to taste. It has no amount or expiry, and shopping skips it (A20). */
-export type Spice = Incomplete & { readonly kind: "spice"; readonly name: string }
+export type Spice = Incomplete & {
+  readonly kind: "spice"
+  readonly name: string
+  /** Days one purchase lasts, when the list is to remind of it (A44). */
+  readonly lasts?: number
+}
 
 export type Ingredient = Food | Spice
 
@@ -265,7 +272,15 @@ export type Plan = {
   readonly purchases: Readonly<Record<string, number>>
   /** The owner's last count of each food, by ingredient (A43). */
   readonly stock: Readonly<Record<IngredientId, StockCount>>
+  /** The owner's last word on each ingredient that lasts (A44). */
+  readonly lasting: Readonly<Record<IngredientId, LastingMark>>
 }
+
+/**
+ * What the owner said of an ingredient that lasts, on `day` (A44): it ran out, or there is still
+ * some when the list asked.
+ */
+export type LastingMark = { readonly said: "out" | "still"; readonly day: Day }
 
 /** How much of a food was left at the end of `day`, counted by the owner, in its own unit (A43). */
 export type StockCount = { readonly day: Day; readonly amount: number }
@@ -331,6 +346,9 @@ export const NO_PURCHASES: Plan["purchases"] = {}
 /** No food counted by the owner. */
 export const NO_STOCK: Plan["stock"] = {}
 
+/** Nothing said of any ingredient that lasts. */
+export const NO_LASTING: Plan["lasting"] = {}
+
 /** The plan the app starts with: no recipes (A18). */
 export const emptyPlan = (): Plan => ({
   version: 1,
@@ -350,6 +368,7 @@ export const emptyPlan = (): Plan => ({
   bought: [],
   purchases: NO_PURCHASES,
   stock: NO_STOCK,
+  lasting: NO_LASTING,
 })
 
 /** A new id, and the plan that has given it. */

@@ -20,6 +20,9 @@ export const count = (v: unknown, at: string): number | Bad =>
   typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : new Bad(at)
 export const positive = (v: unknown, at: string): number | Bad =>
   typeof v === "number" && Number.isFinite(v) && v > 0 ? v : new Bad(at)
+/** An amount of something: a number, zero or more. */
+export const amountOf = (v: unknown, at: string): number | Bad =>
+  typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : new Bad(at)
 export const bool = (v: unknown, at: string): boolean | Bad =>
   typeof v === "boolean" ? v : new Bad(at)
 export const day = (v: unknown, at: string): Day | Bad => {

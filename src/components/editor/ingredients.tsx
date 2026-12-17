@@ -247,9 +247,9 @@ export function IngredientRows({
                 />
                 {!row.proposed.spice && (
                   <Labeled>
-                    dura
+                    se conserva
                     <NumberField
-                      label="Días que dura"
+                      label="Días que se conserva"
                       value={row.proposed.keepsDays}
                       min={1}
                       onValue={(keepsDays) =>

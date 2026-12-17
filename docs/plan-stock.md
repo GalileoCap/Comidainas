@@ -40,6 +40,8 @@ La tanda quedó hecha el 2026-12-17 (`A43`). Una cocción usa cada ingrediente e
 3. En la lista, "Todavía hay" lo saca por una semana. Tildarlo lo da por comprado ese día.
 4. Despensa muestra cuándo se termina cada uno, con "Me quedé sin".
 
+La tanda quedó hecha el 2026-12-17 (`A44`). "Me quedé sin" lo pone en la primera ida de la semana, y "Todavía hay" lo vuelve a pedir una semana después.
+
 ## Fuera de esta fase por ahora
 
 - Sync: el owner lo dejó para más adelante. Las opciones están en [`implementacion.md`](implementacion.md), sección Después.

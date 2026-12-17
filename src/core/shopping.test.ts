@@ -143,7 +143,14 @@ test("the list buys the ingredients eaten between meals, a part of a unit as a w
   }
   const trips = [...shopping(plan, MON).trips.values()].flat()
   expect(trips).toEqual([
-    { ingredient: ingredientId("banana"), amount: 1, have: 0, for: [], snacks: true },
+    {
+      ingredient: ingredientId("banana"),
+      amount: 1,
+      have: 0,
+      for: [],
+      snacks: true,
+      lasting: null,
+    },
   ])
 })
 

@@ -1,6 +1,7 @@
 // The plan as a file (A3): decoding what comes from outside, and the export the encoder takes.
 import { parseDay, type Weekday } from "./days"
 import {
+  amountOf,
   Bad,
   bool,
   count,
@@ -17,6 +18,7 @@ import {
 } from "./decode"
 import { eatersOf, eatersOrCount, peopleOf, weekEatersOf } from "./decode-people"
 import { daySnacksOf, weekSnacksOf } from "./decode-snacks"
+import { lastingOf, purchasesOf, stockOf } from "./decode-stock"
 import {
   type AheadDays,
   type Cooking,
@@ -34,8 +36,6 @@ import {
   type MealEntry,
   type MealKey,
   mealKey,
-  NO_PURCHASES,
-  NO_STOCK,
   type Nutrition,
   type OtherUnit,
   PEOPLE,
@@ -46,7 +46,6 @@ import {
   recipeId,
   type Serving,
   type Step,
-  type StockCount,
   VEG_GROUPS,
   type VegGroup,
 } from "./model"
@@ -82,8 +81,6 @@ const weekdayOf = (v: unknown, at: string): Weekday | Bad => {
 }
 const likingOf = (v: unknown, at: string): Liking | Bad =>
   v === 1 || v === 2 || v === 3 ? v : new Bad(at)
-const amountOf = (v: unknown, at: string): number | Bad =>
-  typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : new Bad(at)
 
 function per100g(v: unknown, at: string): Per100g | Bad {
   const o = obj(v, at)
@@ -130,7 +127,10 @@ function ingredient(v: unknown, at: string): Ingredient | Bad {
   if (name instanceof Bad) return name
   if (o["incomplete"] !== undefined && o["incomplete"] !== true) return new Bad(`${at}.incomplete`)
   const mark: { readonly incomplete?: true } = o["incomplete"] ? { incomplete: true } : {}
-  if (o["kind"] === "spice") return { kind: "spice", name, ...mark }
+  const lasts = optional(o["lasts"], `${at}.lasts`, positive)
+  if (lasts instanceof Bad) return lasts
+  const lasting = lasts === undefined ? {} : { lasts }
+  if (o["kind"] === "spice") return { kind: "spice", name, ...mark, ...lasting }
   // A file written before spices existed has no kind: every ingredient in it is a food.
   if (o["kind"] !== "food" && o["kind"] !== undefined) return new Bad(`${at}.kind`)
   const unit = str(o["unit"], `${at}.unit`)
@@ -155,6 +155,7 @@ function ingredient(v: unknown, at: string): Ingredient | Bad {
     ...(units === undefined ? {} : { units }),
     ...(buyIn === undefined ? {} : { buyIn }),
     ...(n === undefined ? {} : { nutrition: n }),
+    ...lasting,
   }
   return buyIn === undefined || converts(food, buyIn) ? food : new Bad(`${at}.buyIn`)
 }
@@ -386,32 +387,6 @@ function utensilsOf(v: unknown): readonly string[] | Bad {
   return counted instanceof Bad ? counted : Object.keys(counted).toSorted()
 }
 
-/** A purchase's key: the day ticked and the ingredient. */
-const PURCHASE_KEY = /^\d{4}-\d{2}-\d{2}\|.+$/
-
-/** What ticked items bought (A43). A file written before it has none. */
-function purchasesOf(v: unknown): Plan["purchases"] | Bad {
-  if (v === undefined) return NO_PURCHASES
-  const r = record(v, "purchases", amountOf)
-  if (r instanceof Bad) return r
-  const wrong = Object.keys(r).find((k) => !PURCHASE_KEY.test(k) || !parseDay(k.slice(0, 10)).ok)
-  return wrong === undefined ? r : new Bad(`purchases.${wrong}`)
-}
-
-function stockCount(v: unknown, at: string): StockCount | Bad {
-  const o = obj(v, at)
-  if (o instanceof Bad) return o
-  const d = day(o["day"], `${at}.day`)
-  const amount = amountOf(o["amount"], `${at}.amount`)
-  if (d instanceof Bad) return d
-  if (amount instanceof Bad) return amount
-  return { day: d, amount }
-}
-
-/** The owner's counts (A43). A file written before them has none. */
-const stockOf = (v: unknown): Plan["stock"] | Bad =>
-  v === undefined ? NO_STOCK : record(v, "stock", stockCount)
-
 function planOf(o: Obj): Plan | Bad {
   const seq = count(o["seq"], "seq")
   const noShopWeekdays = list(o["noShopWeekdays"], "noShopWeekdays", weekdayOf)
@@ -430,6 +405,7 @@ function planOf(o: Obj): Plan | Bad {
   const bought = list(o["bought"], "bought", str)
   const purchases = purchasesOf(o["purchases"])
   const stock = stockOf(o["stock"])
+  const lasting = lastingOf(o["lasting"])
   const snacks = weekSnacksOf(o["snacks"], "snacks")
   const daySnacks = daySnacksOf(o["daySnacks"], "daySnacks")
   if (seq instanceof Bad) return seq
@@ -446,6 +422,7 @@ function planOf(o: Obj): Plan | Bad {
   if (bought instanceof Bad) return bought
   if (purchases instanceof Bad) return purchases
   if (stock instanceof Bad) return stock
+  if (lasting instanceof Bad) return lasting
   if (snacks instanceof Bad) return snacks
   if (daySnacks instanceof Bad) return daySnacks
   const out: Plan = {
@@ -466,6 +443,7 @@ function planOf(o: Obj): Plan | Bad {
     bought,
     purchases,
     stock,
+    lasting,
   }
   return references(out)
 }
@@ -492,6 +470,7 @@ function references(p: Plan): Plan | Bad {
   for (const k of Object.keys(p.purchases))
     if (!(k.slice(11) in p.ingredients)) return new Bad(`purchases.${k}`)
   for (const k of Object.keys(p.stock)) if (!(k in p.ingredients)) return new Bad(`stock.${k}`)
+  for (const k of Object.keys(p.lasting)) if (!(k in p.ingredients)) return new Bad(`lasting.${k}`)
   for (const s of snackLists.flat()) {
     if ("ingredient" in s && !(s.ingredient in p.ingredients)) return new Bad("snacks")
     if ("recipe" in s && !recipeIds.has(s.recipe)) return new Bad("snacks")

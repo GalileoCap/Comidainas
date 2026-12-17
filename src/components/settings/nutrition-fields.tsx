@@ -36,9 +36,9 @@ const ROWS: readonly Option[] = [
   ...TABLE.map((r): Option => [String(r.id), rowName(r)]),
 ]
 
-/** What 100 g bring, as the row says it. */
-const perText = (p: Per100g): string =>
-  `100 g: ${p.kcal} kcal, ${amount(p.protein)} g de proteína, ${amount(p.fiber)} g de fibra, ${p.sodium} mg de sodio`
+/** What 100 g bring, as the row says it, with the table its fiber comes from when FDC has none. */
+const perText = (p: Per100g, fiberFrom: string | undefined): string =>
+  `100 g: ${p.kcal} kcal, ${amount(p.protein)} g de proteína, ${amount(p.fiber)} g de fibra${fiberFrom === undefined ? "" : ` (${fiberFrom})`}, ${p.sodium} mg de sodio`
 
 const isGroup = (v: string): v is FoodGroup => FOOD_GROUPS.some((g) => g === v)
 const isVeg = (v: string): v is VegGroup => VEG_GROUPS.some((g) => g === v)
@@ -67,7 +67,7 @@ export function NutritionFields({
         />
         {n?.per100g && (
           <Text tone="faint" small>
-            {perText(n.per100g)}
+            {perText(n.per100g, n.fdc === undefined ? undefined : tableRow(n.fdc)?.fiberFrom)}
           </Text>
         )}
       </FormLine>

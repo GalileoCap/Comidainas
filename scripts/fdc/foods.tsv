@@ -230,6 +230,7 @@ Soybeans, mature cooked, boiled, without salt	Soja	cooked	legume
 Soybeans, green, raw	Edamame	raw	legume
 Tofu, raw, firm, prepared with calcium sulfate	Tofu firme	-	legume
 Tofu, raw, regular, prepared with calcium sulfate	Tofu	-	legume
+Tempeh	Tempeh	-	legume
 Hummus, home prepared	Hummus casero	-	legume
 Lupins, mature seeds, cooked, boiled, without salt	Lupines	cooked	legume
 Soy flour, full-fat, raw	Harina de soja	dry	legume
@@ -271,6 +272,10 @@ Pasta, dry, enriched	Fideos secos	dry	refinedGrain
 Pasta, cooked, enriched, without added salt	Fideos secos	cooked	refinedGrain
 Noodles, egg, dry, enriched	Fideos al huevo	dry	refinedGrain
 Noodles, egg, enriched, cooked	Fideos al huevo	cooked	refinedGrain
+Pasta, fresh-refrigerated, plain, as purchased	Pasta fresca	raw	refinedGrain
+Pasta, fresh-refrigerated, plain, cooked	Pasta fresca	cooked	refinedGrain
+Pasta, fresh-refrigerated, spinach, as purchased	Pasta fresca de espinaca	raw	refinedGrain
+Pasta, fresh-refrigerated, spinach, cooked	Pasta fresca de espinaca	cooked	refinedGrain
 Rice noodles, dry	Fideos de arroz	dry	refinedGrain
 Rice noodles, cooked	Fideos de arroz	cooked	refinedGrain
 Couscous, dry	Cuscús	dry	refinedGrain

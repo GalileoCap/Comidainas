@@ -1,4 +1,4 @@
-{"source":"USDA FoodData Central, SR Legacy (2018-04), CC0","foods":[
+{"source":"USDA FoodData Central, SR Legacy (2018-04), CC0. A row with fiberFrom takes its fiber from the table it names.","foods":[
 {"id":175129,"name":"Abadejo","state":"raw","group":"fish","kcal":92,"protein":19.4,"fiber":0.0,"sodium":86,"piece":"un filete","pieceGrams":386},
 {"id":172336,"name":"Aceite de canola","group":"fat","kcal":884,"protein":0.0,"fiber":0.0,"sodium":0},
 {"id":171412,"name":"Aceite de coco","group":"fat","kcal":892,"protein":0.0,"fiber":0.0,"sodium":0},
@@ -371,6 +371,10 @@
 {"id":168165,"name":"Pasas de uva","state":"dry","group":"fruit","kcal":299,"protein":3.3,"fiber":4.5,"sodium":26},
 {"id":168588,"name":"Pasta de almendras","group":"nuts","kcal":614,"protein":21.0,"fiber":10.3,"sodium":7},
 {"id":168000,"name":"Pasta de avellanas y cacao","group":"sugar","ultra":true,"kcal":539,"protein":5.4,"fiber":5.4,"sodium":41},
+{"id":169728,"name":"Pasta fresca","state":"cooked","group":"refinedGrain","kcal":131,"protein":5.2,"fiber":1.0,"sodium":6,"fiberFrom":"Matvaretabellen 2026, Mattilsynet, CC BY 4.0"},
+{"id":169727,"name":"Pasta fresca","state":"raw","group":"refinedGrain","kcal":288,"protein":11.3,"fiber":3.0,"sodium":26,"fiberFrom":"Matvaretabellen 2026, Mattilsynet, CC BY 4.0"},
+{"id":169730,"name":"Pasta fresca de espinaca","state":"cooked","group":"refinedGrain","kcal":130,"protein":5.1,"fiber":1.0,"sodium":6,"fiberFrom":"Matvaretabellen 2026, Mattilsynet, CC BY 4.0"},
+{"id":169729,"name":"Pasta fresca de espinaca","state":"raw","group":"refinedGrain","kcal":289,"protein":11.3,"fiber":3.0,"sodium":27,"fiberFrom":"Matvaretabellen 2026, Mattilsynet, CC BY 4.0"},
 {"id":172927,"name":"Pastrón","group":"processedMeat","kcal":139,"protein":16.3,"fiber":0.1,"sodium":1123,"piece":"una feta o rodaja","pieceGrams":28},
 {"id":172373,"name":"Pata de pollo con piel","state":"raw","group":"poultry","kcal":161,"protein":18.1,"fiber":0.0,"sodium":106,"piece":"una pata","pieceGrams":133},
 {"id":173617,"name":"Pata muslo con piel","state":"cooked","group":"poultry","kcal":184,"protein":24.0,"fiber":0.0,"sodium":98,"piece":"un muslo","pieceGrams":133},
@@ -498,6 +502,7 @@
 {"id":175024,"name":"Tapas de tarta o empanada","state":"raw","group":"refinedGrain","ultra":true,"kcal":457,"protein":6.2,"fiber":2.5,"sodium":409,"piece":"una pieza","pieceGrams":18},
 {"id":169717,"name":"Tapioca","state":"dry","group":"refinedGrain","kcal":358,"protein":0.2,"fiber":0.9,"sodium":1},
 {"id":169308,"name":"Taro","state":"raw","group":"starchy","kcal":112,"protein":1.5,"fiber":4.1,"sodium":11},
+{"id":174272,"name":"Tempeh","group":"legume","kcal":192,"protein":20.3,"fiber":4.0,"sodium":9,"fiberFrom":"Matvaretabellen 2026, Mattilsynet, CC BY 4.0"},
 {"id":173817,"name":"Ternera","state":"raw","group":"redMeat","kcal":112,"protein":20.2,"fiber":0.0,"sodium":86},
 {"id":175177,"name":"Tilapia","state":"cooked","group":"fish","kcal":128,"protein":26.1,"fiber":0.0,"sodium":56,"piece":"un filete","pieceGrams":87},
 {"id":175176,"name":"Tilapia","state":"raw","group":"fish","kcal":96,"protein":20.1,"fiber":0.0,"sodium":52,"piece":"un filete","pieceGrams":116},

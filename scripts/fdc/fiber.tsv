@@ -1,0 +1,8 @@
+# Fiber for SR Legacy rows that have none, taken from another table (A30).
+# Columns: description in FDC SR Legacy, fiber in g per 100 g, the credit the source's license asks for, the page read.
+# Matvaretabellen is CC BY 4.0. Its fresh pasta fiber is a EuroFIR recipe calculation, and its tempeh fiber comes from the UK FDNC dataset (McCance and Widdowson).
+Pasta, fresh-refrigerated, plain, as purchased	3	Matvaretabellen 2026, Mattilsynet, CC BY 4.0	https://www.matvaretabellen.no/en/pasta-plain-fresh-uncooked/
+Pasta, fresh-refrigerated, plain, cooked	1	Matvaretabellen 2026, Mattilsynet, CC BY 4.0	https://www.matvaretabellen.no/en/pasta-plain-fresh-cooked/
+Pasta, fresh-refrigerated, spinach, as purchased	3	Matvaretabellen 2026, Mattilsynet, CC BY 4.0	https://www.matvaretabellen.no/en/pasta-green-fresh-uncooked/
+Pasta, fresh-refrigerated, spinach, cooked	1	Matvaretabellen 2026, Mattilsynet, CC BY 4.0	https://www.matvaretabellen.no/en/pasta-green-fresh-cooked/
+Tempeh	4.0	Matvaretabellen 2026, Mattilsynet, CC BY 4.0	https://www.matvaretabellen.no/en/tempeh-soy-bean-product/

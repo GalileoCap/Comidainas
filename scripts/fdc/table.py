@@ -4,7 +4,9 @@ Reads the CSV files of USDA FoodData Central, SR Legacy (April 2018), public dom
 Usage: python3 -I scripts/fdc/table.py <SR Legacy CSV directory>
 
 Every row of foods.tsv must match one food by its exact description, or nothing is written.
-A food of animal origin with no fiber row has none: SR Legacy leaves the row out.
+A food of animal origin with no fiber row has none: SR Legacy leaves the row out. Another food with
+no fiber row takes it from fiber.tsv, which names the table it comes from, and the row carries that
+credit as fiberFrom.
 A row gets one portion that is a piece (a medium apple, a slice, a fillet), the medium size first,
 when food_portion.csv has one that PIECES names. Cups, spoons and weights are left out.
 """
@@ -24,6 +26,7 @@ GROUPS = {
     "poultry", "fish", "egg", "processedMeat", "nuts", "fat", "sugar", "other",
 }
 VEGS = {"darkGreen", "redOrange", "otherVeg"}
+SOURCE = "USDA FoodData Central, SR Legacy (2018-04), CC0. A row with fiberFrom takes its fiber from the table it names."
 NO_FIBER = {"dairy", "redMeat", "poultry", "fish", "egg", "processedMeat", "fat"}
 
 # The first word of a portion's modifier, and what the app calls that piece.
@@ -89,6 +92,19 @@ def portions(sr, ids):
     return {k: (name, grams) for k, (name, grams, _) in found.items()}
 
 
+def other_fiber():
+    """fiber.tsv: each SR description with its fiber from another table and that table's credit."""
+    found = {}
+    for n, line in enumerate((HERE / "fiber.tsv").read_text().splitlines(), 1):
+        if not line or line.startswith("#"):
+            continue
+        cols = line.split("\t")
+        if len(cols) != 4:
+            sys.exit(f"fiber.tsv:{n}: expected 4 columns, got {cols}")
+        found[cols[0]] = (float(cols[1]), cols[2])
+    return found
+
+
 def curated():
     rows = []
     for n, line in enumerate((HERE / "foods.tsv").read_text().splitlines(), 1):
@@ -124,6 +140,12 @@ def main(sr):
         if key and v["fdc_id"] in ids:
             values.setdefault(v["fdc_id"], {})[key] = float(v["amount"])
     pieces = portions(sr, ids)
+    other = other_fiber()
+    unused = set(other) - {r[1] for r in rows}
+    for desc in sorted(unused):
+        print(f"fiber.tsv: {desc!r} is not in foods.tsv", file=sys.stderr)
+    if unused:
+        sys.exit(1)
     seen, foods, gaps = set(), [], []
     for n, desc, name, state, group, veg, ultra in rows:
         fdc = by_desc[desc][0]
@@ -131,7 +153,12 @@ def main(sr):
             sys.exit(f"foods.tsv:{n}: {name} {state} is there twice")
         seen.add((name, state))
         got = values.get(fdc, {})
-        if "fiber" not in got and group in NO_FIBER:
+        fiber_from = None
+        if desc in other:
+            if "fiber" in got:
+                sys.exit(f"fiber.tsv: {desc!r} has fiber in SR Legacy, so its line goes")
+            got["fiber"], fiber_from = other[desc]
+        elif "fiber" not in got and group in NO_FIBER:
             got["fiber"] = 0.0
         lack = [k for k in NUTRIENTS.values() if k not in got]
         if lack:
@@ -151,6 +178,8 @@ def main(sr):
             "fiber": round(got["fiber"], 1),
             "sodium": round(got["sodium"]),
         }
+        if fiber_from:
+            food["fiberFrom"] = fiber_from
         if fdc in pieces:
             food["piece"], food["pieceGrams"] = pieces[fdc]
         foods.append(food)
@@ -160,7 +189,7 @@ def main(sr):
         sys.exit(1)
     foods.sort(key=lambda f: (f["name"], f.get("state", "")))
     body = ",\n".join(json.dumps(f, ensure_ascii=False, separators=(",", ":")) for f in foods)
-    OUT.write_text(f'{{"source":"USDA FoodData Central, SR Legacy (2018-04), CC0","foods":[\n{body}\n]}}\n')
+    OUT.write_text(f'{{"source":"{SOURCE}","foods":[\n{body}\n]}}\n')
     names = len({f["name"] for f in foods})
     print(f"{len(foods)} rows of {names} foods written to {OUT}")
 

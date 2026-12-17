@@ -26,6 +26,8 @@ export type TableFood = {
   readonly per100g: Per100g
   /** A piece of it as FDC weighs it, such as a medium potato, to offer as the grams of a unit. */
   readonly piece?: Piece
+  /** The table its fiber comes from when FDC has none, with the credit its license asks for. */
+  readonly fiberFrom?: string
 }
 
 export type Piece = { readonly name: string; readonly grams: number }
@@ -54,6 +56,7 @@ function decode(r: Raw): TableFood | null {
     ...("ultra" in r && r.ultra ? { ultra: true as const } : {}),
     per100g: { kcal: r.kcal, protein: r.protein, fiber: r.fiber, sodium: r.sodium },
     ...("piece" in r && "pieceGrams" in r ? { piece: { name: r.piece, grams: r.pieceGrams } } : {}),
+    ...("fiberFrom" in r ? { fiberFrom: r.fiberFrom } : {}),
   }
 }
 

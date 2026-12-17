@@ -22,7 +22,7 @@ La tanda quedó hecha el 2026-12-15 (`A30`). La lista curada está en `scripts/f
 python3 -I scripts/fdc/table.py <directorio de los CSV de SR Legacy>
 ```
 
-Configuración ofrece los gramos de una pieza cuando FDC la pesa (`food_portion.csv`), en 214 filas. Pendiente para después: las filas que se sacaron por no tener fibra (pasta fresca, tempeh).
+Configuración ofrece los gramos de una pieza cuando FDC la pesa (`food_portion.csv`), en 214 filas. La pasta fresca y el tempeh, que FDC trae sin fibra, la toman de Matvaretabellen desde el 2026-12-17. `scripts/fdc/fiber.tsv` anota el valor y la fuente de cada fila.
 
 ## 4c: proteína por peso
 

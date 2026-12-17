@@ -66,6 +66,9 @@ export const syncBody = (r: Replica): SyncBody => ({
 /**
  * The replica after the server answered a sync that sent `sent`. A record that came keeps the
  * newer version, and a queued change that changed again while the request was out stays queued.
+ * When the server's numbers went back, it lost records, as after its database comes back from a
+ * backup, and every record this device holds goes in the queue again. The server keeps the newer
+ * version of each, so sending one it has changes nothing.
  */
 export function answered(r: Replica, sent: readonly Stored[], answer: Answer): Replica {
   const records = { ...r.records }
@@ -74,6 +77,7 @@ export function answered(r: Replica, sent: readonly Stored[], answer: Answer): R
     records[came.key] = newer(records[came.key], came)
     if (came.stamp > last) last = came.stamp
   }
+  if (answer.upTo < r.upTo) return { ...r, records, queue: records, last, upTo: answer.upTo }
   const queue = { ...r.queue }
   for (const s of sent) if (queue[s.key]?.stamp === s.stamp) delete queue[s.key]
   return { ...r, records, queue, last, upTo: answer.upTo }

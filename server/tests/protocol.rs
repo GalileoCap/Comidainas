@@ -213,3 +213,16 @@ async fn only_the_site_may_call_from_a_browser() -> Tried<()> {
     assert_eq!(elsewhere.headers().get("access-control-allow-origin"), None);
     Ok(())
 }
+
+#[tokio::test]
+async fn a_device_that_read_past_the_server_numbers_reads_everything_again() -> Tried<()> {
+    // As after the database comes back from a backup older than what the device read.
+    let app = server()?;
+    let token = create(&app).await?;
+    let change = record("utensils", &json!(["olla"]), EARLY);
+    sync(&app, &token, 0, json!([change])).await?;
+    let (_, got) = sync(&app, &token, 999, json!([])).await?;
+    assert_eq!(got["records"], json!([change]));
+    assert_eq!(got["upTo"], json!(1));
+    Ok(())
+}

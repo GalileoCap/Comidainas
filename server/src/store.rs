@@ -5,7 +5,7 @@
 use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::value::RawValue;
 
-use crate::core::{PAGE_BYTES, Record, Stamp, Synced, TokenDigest, replaces};
+use crate::core::{PAGE_BYTES, Record, Stamp, Synced, TokenDigest, read_from, replaces};
 
 const SCHEMA: &str = "
 PRAGMA journal_mode = WAL;
@@ -165,6 +165,12 @@ impl Store {
     ///
     /// Effects: reads the database.
     pub fn since(&self, access: &Access, since: i64) -> Result<Synced, StoreError> {
+        let last: i64 = self.db.query_row(
+            "SELECT last FROM plans WHERE id = ?1",
+            params![access.plan],
+            |r| r.get(0),
+        )?;
+        let since = read_from(since, last);
         let mut rows = self.db.prepare_cached(
             "SELECT key, value, deleted, stamp, number FROM records
              WHERE plan = ?1 AND number > ?2 ORDER BY number",

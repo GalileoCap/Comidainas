@@ -93,6 +93,13 @@ pub fn replaces(held: Option<&Stamp>, came: &Stamp) -> bool {
     held.is_none_or(|h| h < came)
 }
 
+/// The record number to read after, for a device that read up to `since` from a plan whose last
+/// record is numbered `last`. A device that read past `last` read numbers the server lost, as
+/// after the database comes back from a backup, and reads everything again.
+pub fn read_from(since: i64, last: i64) -> i64 {
+    if since > last { 0 } else { since }
+}
+
 /// A record as it travels: its key, its value as the device wrote it, whether it was deleted,
 /// and when it changed.
 #[derive(Debug, Serialize)]

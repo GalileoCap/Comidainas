@@ -1,0 +1,10 @@
+# Runs the backup daily, and at the next boot when the VPS was down at that hour.
+[Unit]
+Description=Daily comidainas sync database backup
+
+[Timer]
+OnCalendar=*-*-* 04:17
+Persistent=true
+
+[Install]
+WantedBy=timers.target

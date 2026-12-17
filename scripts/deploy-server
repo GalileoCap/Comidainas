@@ -1,24 +1,30 @@
 #!/usr/bin/env bash
-# Builds the sync server as a static Linux binary and puts it on the OpalStack VPS with its scripts,
-# then restarts it (A45, docs/plan-sync.md). The owner runs it: publishing is the owner's.
+# Builds the sync server as a static Linux binary, puts it on the OpalStack VPS in ~/apps/comidainas
+# with its systemd user units, and restarts it (A45, docs/plan-sync.md). ~/apps/comidainas/env, with
+# COMIDAINAS_PORT, is written once by hand (OWED.md).
 #
-# usage: scripts/deploy-server <ssh-host> <app-dir> [x86_64|aarch64]
+# usage: scripts/deploy-server <ssh-host> [x86_64|aarch64]
 # The architecture is the one `uname -m` prints on the VPS, x86_64 when it is not given.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if [[ $# -lt 2 || $# -gt 3 ]]; then
-  echo "usage: scripts/deploy-server <ssh-host> <app-dir> [x86_64|aarch64]" >&2
+if [[ $# -lt 1 || $# -gt 2 ]]; then
+  echo "usage: scripts/deploy-server <ssh-host> [x86_64|aarch64]" >&2
   exit 2
 fi
 host=$1
-dir=$2
-arch=${3:-x86_64}
+arch=${2:-x86_64}
 target=$arch-unknown-linux-musl
+dir=apps/comidainas
+units=.config/systemd/user
 
 nix develop .#deploy --command bash -c "cd server && cargo zigbuild --release --locked --target $target"
-ssh "$host" "mkdir -p '$dir'"
+ssh "$host" "test -f $dir/env || { echo 'deploy-server: $dir/env is missing, see OWED.md' >&2; exit 1; }; mkdir -p $dir/data $units"
 # The binary goes up under another name and is renamed, since the running one cannot be overwritten.
 scp "server/target/$target/release/comidainas-server" "$host:$dir/comidainas-server.new"
-scp server/deploy/keep server/deploy/backup "$host:$dir/"
-ssh "$host" "cd '$dir' && chmod +x keep backup comidainas-server.new && mv comidainas-server.new comidainas-server && ./keep --restart"
+scp server/deploy/backup "$host:$dir/"
+scp server/deploy/comidainas.service server/deploy/comidainas-backup.service server/deploy/comidainas-backup.timer "$host:$units/"
+ssh "$host" "cd $dir && chmod +x backup comidainas-server.new && mv comidainas-server.new comidainas-server \
+  && systemctl --user daemon-reload && systemctl --user enable --now comidainas-backup.timer \
+  && systemctl --user enable comidainas && systemctl --user restart comidainas \
+  && sleep 1 && curl -sf -o /dev/null --max-time 5 http://127.0.0.1:\$(sed -n 's/^COMIDAINAS_PORT=//p' env)/health"
 echo "deploy-server: done. Check: curl -si https://api.comidainas.smplworks.net/health"

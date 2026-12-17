@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Runs on the VPS from a daily cron: copies the database to backups/, one file per weekday, so the
-# last seven days are kept.
+# Runs on the VPS from comidainas-backup.timer, daily: copies the database to backups/, one file
+# per weekday, so the last seven days are kept.
 set -euo pipefail
 cd "$(dirname "$0")"
 export COMIDAINAS_DB="$PWD/data/comidainas.db"

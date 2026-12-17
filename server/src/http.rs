@@ -189,7 +189,7 @@ async fn rotate_token(
     }))
 }
 
-/// `GET /health`: whether the server answers, for the cron that keeps it alive.
+/// `GET /health`: whether the server answers, for the deploy to check that the server came up.
 async fn health() -> StatusCode {
     StatusCode::NO_CONTENT
 }

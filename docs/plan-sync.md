@@ -88,10 +88,10 @@ La app ofrece "Crear un plan nuevo" y "Sumarme a un plan".
 ### El servidor
 
 - Un crate en `server/`, con axum, tokio de un solo hilo y SQLite (`rusqlite` con `bundled`). Una tabla de planes (el digest del token) y una de registros (plan, clave, reloj, valor, número).
-- El tope de 50 MB se sostiene limitando cada request a 1 MB y los requests atendidos a la vez a 8: los demás esperan su turno. Una respuesta de `/sync` corta en unos 512 kB y avisa que hay más (`more`), y el dispositivo pide la página siguiente. Un test de carga (`server/tests/load.rs`) manda 16 dispositivos a la vez con el cuerpo más grande que se acepta y mide el RSS máximo: dio 34 a 38 MB en el build de test y 29 MB en release, en macOS. Con 16 a la vez daba 47 MB, demasiado cerca del tope. El cron de salud lo reinicia si pasa de 50 MB.
+- El tope de 50 MB se sostiene limitando cada request a 1 MB y los requests atendidos a la vez a 8: los demás esperan su turno. Una respuesta de `/sync` corta en unos 512 kB y avisa que hay más (`more`), y el dispositivo pide la página siguiente. Un test de carga (`server/tests/load.rs`) manda 16 dispositivos a la vez con el cuerpo más grande que se acepta y mide el RSS máximo: dio 34 a 38 MB en el build de test y 29 MB en release, en macOS. Con 16 a la vez daba 47 MB, demasiado cerca del tope. Si igual pasa de 50 MB, el kernel lo para y systemd lo vuelve a levantar.
 - CORS sólo para `https://comidainas.smplworks.net` y el servidor de desarrollo.
 - Un binario estático (`x86_64-unknown-linux-musl`), compilado con Nix. No depende de la distribución del servidor.
-- Respaldo: una copia diaria de la base con `sqlite3 .backup`, por cron. Además, cada dispositivo tiene el plan entero.
+- Respaldo: una copia diaria de la base, con un timer de systemd. Además, cada dispositivo tiene el plan entero.
 - Gates: `cargo fmt --check`, `cargo clippy -D warnings` y `cargo test`, sumados a `scripts/check` y `scripts/test`. El servidor sigue CODE.md: los errores son `Result`, y lo que hace I/O está separado de lo que decide.
 
 ### OpalStack
@@ -100,6 +100,7 @@ Lo que dicen sus docs (`docs.opalstack.com`, 2026-12-17):
 
 - Es hosting administrado: sin root ni sudo, y no mencionan systemd.
 - Un binario propio corre como app "CUS - Proxied Port": el panel le da un puerto, y el proceso se levanta con un script de start. Lo mantiene vivo un cron que corre cada 10 minutos (y `@reboot`) y lo levanta si no está.
+- En el VPS del owner hay `systemd --user` con linger, y sus otros servidores corren así, con `MemoryMax`. Es lo que usa este, en vez del cron (2026-12-17).
 - El subdominio y el certificado se configuran en el panel: dominio, site y app en `/`, con el certificado automático que da el panel.
 - Los servidores corren AlmaLinux 9 o CentOS 7. Los docs no dicen la arquitectura: se confirma con `uname -m` antes del primer despliegue.
 
@@ -113,7 +114,7 @@ Lo que dicen sus docs (`docs.opalstack.com`, 2026-12-17):
 | 2, servidor | `server/` con las tres llamadas, SQLite, los límites y el test de carga. Rust al flake, y sus gates a `scripts/check`. |
 | 3, cliente | La cola en IndexedDB, las llamadas al servidor y cuándo sincroniza, en `src/effects/`. Probado contra el servidor local. |
 | 4, pantallas | La primera vez (crear o sumarse), la sección Sync de Configuración y el QR (cargado sólo al abrir esa sección, por el tope de 200 kB). |
-| 5, despliegue | El script de start, el cron de salud y el de respaldo, `scripts/deploy-server` y las entradas de `OWED.md`. El despliegue lo hace el owner. |
+| 5, despliegue | Las units de systemd del servidor y del respaldo, `scripts/deploy-server` y las entradas de `OWED.md`. |
 
 La tanda 1 quedó hecha el 2026-12-17. Un dispositivo nuevo saca su id de 6 caracteres al azar, y un plan importado o borrado conserva el id y el `seq` del dispositivo.
 
@@ -124,7 +125,7 @@ La tanda 2 quedó hecha el 2026-12-17, en `server/`:
 - `http.rs` tiene las llamadas y convierte cada falla en una respuesta `{"error": "<código>"}`: `unauthorized` (401), `malformed`, `bad_stamp` y `bad_key` (400), `too_large` (413) y `stamp_ahead` (422).
 - `/sync` recibe `{since, changes}` y devuelve `{records, upTo, more}`. Un registro es `{key, value, deleted, stamp}`, el `Stored` de `src/core/sync.ts`.
 - Un stamp de más de un día después del reloj del servidor se rechaza (`stamp_ahead`): un dispositivo con el reloj adelantado ganaría todos los choques.
-- `GET /health` responde 204, para el cron de salud.
+- `GET /health` responde 204, para ver que el servidor arrancó.
 - El puerto y la base salen de `COMIDAINAS_PORT` y `COMIDAINAS_DB`. El servidor escucha sólo en `127.0.0.1`, detrás del proxy de OpalStack.
 
 La tanda 3 quedó hecha el 2026-12-17:
@@ -142,11 +143,11 @@ La tanda 4 quedó hecha el 2026-12-17:
 - Salir del plan deja el dispositivo sin plan y vuelve a la primera vez. Los otros dispositivos lo siguen teniendo.
 - "Empezar de cero" avisa que borra en todos los dispositivos del plan, porque los borrados viajan.
 
-La tanda 5 quedó hecha el 2026-12-17, salvo lo que hace el owner, que está en `OWED.md`:
+La tanda 5 quedó hecha el 2026-12-17, y el servidor está desplegado desde ese día:
 
-- `scripts/deploy-server <host> <dir> [x86_64|aarch64]` compila un binario estático para Linux desde cualquier máquina (el devShell `deploy` del flake: un toolchain de fenix con la std de musl, y `cargo-zigbuild`), lo sube con el nombre cambiado, lo renombra y reinicia. Sale de 2,1 MB.
-- En el VPS, `keep` (cron cada 10 minutos y `@reboot`) lo levanta si no corre, y lo reinicia si pasa de 50 MB o `/health` no responde 204. Rota el log al pasar 1 MB.
-- `backup` (cron diario) copia la base con `comidainas-server backup`, que usa el backup de SQLite y no necesita `sqlite3` en el VPS. Guarda una copia por día de la semana.
+- `scripts/deploy-server <host> [x86_64|aarch64]` compila un binario estático para Linux desde cualquier máquina (el devShell `deploy` del flake: un toolchain de fenix con la std de musl, y `cargo-zigbuild`), y lo sube a `~/apps/comidainas` con el nombre cambiado. Después lo renombra, instala las units de `server/deploy/`, reinicia y prueba `/health`. Sale de 2,1 MB.
+- En el VPS, `comidainas.service` corre el servidor con `MemoryMax=50M` y `Restart=always`: si pasa de 50 MB el kernel lo para y systemd lo levanta a los 2 segundos. Probado matándolo con `kill -9`. El log va a `~/logs/apps/comidainas/`, porque el usuario no puede leer el journal.
+- `backup` (`comidainas-backup.timer`, cada día a las 4:17) copia la base con `comidainas-server backup`, que usa el backup de SQLite y no necesita `sqlite3` en el VPS. Guarda una copia por día de la semana.
 - Si la base vuelve de un respaldo, los dispositivos leen todo de nuevo y vuelven a subir lo que tienen, así no se pierde lo que cambió después del respaldo.
 - No corrió en Linux: el binario se compiló, pero el RSS sólo se midió en macOS.
 

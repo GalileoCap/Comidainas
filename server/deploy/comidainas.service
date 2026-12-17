@@ -1,0 +1,22 @@
+# The sync server (A45), as a systemd user unit on the OpalStack VPS. scripts/deploy-server installs it.
+# ./env holds COMIDAINAS_PORT, the port the panel gave the app.
+[Unit]
+Description=comidainas sync server
+
+[Service]
+WorkingDirectory=%h/apps/comidainas
+EnvironmentFile=%h/apps/comidainas/env
+Environment=COMIDAINAS_DB=%h/apps/comidainas/data/comidainas.db
+ExecStart=%h/apps/comidainas/comidainas-server
+# The user cannot read the journal on OpalStack, so the log goes where the panel keeps the app's logs.
+StandardOutput=append:%h/logs/apps/comidainas/server.log
+StandardError=append:%h/logs/apps/comidainas/server.log
+# The 50 MB ceiling of A45. Past it the kernel stops the server and Restart starts it again; every
+# write is in SQLite before its answer goes out, so a restart loses nothing.
+MemoryMax=50M
+MemorySwapMax=0
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

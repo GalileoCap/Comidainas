@@ -1,0 +1,9 @@
+# Copies the sync database to backups/, one file per weekday. comidainas-backup.timer starts it.
+[Unit]
+Description=comidainas sync database backup
+
+[Service]
+Type=oneshot
+ExecStart=%h/apps/comidainas/backup
+StandardOutput=append:%h/logs/apps/comidainas/backup.log
+StandardError=append:%h/logs/apps/comidainas/backup.log

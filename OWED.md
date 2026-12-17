@@ -18,40 +18,30 @@ Hecho el 2026-12-14: el workflow `pages` corre en cada push a `main`.
 
 ## Antes de publicar la app con el sync
 
-La app publicada sin plan muestra sólo la primera vez, que necesita el servidor. Estos pasos van antes del próximo push a `main`.
-
 ### Ver la arquitectura del VPS
 
-`uname -m` por SSH. Con `x86_64`, `scripts/deploy-server` no necesita el tercer argumento. Con `aarch64`, se lo pasa.
+Hecho el 2026-12-17: `x86_64`.
 
 ### Crear la app del servidor en OpalStack
 
-En el panel: una app "Proxied Port" llamada `comidainas_api` (anotar el puerto que le da), el dominio `api.comidainas.smplworks.net` con su registro DNS, y un site con ese dominio, la app en `/` y el certificado automático del panel.
+Hecho el 2026-12-17 por el owner: la app `comidainas` en el puerto 11140, con el dominio `api.comidainas.smplworks.net`.
 
 ### Primer despliegue
 
-1. En el VPS: `mkdir -p ~/apps/comidainas_api && echo COMIDAINAS_PORT=<puerto> > ~/apps/comidainas_api/env`.
-2. En la compu: `scripts/deploy-server <host-ssh> apps/comidainas_api`.
-3. `curl -si https://api.comidainas.smplworks.net/health` responde 204.
+Hecho el 2026-12-17: `~/apps/comidainas/env` tiene el puerto, `scripts/deploy-server opal` desplegó, y `/health` responde 204 desde afuera.
 
 ### El cron
 
-`crontab -e` en el VPS:
-
-```
-*/10 * * * * ~/apps/comidainas_api/keep
-@reboot ~/apps/comidainas_api/keep
-17 4 * * * ~/apps/comidainas_api/backup
-```
+Hecho el 2026-12-17 sin cron: el servidor y el respaldo diario son units de `systemd --user` que instala `scripts/deploy-server`.
 
 ## Después de la primera publicación con el sync
 
 ### Medir la RAM en el VPS
 
-Un día después: `ps -o rss= -p $(cat ~/apps/comidainas_api/pid)` (en KiB), y `grep keep: ~/apps/comidainas_api/log` para ver si `keep` lo reinició. El test de carga midió en macOS, no en Linux con musl.
+Un día después: `systemctl --user show comidainas -p MemoryPeak,NRestarts` en el VPS. Un `NRestarts` mayor a 0 sin despliegues de por medio quiere decir que pasó los 50 MB o se cayó, y `~/logs/apps/comidainas/server.log` dice cuándo arrancó cada vez. Quedó en 1 el 2026-12-17 por la prueba de matarlo. El test de carga midió en macOS, no en Linux con musl.
 
 ## En cada cambio de `server/`
 
 ### Desplegar el servidor
 
-`scripts/deploy-server <host-ssh> apps/comidainas_api` después del commit. Un cambio del protocolo va antes que la app que lo usa.
+`scripts/deploy-server opal` después del commit. Un cambio del protocolo va antes que la app que lo usa.

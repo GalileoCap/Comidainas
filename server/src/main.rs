@@ -1,5 +1,5 @@
 //! Starts the server on the port and database the environment names, until SIGTERM or Ctrl-C.
-//! `comidainas-server backup <file>` copies the database to `<file>` instead, for the daily cron.
+//! `comidainas-server backup <file>` copies the database to `<file>` instead, for the daily backup timer.
 
 use std::process::ExitCode;
 

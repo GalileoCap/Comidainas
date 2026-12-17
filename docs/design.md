@@ -131,9 +131,9 @@ El orden es del owner. El modelo de datos de la fase 1 ya tiene los campos de la
 
 ### Alternativas de UI
 
-La tabla de arriba describe el primer mock (`mocks/v1-grilla.html`). Hay dos alternativas con otro layout y otra forma de uso, con los mismos datos y cálculos (`mocks/lib/modelo.js`):
+Los mocks de esta sección, v1 y de A a F, se borraron el 2026-12-17 y siguen en el historial: `git show cabccd3:mocks/<archivo>`. La tabla de arriba describe el primer mock, `v1-grilla.html`. Hubo dos alternativas con otro layout y otra forma de uso, con los mismos datos y cálculos:
 
-| | A, tablero (`mocks/a-tablero.html`) | B, hoy y planificar (`mocks/b-hoy.html`) |
+| | A, tablero (`a-tablero.html`) | B, hoy y planificar (`b-hoy.html`) |
 | --- | --- | --- |
 | Pregunta que contesta al abrir | ¿Cómo está la semana? | ¿Qué hago hoy? |
 | Layout | Una pantalla de compu en tres columnas: recetario, tablero de la semana, inspector. | Una columna con navegación lateral, que en el teléfono pasa abajo. |
@@ -144,7 +144,7 @@ La tabla de arriba describe el primer mock (`mocks/v1-grilla.html`). Hay dos alt
 | Editar recetas | Formulario en un panel grande: pasos como tarjetas, dependencias y utensilios como chips, y el tiempo total en vivo. | Texto con un formato de cuaderno, que se interpreta en vivo y avisa lo que no entiende. |
 | Compras | Un ícono de carrito en el día de cada ida, y la lista en el inspector. | Tarjeta en Hoy el día que toca, y una pantalla con todas las idas. |
 
-El owner pidió mezclarlas, y la mezcla es `mocks/c-mezcla.html`:
+El owner pidió mezclarlas, y la mezcla es `c-mezcla.html`:
 
 | Pieza | Viene de | Cómo queda |
 | --- | --- | --- |
@@ -159,7 +159,7 @@ El tablero de la semana necesita pantalla de compu. En el teléfono quedan Hoy, 
 
 El owner vio C y dijo que "se lee muy obviamente AI", por la estética y por la UX: muchos botones y texto verborrágico. Tres alternativas más cambian las dos cosas a la vez. Cubren Hoy, Semana y el modo cocina, sin recetas:
 
-| | D, cuaderno (`mocks/d-cuaderno.html`) | E, planilla (`mocks/e-planilla.html`) | F, ahora (`mocks/f-ahora.html`) |
+| | D, cuaderno (`d-cuaderno.html`) | E, planilla (`e-planilla.html`) | F, ahora (`f-ahora.html`) |
 | --- | --- | --- | --- |
 | Aspecto | Libro de recetas impreso: serif, filetes, casi sin color. | Herramienta densa: monoespaciada, grilla fina, un color de acento. | Tipografía suiza: letra grande, blanco y negro, un color para lo que pide acción. |
 | Acciones | Las palabras mismas. Clic en un plato lo cambia, y los verbos aparecen al pasar el mouse. | Teclado: flechas, escribir para poner una receta, una tecla por acción. La línea de abajo muestra las teclas. | Una acción por contexto, en una palabra. El resto queda en "más". |

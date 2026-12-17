@@ -27,7 +27,7 @@ La sesión sigue sola hasta terminar el trabajo pedido, paso tras paso, sin pedi
 - `scripts/fdc/`: la tabla de composición (`A30`). `foods.tsv` es la lista curada, y `table.py` escribe `generated/fdc-foods.json` desde los CSV de USDA FoodData Central, SR Legacy.
 - `lint/ast-grep/`: las reglas y sus casos. Las `ts-core-*` y `ts-effects-declared` las escribe `session-codeintel layers`. `lint/planted/` tiene los casos malos de los gates que no son ast-grep.
 - `docs/research/`: investigaciones que sostienen decisiones: `frontend-lane2.md` (cómo se arma el frontend), `estandarizacion-lane2.md` (layouts, componentes y catálogo) y `nutricion.md` (qué nutrición se trackea) y `planificadores.md` (cómo muestran la semana otras apps).
-- `mocks/`: mocks clickeables sin build, servidos con la configuración `mocks` de `.claude/launch.json`. `index.html` elige entre `g-flujos.html` (el último, desde `docs/flujos.md`), `d-cuaderno.html`, `e-planilla.html`, `f-ahora.html`, `c-mezcla.html` (la mezcla de A y B), `a-tablero.html`, `b-hoy.html` y el primero, `v1-grilla.html`. Los nuevos comparten datos y cálculos en `lib/modelo.js`, y G toma sus íconos de Lucide en `lib/iconos.js`.
+- `mocks/`: mocks clickeables sin build, servidos con la configuración `mocks` de `.claude/launch.json`. `index.html` lleva a `g-flujos.html`, el último, desde `docs/flujos.md`. Los anteriores se borraron y siguen en el historial (`docs/design.md`). G toma sus datos y cálculos de `lib/modelo.js`, y sus íconos de Lucide de `lib/iconos.js`.
 
 ## Intent
 

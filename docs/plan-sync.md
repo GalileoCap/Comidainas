@@ -142,6 +142,14 @@ La tanda 4 quedó hecha el 2026-12-17:
 - Salir del plan deja el dispositivo sin plan y vuelve a la primera vez. Los otros dispositivos lo siguen teniendo.
 - "Empezar de cero" avisa que borra en todos los dispositivos del plan, porque los borrados viajan.
 
+La tanda 5 quedó hecha el 2026-12-17, salvo lo que hace el owner, que está en `OWED.md`:
+
+- `scripts/deploy-server <host> <dir> [x86_64|aarch64]` compila un binario estático para Linux desde cualquier máquina (el devShell `deploy` del flake: un toolchain de fenix con la std de musl, y `cargo-zigbuild`), lo sube con el nombre cambiado, lo renombra y reinicia. Sale de 2,1 MB.
+- En el VPS, `keep` (cron cada 10 minutos y `@reboot`) lo levanta si no corre, y lo reinicia si pasa de 50 MB o `/health` no responde 204. Rota el log al pasar 1 MB.
+- `backup` (cron diario) copia la base con `comidainas-server backup`, que usa el backup de SQLite y no necesita `sqlite3` en el VPS. Guarda una copia por día de la semana.
+- Si la base vuelve de un respaldo, los dispositivos leen todo de nuevo y vuelven a subir lo que tienen, así no se pierde lo que cambió después del respaldo.
+- No corrió en Linux: el binario se compiló, pero el RSS sólo se midió en macOS.
+
 ## Decisiones de la sesión
 
 Cada una puede cambiar cuando el owner las mire.

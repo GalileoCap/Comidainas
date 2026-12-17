@@ -1,4 +1,5 @@
 //! Starts the server on the port and database the environment names, until SIGTERM or Ctrl-C.
+//! `comidainas-server backup <file>` copies the database to `<file>` instead, for the daily cron.
 
 use std::process::ExitCode;
 
@@ -30,6 +31,23 @@ async fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match args.as_slice() {
+        [] => {}
+        [command, dest] if command == "backup" => {
+            return match store.backup(dest) {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(e) => {
+                    eprintln!("comidainas-server: backup to {dest} failed: {e}");
+                    ExitCode::FAILURE
+                }
+            };
+        }
+        _ => {
+            eprintln!("usage: comidainas-server [backup <file>]");
+            return ExitCode::FAILURE;
+        }
+    }
     let listener = match TcpListener::bind(format!("127.0.0.1:{port}")).await {
         Ok(l) => l,
         Err(e) => {

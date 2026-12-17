@@ -77,6 +77,18 @@ impl Store {
         Ok(Self { db })
     }
 
+    /// Copies the database to `dest`, consistent even while the server writes it.
+    ///
+    /// Effects: reads the database, writes the file at `dest`.
+    pub fn backup(&self, dest: &str) -> Result<(), StoreError> {
+        self.db.backup(
+            rusqlite::MAIN_DB,
+            dest,
+            None::<fn(rusqlite::backup::Progress)>,
+        )?;
+        Ok(())
+    }
+
     /// A new, empty plan that `digest`'s token opens.
     ///
     /// Effects: writes the database.

@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS products (
   price REAL,
   list REAL,
   promo TEXT,
+  terms TEXT,
   fetched INTEGER,
   tried INTEGER,
   asked INTEGER,
@@ -88,17 +89,23 @@ impl From<rusqlite::Error> for StoreError {
     }
 }
 
-/// Adds the list price to a database made before the server kept it.
+/// The columns of `products` a database made before the server kept them lacks: the list price
+/// (A52) and what the promos ask (A53).
+const LATER_COLUMNS: [(&str, &str); 2] = [("list", "REAL"), ("terms", "TEXT")];
+
+/// Adds to a database made before them the columns it lacks.
 ///
 /// Effects: reads and writes the database.
-fn add_list_price(db: &Connection) -> Result<(), StoreError> {
-    let has: bool = db.query_row(
-        "SELECT count(*) > 0 FROM pragma_table_info('products') WHERE name = 'list'",
-        [],
-        |r| r.get(0),
-    )?;
-    if !has {
-        db.execute_batch("ALTER TABLE products ADD COLUMN list REAL")?;
+fn add_later_columns(db: &Connection) -> Result<(), StoreError> {
+    for (name, kind) in LATER_COLUMNS {
+        let has: bool = db.query_row(
+            "SELECT count(*) > 0 FROM pragma_table_info('products') WHERE name = ?1",
+            [name],
+            |r| r.get(0),
+        )?;
+        if !has {
+            db.execute_batch(&format!("ALTER TABLE products ADD COLUMN {name} {kind}"))?;
+        }
     }
     Ok(())
 }
@@ -114,7 +121,7 @@ impl Store {
     pub fn open(path: &str) -> Result<Self, StoreError> {
         let db = Connection::open(path)?;
         db.execute_batch(SCHEMA)?;
-        add_list_price(&db)?;
+        add_later_columns(&db)?;
         db.pragma_update(None, "cache_size", -CACHE_KIB)?;
         Ok(Self { db })
     }

@@ -1,0 +1,273 @@
+[
+  {
+    "productId": "729400",
+    "productName": "Fideos tallarines Matarazzo 500 grs",
+    "items": [
+      {
+        "measurementUnit": "un",
+        "sellers": [
+          {
+            "commertialOffer": {
+              "Price": 2199.0,
+              "ListPrice": 2199.0,
+              "AvailableQuantity": 99999,
+              "Teasers": [
+                {
+                  "<Name>k__BackingField": "Tarjeta Carrefour 15%",
+                  "<GeneralValues>k__BackingField": {},
+                  "<Conditions>k__BackingField": {
+                    "<MinimumQuantity>k__BackingField": 0,
+                    "<Parameters>k__BackingField": [
+                      {
+                        "<Name>k__BackingField": "RestrictionsBins",
+                        "<Value>k__BackingField": "507858,858110,858111,585274,538156,520225,539958,527061,898989"
+                      }
+                    ]
+                  },
+                  "<Effects>k__BackingField": {
+                    "<Parameters>k__BackingField": [
+                      {
+                        "<Name>k__BackingField": "PercentualDiscount",
+                        "<Value>k__BackingField": "15"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "<Name>k__BackingField": "Cuenta Digital Carrefour 15% Off Viernes",
+                  "<GeneralValues>k__BackingField": {},
+                  "<Conditions>k__BackingField": {
+                    "<MinimumQuantity>k__BackingField": 0,
+                    "<Parameters>k__BackingField": [
+                      {
+                        "<Name>k__BackingField": "RestrictionsBins",
+                        "<Value>k__BackingField": "223364"
+                      },
+                      {
+                        "<Name>k__BackingField": "MinInstallmentCount",
+                        "<Value>k__BackingField": "1"
+                      },
+                      {
+                        "<Name>k__BackingField": "MaxInstallmentCount",
+                        "<Value>k__BackingField": "1"
+                      }
+                    ]
+                  },
+                  "<Effects>k__BackingField": {
+                    "<Parameters>k__BackingField": [
+                      {
+                        "<Name>k__BackingField": "PercentualDiscount",
+                        "<Value>k__BackingField": "15"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "<Name>k__BackingField": "PROMO-2do al 70% Max 8 unidades Combinable MATARAZZO-Reg-2-70-Black18 al 27.12",
+                  "<GeneralValues>k__BackingField": {},
+                  "<Conditions>k__BackingField": {
+                    "<MinimumQuantity>k__BackingField": 2,
+                    "<Parameters>k__BackingField": []
+                  },
+                  "<Effects>k__BackingField": {
+                    "<Parameters>k__BackingField": []
+                  }
+                }
+              ],
+              "DiscountHighLight": []
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "productId": "690039",
+    "productName": "Fideos tirabuzones Carrefour classic 500 g.",
+    "items": [
+      {
+        "measurementUnit": "un",
+        "sellers": [
+          {
+            "commertialOffer": {
+              "Price": 1355.9,
+              "ListPrice": 1490.0,
+              "AvailableQuantity": 99999,
+              "Teasers": [
+                {
+                  "<Name>k__BackingField": "Tarjeta Carrefour 15%",
+                  "<GeneralValues>k__BackingField": {},
+                  "<Conditions>k__BackingField": {
+                    "<MinimumQuantity>k__BackingField": 0,
+                    "<Parameters>k__BackingField": [
+                      {
+                        "<Name>k__BackingField": "RestrictionsBins",
+                        "<Value>k__BackingField": "507858,858110,858111,585274,538156,520225,539958,527061,898989"
+                      }
+                    ]
+                  },
+                  "<Effects>k__BackingField": {
+                    "<Parameters>k__BackingField": [
+                      {
+                        "<Name>k__BackingField": "PercentualDiscount",
+                        "<Value>k__BackingField": "15"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "<Name>k__BackingField": "Cuenta Digital Carrefour 15% Off Viernes",
+                  "<GeneralValues>k__BackingField": {},
+                  "<Conditions>k__BackingField": {
+                    "<MinimumQuantity>k__BackingField": 0,
+                    "<Parameters>k__BackingField": [
+                      {
+                        "<Name>k__BackingField": "RestrictionsBins",
+                        "<Value>k__BackingField": "223364"
+                      },
+                      {
+                        "<Name>k__BackingField": "MinInstallmentCount",
+                        "<Value>k__BackingField": "1"
+                      },
+                      {
+                        "<Name>k__BackingField": "MaxInstallmentCount",
+                        "<Value>k__BackingField": "1"
+                      }
+                    ]
+                  },
+                  "<Effects>k__BackingField": {
+                    "<Parameters>k__BackingField": [
+                      {
+                        "<Name>k__BackingField": "PercentualDiscount",
+                        "<Value>k__BackingField": "15"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "DiscountHighLight": [
+                {
+                  "<Name>k__BackingField": "PROMO-Mi CRF -mfl-1-9-Dto de 9% Doble Precio"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "productId": "205793",
+    "productName": "Oblea de Arroz Gallo 20 Gr.",
+    "items": [
+      {
+        "measurementUnit": "un",
+        "sellers": [
+          {
+            "commertialOffer": {
+              "Price": 1800.0,
+              "ListPrice": 1800.0,
+              "AvailableQuantity": 179,
+              "Teasers": [
+                {
+                  "<Name>k__BackingField": "2x$2400",
+                  "<GeneralValues>k__BackingField": {},
+                  "<Conditions>k__BackingField": {
+                    "<MinimumQuantity>k__BackingField": 2,
+                    "<Parameters>k__BackingField": []
+                  },
+                  "<Effects>k__BackingField": {
+                    "<Parameters>k__BackingField": []
+                  }
+                }
+              ],
+              "DiscountHighLight": []
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "productId": "734786",
+    "productName": "Tostaditas arroz Quento cuatro queso 95 g.",
+    "items": [
+      {
+        "measurementUnit": "un",
+        "sellers": [
+          {
+            "commertialOffer": {
+              "Price": 2900.0,
+              "ListPrice": 2900.0,
+              "AvailableQuantity": 100,
+              "Teasers": [
+                {
+                  "<Name>k__BackingField": "Tarjeta Carrefour 15%",
+                  "<GeneralValues>k__BackingField": {},
+                  "<Conditions>k__BackingField": {
+                    "<MinimumQuantity>k__BackingField": 0,
+                    "<Parameters>k__BackingField": [
+                      {
+                        "<Name>k__BackingField": "RestrictionsBins",
+                        "<Value>k__BackingField": "507858,858110,858111,585274,538156,520225,539958,527061,898989"
+                      }
+                    ]
+                  },
+                  "<Effects>k__BackingField": {
+                    "<Parameters>k__BackingField": [
+                      {
+                        "<Name>k__BackingField": "PercentualDiscount",
+                        "<Value>k__BackingField": "15"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "<Name>k__BackingField": "Cuenta Digital Carrefour 15% Off Viernes",
+                  "<GeneralValues>k__BackingField": {},
+                  "<Conditions>k__BackingField": {
+                    "<MinimumQuantity>k__BackingField": 0,
+                    "<Parameters>k__BackingField": [
+                      {
+                        "<Name>k__BackingField": "RestrictionsBins",
+                        "<Value>k__BackingField": "223364"
+                      },
+                      {
+                        "<Name>k__BackingField": "MinInstallmentCount",
+                        "<Value>k__BackingField": "1"
+                      },
+                      {
+                        "<Name>k__BackingField": "MaxInstallmentCount",
+                        "<Value>k__BackingField": "1"
+                      }
+                    ]
+                  },
+                  "<Effects>k__BackingField": {
+                    "<Parameters>k__BackingField": [
+                      {
+                        "<Name>k__BackingField": "PercentualDiscount",
+                        "<Value>k__BackingField": "15"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "<Name>k__BackingField": "PROMO-2do al 70% Mi Crf Max 8 unidades Combinable QUENTO-Reg-2-70-Black18 al 27.12",
+                  "<GeneralValues>k__BackingField": {},
+                  "<Conditions>k__BackingField": {
+                    "<MinimumQuantity>k__BackingField": 2,
+                    "<Parameters>k__BackingField": []
+                  },
+                  "<Effects>k__BackingField": {
+                    "<Parameters>k__BackingField": []
+                  }
+                }
+              ],
+              "DiscountHighLight": []
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

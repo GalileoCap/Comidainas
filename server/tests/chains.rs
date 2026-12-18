@@ -11,6 +11,7 @@ use axum::body::Body;
 use axum::http::{HeaderValue, Request, StatusCode};
 use comidainas_server::chain_calls::refresh_one;
 use comidainas_server::chains::{Chain, Unit, products};
+use comidainas_server::deals::{Deal, Terms};
 use comidainas_server::fetch::Fetch;
 use comidainas_server::http::{Server, app};
 use comidainas_server::store::Store;
@@ -23,6 +24,8 @@ type Tried<T> = Result<T, Box<dyn Error>>;
 const VTEX_SEARCH: &[u8] = include_bytes!("fixtures/vtex-search.json");
 const COTO_SEARCH: &[u8] = include_bytes!("fixtures/coto-search.json");
 const COTO_PRODUCT: &[u8] = include_bytes!("fixtures/coto-product.json");
+const VTEX_PROMOS: &[u8] = include_bytes!("fixtures/vtex-promos.json");
+const COTO_PROMOS: &[u8] = include_bytes!("fixtures/coto-promos.json");
 
 #[test]
 fn a_vtex_answer_reads_its_shelf_price_and_its_teasers() {
@@ -33,13 +36,61 @@ fn a_vtex_answer_reads_its_shelf_price_and_its_teasers() {
     assert!((found[1].price - 3825.0).abs() < f64::EPSILON);
     assert!((found[1].list - 5100.0).abs() < f64::EPSILON);
     assert!((found[0].list - found[0].price).abs() < f64::EPSILON);
-    assert!(
-        found[1]
-            .promo
-            .as_deref()
-            .is_some_and(|p| p.starts_with("35% Off Tarjeta"))
-    );
+    // "35% Off Tarjeta Carrefour" asks for a bank's cards: the chains' discounts count those.
+    assert_eq!(found[1].promo, None);
+    assert_eq!(found[1].terms, Terms::default());
     assert_eq!(found[0].promo, None);
+}
+
+fn percent_near(d: Option<&Deal>, units: u32, percent: f64) -> bool {
+    d.is_some_and(|d| d.units == units && (d.percent - percent).abs() < 0.01)
+}
+
+#[test]
+fn a_vtex_promo_reads_as_units_and_the_sets_percent_with_the_card_it_needs() -> Tried<()> {
+    let found = products(Chain::Carrefour, VTEX_PROMOS);
+    let by = |id: &str| found.iter().find(|p| p.id == id).ok_or(format!("no {id}"));
+    let fideos = by("729400")?;
+    assert!(percent_near(fideos.terms.deal.as_ref(), 2, 35.0));
+    assert_eq!(fideos.terms.card, None);
+    assert_eq!(
+        fideos.promo.as_deref(),
+        Some("2do al 70% Max 8 unidades Combinable MATARAZZO")
+    );
+    let classic = by("690039")?;
+    assert_eq!(classic.terms.card.as_deref(), Some("Mi Carrefour"));
+    assert_eq!(classic.promo.as_deref(), Some("9% con Mi Carrefour"));
+    let oblea = by("205793")?;
+    let each = 2400.0 / 2.0;
+    assert!(percent_near(
+        oblea.terms.deal.as_ref(),
+        2,
+        (1.0 - each / oblea.price) * 100.0
+    ));
+    let quento = by("734786")?;
+    assert_eq!(
+        quento.terms.deal.as_ref().and_then(|d| d.card.as_deref()),
+        Some("Mi Carrefour")
+    );
+    Ok(())
+}
+
+#[test]
+fn a_coto_discount_that_asks_for_more_units_is_a_deal_and_none_adds_to_others() -> Tried<()> {
+    let found = products(Chain::Coto, COTO_PROMOS);
+    let by = |id: &str| found.iter().find(|p| p.id == id).ok_or(format!("no {id}"));
+    // "10%Dto" taking 2 at $1899.04 each: the shelf price stays $2225.
+    let sachet = by("00009955")?;
+    assert!((sachet.price - 2225.0).abs() < f64::EPSILON);
+    assert!(percent_near(
+        sachet.terms.deal.as_ref(),
+        2,
+        (1.0 - 1899.04 / 2225.0) * 100.0
+    ));
+    assert!(sachet.terms.alone);
+    let three = by("00257444")?;
+    assert!(percent_near(three.terms.deal.as_ref(), 3, 33.33));
+    Ok(())
 }
 
 #[test]
@@ -140,6 +191,7 @@ async fn a_product_asked_for_is_fetched_once_and_answered_from_then_on() -> Trie
     assert_eq!(then["prices"][0]["name"], "Acelga X Uni");
     assert_eq!(then["prices"][0]["unit"], "un");
     assert_eq!(then["prices"][0]["promo"], "15%Dto");
+    assert_eq!(then["prices"][0]["alone"], true);
     assert!(then["prices"][0]["list"].as_f64() > then["prices"][0]["price"].as_f64());
 
     let (status, found) = call(

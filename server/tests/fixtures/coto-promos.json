@@ -1,0 +1,36 @@
+{
+  "records": [
+    {
+      "records": [
+        {
+          "attributes": {
+            "product.repositoryId": ["prod00257444"],
+            "product.displayName": ["Leche Larga Vida Descremada LAS TRES NIÑAS 1l"],
+            "product.unidades.esPesable": ["0"],
+            "sku.activePrice": ["2980.000000"],
+            "product.dtoDescuentos": [
+              "[{\"id\":\"40255946\",\"textoVigencia\":\" \",\"textoPrecioRegular\":\"Precio Contado: $2980\",\"precioRegular\":\"\",\"textoDescuento\":\"3x2\",\"precioDescuento\":\"$1986.77c/u\",\"precioDesc\":\"1986.77\",\"precioDescTextoAdicional\":\"c/u\",\"imagenDescuento\":\" \",\"comentarios\":\" No acumulable con otras promos\",\"textoLlevando\":\"Llevando 3\"}]"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "records": [
+        {
+          "attributes": {
+            "product.repositoryId": ["prod00009955"],
+            "product.displayName": [
+              "Leche Parcialmente Descremada Liviana LA SERENISIMA Sachet 1l"
+            ],
+            "product.unidades.esPesable": ["0"],
+            "sku.activePrice": ["2225.000000"],
+            "product.dtoDescuentos": [
+              "[{\"id\":\"40255308\",\"textoVigencia\":\" \",\"textoPrecioRegular\":\"Precio Contado: $2225\",\"precioRegular\":\"\",\"textoDescuento\":\"10%Dto\",\"precioDescuento\":\"$1899.04c/u\",\"precioDesc\":\"1899.04\",\"precioDescTextoAdicional\":\"c/u\",\"imagenDescuento\":\" \",\"comentarios\":\" No acumulable con otras promos\",\"textoLlevando\":\"Llevando 2\"}]"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

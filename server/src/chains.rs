@@ -5,6 +5,11 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::deals::{
+    Deal, MI_CARREFOUR, Terms, at_each, better, carrefour_code, carrefour_words, deal,
+    needs_mi_carrefour, written_deal,
+};
+
 /// A chain whose prices the server fetches, as the app names it in `CHAINS`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -99,6 +104,9 @@ pub struct Product {
     /// The shelf promos as the store writes them, such as "2do al 70% Max 8 unidades".
     #[serde(skip_serializing_if = "Option::is_none")]
     pub promo: Option<String>,
+    /// What the promos ask: a card, a quantity, and whether they add to a payment's discount (A53).
+    #[serde(flatten)]
+    pub terms: Terms,
 }
 
 /// The longest search, in characters.
@@ -172,9 +180,46 @@ pub fn products(chain: Chain, body: &[u8]) -> Vec<Product> {
     out
 }
 
+/// A VTEX promo's name.
+fn teaser_name(t: &Value) -> Option<&str> {
+    t.get("<Name>k__BackingField")
+        .or_else(|| t.get("Name"))
+        .and_then(Value::as_str)
+}
+
+/// Whether a VTEX promo asks for a way to pay, as a bank's cards by their first digits. The
+/// chains' discounts (A52) count those, by the chain's page of discounts.
+fn asks_payment(t: &Value) -> bool {
+    t.get("<Conditions>k__BackingField")
+        .or_else(|| t.get("Conditions"))
+        .and_then(|c| {
+            c.get("<Parameters>k__BackingField")
+                .or_else(|| c.get("Parameters"))
+        })
+        .and_then(Value::as_array)
+        .is_some_and(|ps| !ps.is_empty())
+}
+
+/// A VTEX promo by quantity, read from Carrefour's code or from the words. One that asks for a way
+/// to pay or holds only online is left out.
+fn vtex_deal(t: &Value, price: f64) -> Option<Deal> {
+    let name = teaser_name(t)?;
+    if asks_payment(t) || name.to_lowercase().contains("online") {
+        return None;
+    }
+    let (units, percent) =
+        carrefour_code(name).or_else(|| written_deal(carrefour_words(name), price))?;
+    deal(
+        units,
+        percent,
+        needs_mi_carrefour(name).then_some(MI_CARREFOUR),
+    )
+}
+
 /// A VTEX product: its first item, sold by its first seller. `Price` already has the shelf
-/// discount, and the teasers are promos with conditions, such as a card or a second unit. One out
-/// of stock has a price that means nothing, as $332 for a kilo of chicken, and is left out.
+/// discount, which in Carrefour may need its card ("Mi CRF … Doble Precio"). The teasers are
+/// promos with conditions, such as a card or a second unit. One out of stock has a price that
+/// means nothing, as $332 for a kilo of chicken, and is left out.
 fn vtex_product(p: &Value) -> Option<Product> {
     let item = p.get("items")?.get(0)?;
     let offer = item.get("sellers")?.get(0)?.get("commertialOffer")?;
@@ -187,19 +232,40 @@ fn vtex_product(p: &Value) -> Option<Product> {
         .get("ListPrice")
         .and_then(Value::as_f64)
         .map_or(price, |l| l.max(price));
-    let teasers: Vec<&str> = offer
-        .get("Teasers")
-        .and_then(Value::as_array)
-        .map(|ts| {
-            ts.iter()
-                .filter_map(|t| {
-                    t.get("<Name>k__BackingField")
-                        .or_else(|| t.get("Name"))
-                        .and_then(Value::as_str)
-                })
-                .collect()
-        })
-        .unwrap_or_default();
+    let listed = |key: &str| -> Vec<&Value> {
+        offer
+            .get(key)
+            .and_then(Value::as_array)
+            .map(|ts| ts.iter().collect())
+            .unwrap_or_default()
+    };
+    let teasers = listed("Teasers");
+    let highlights = listed("DiscountHighLight");
+    let card = (price < list
+        && highlights
+            .iter()
+            .filter_map(|t| teaser_name(t))
+            .any(needs_mi_carrefour))
+    .then(|| MI_CARREFOUR.to_owned());
+    let best = teasers
+        .iter()
+        .fold(None, |best, t| better(best, vtex_deal(t, price)));
+    let card_words = card
+        .as_ref()
+        .map(|c| format!("{:.0}% con {c}", (1.0 - price / list) * 100.0));
+    let words: Vec<&str> = card_words
+        .as_deref()
+        .into_iter()
+        .chain(
+            highlights
+                .iter()
+                .chain(teasers.iter())
+                .filter(|t| !asks_payment(t))
+                .filter_map(|t| teaser_name(t))
+                .filter(|n| !(card_words.is_some() && n.contains("-mfl-")))
+                .map(carrefour_words),
+        )
+        .collect();
     Some(Product {
         id: p.get("productId")?.as_str()?.to_owned(),
         name: p.get("productName")?.as_str()?.trim().to_owned(),
@@ -210,13 +276,23 @@ fn vtex_product(p: &Value) -> Option<Product> {
         },
         price,
         list,
-        promo: promo_text(teasers.iter().map(|t| t.trim())),
+        promo: promo_text(words.into_iter()),
+        terms: Terms {
+            card,
+            deal: best,
+            alone: false,
+        },
     })
 }
 
-/// The promos joined, or none when there is none.
+/// The promos joined, each once, or none when there is none.
 fn promo_text<'a>(texts: impl Iterator<Item = &'a str>) -> Option<String> {
-    let joined: Vec<&str> = texts.filter(|t| !t.is_empty()).collect();
+    let mut joined: Vec<&str> = Vec::new();
+    for t in texts.map(str::trim).filter(|t| !t.is_empty()) {
+        if !joined.contains(&t) {
+            joined.push(t);
+        }
+    }
     (!joined.is_empty()).then(|| joined.join(" · "))
 }
 
@@ -247,9 +323,19 @@ fn attribute<'a>(a: &'a Value, key: &str) -> Option<&'a str> {
     a.get(key)?.get(0)?.as_str()
 }
 
-/// A Coto product from a record's attributes. A discount written "N%Dto" needs no condition, and
-/// its price is what is paid. The rest, such as a second unit at half, are promos. A record with
-/// no discounts, or with ones that do not read, has none.
+/// How many units a Coto discount asks to take, from "Llevando 3": one when it does not say.
+fn coto_units(d: &Value) -> u32 {
+    d.get("textoLlevando")
+        .and_then(Value::as_str)
+        .and_then(|t| t.trim().strip_prefix("Llevando"))
+        .and_then(|n| n.trim().parse().ok())
+        .unwrap_or(1)
+}
+
+/// A Coto product from a record's attributes. A discount written "N%Dto" of one unit needs no
+/// condition, and its price is what is paid. One that asks to take more units, such as "70% 2da"
+/// or "10%Dto" taking 2, is a deal, at the price per unit it writes. Coto writes that its promos
+/// do not add to others. A record with no discounts, or with ones that do not read, has none.
 fn coto_product(a: &Value) -> Option<Product> {
     let id = attribute(a, "product.repositoryId")?.strip_prefix("prod")?;
     let list: f64 = attribute(a, "sku.activePrice")?.parse().ok()?;
@@ -258,6 +344,8 @@ fn coto_product(a: &Value) -> Option<Product> {
         .unwrap_or_default();
     let mut price = list;
     let mut promos = Vec::new();
+    let mut sets: Vec<(u32, f64)> = Vec::new();
+    let mut alone = false;
     for d in &discounts {
         let Some(text) = d
             .get("textoDescuento")
@@ -270,14 +358,27 @@ fn coto_product(a: &Value) -> Option<Product> {
             continue;
         }
         promos.push(text);
+        alone |= d
+            .get("comentarios")
+            .and_then(Value::as_str)
+            .is_some_and(|c| c.to_lowercase().contains("no acumulable"));
         let paid = d
             .get("precioDesc")
             .and_then(Value::as_str)
             .and_then(|s| s.parse::<f64>().ok());
-        if let (true, Some(paid)) = (unconditional(text), paid) {
-            price = price.min(paid);
+        let units = coto_units(d);
+        match paid {
+            Some(paid) if units > 1 => sets.push((units, paid)),
+            Some(paid) if unconditional(text) => price = price.min(paid),
+            _ => {}
         }
     }
+    let best = sets.into_iter().fold(None, |best, (units, each)| {
+        better(
+            best,
+            at_each(units, each, price).and_then(|(u, p)| deal(u, p, None)),
+        )
+    });
     let weighed = attribute(a, "product.unidades.esPesable") == Some("1");
     Some(Product {
         id: id.to_owned(),
@@ -286,6 +387,11 @@ fn coto_product(a: &Value) -> Option<Product> {
         price: Some(price).filter(|p| *p > 0.0)?,
         list,
         promo: promo_text(promos.into_iter()),
+        terms: Terms {
+            card: None,
+            deal: best,
+            alone,
+        },
     })
 }
 

@@ -1,6 +1,6 @@
 // Semana: un día por fila, con lo que se compra y se cocina al lado de lo que se come, las
 // propuestas del recomendador, la nutrición de la semana y el cajón de recetas para arrastrar a
-// un día.
+// un día. El encabezado dice cuánto salen las compras que faltan de la semana.
 
 import { CheckIcon, CookingPotIcon, TriangleAlertIcon } from "lucide-react"
 import { useMemo, useState } from "react"
@@ -11,13 +11,23 @@ import { NutritionSection } from "@/components/week/nutrition"
 import { holes, missingPlates } from "@/core/batches"
 import { addDays, type Day, weekOf } from "@/core/days"
 import { acceptAll, discardAll } from "@/core/edits"
-import { span } from "@/core/format"
+import { money, span } from "@/core/format"
 import { goalName, weekGoals } from "@/core/goals"
 import type { Cooking, Plan } from "@/core/model"
 import { another, canPropose, proposalKey, propose } from "@/core/recommend"
+import { tripsCost } from "@/core/trip-stores"
 import { useKeys } from "@/effects/keys"
 import { go } from "@/effects/location"
 import { act, notify } from "@/effects/store"
+
+/** What the week's trips from today on cost, when the plan has stores and something has a price. */
+function weekSpend(plan: Plan, today: Day, start: Day): string {
+  if (Object.keys(plan.stores).length === 0) return ""
+  const end = addDays(start, 6)
+  if (end < today) return ""
+  const cost = tripsCost(plan, today, start < today ? today : start, end)
+  return cost.total > 0 ? ` · compras por unos ${money(cost.total)}` : ""
+}
 
 /** What "Otra" has already offered for each day, so it does not offer them again. */
 type Seen = Readonly<Record<Day, readonly string[]>>
@@ -93,12 +103,13 @@ export function WeekView({
       press: () => setDrawer(!drawer),
     },
   ]
+  const spend = weekSpend(plan, today, start)
   return (
     <Page
       wide
       header={{
         title: "Semana",
-        subtitle: span(start, addDays(start, 6)),
+        subtitle: `${span(start, addDays(start, 6))}${spend}`,
         paging: {
           prev: "Semana anterior",
           next: "Semana siguiente",

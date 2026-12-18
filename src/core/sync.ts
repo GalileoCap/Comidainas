@@ -21,7 +21,15 @@ export type Change = { readonly key: string; readonly value: unknown; readonly d
 export type Stored = Change & { readonly stamp: Stamp }
 
 /** Fields that are one record each. */
-const WHOLE = ["noShopWeekdays", "noCookDays", "eaters", "utensils", "snacks", "goals"] as const
+const WHOLE = [
+  "noShopWeekdays",
+  "noCookDays",
+  "eaters",
+  "utensils",
+  "snacks",
+  "goals",
+  "extraTrip",
+] as const
 /** Fields keyed by id, one record per key. */
 const MAPS = [
   "ingredients",

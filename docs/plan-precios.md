@@ -30,7 +30,7 @@ Una ida pasa a ser un día y un local. La lista elige, para cada cosa, la ida do
 
 ## 6a: locales y precios a mano
 
-1. Configuración, Compras: los locales, con su nombre y su cadena, y cuál es el principal. Sin locales, la app sigue como hoy.
+1. Configuración, Plan: los locales, con su nombre y su cadena, y cuál es el principal. Sin locales, la app sigue como hoy.
 2. Al tildar un ítem, además de la cantidad comprada (`A43`), se puede poner lo que se pagó y dónde. El local de entrada es el de la ida. Queda como el precio de ese local, por unidad del ingrediente.
 3. La ficha del ingrediente muestra el último precio en cada local, con su fecha, y deja corregirlo.
 4. La lista muestra cuánto sale cada ida y la semana, con lo que tiene precio, y cuántas cosas no tienen.
@@ -39,7 +39,6 @@ La tanda quedó hecha el 2026-12-17 (`A46`):
 
 - Los locales están en Configuración, Plan.
 - Al tildar, "¿Cuánto pagaste?" abre una ventana con lo pagado en total y el local. Ofrece primero el local del último precio del ingrediente, y si no hay, el principal.
-- Hasta 6b, cada ida se calcula con el precio del local principal, o con el último de cualquier local. El total de la semana llega con 6b, cuando cada ida tenga su local.
 - Un ingrediente que pasa a una unidad que no convierte pierde sus precios.
 
 ## 6b: dónde y cuándo
@@ -47,13 +46,20 @@ La tanda quedó hecha el 2026-12-17 (`A46`):
 1. Las idas son (día, local). La búsqueda es exhaustiva, porque el tamaño es chico: hasta 7 días, pocos locales y pocas idas por semana.
    - Primero, los días: los conjuntos de días con la cantidad mínima de idas que cubre todo, como hoy (`A6`), y además los que tienen una más.
    - Después, en cada día, qué locales: cada cosa va al local más barato del día entre los elegidos, o a una ida anterior dentro de su ventana si ahí sale menos.
-2. Una ida de más, sea otro día u otro local el mismo día, se acepta sólo si ahorra más que un monto que el owner pone en Configuración ("Una ida más tiene que ahorrar al menos"). De entrada son $3.000.
+2. Una ida de más, sea otro día u otro local el mismo día, se acepta sólo si ahorra más que un monto que el owner pone en Configuración. De entrada son $3.000.
 3. Entre dos opciones con el mismo costo gana la que compra más tarde, que es la más fresca, como hoy.
 4. La lista muestra el ahorro frente a comprar todo en el local principal con las mismas idas. Es la medida de `O8`.
 
+La tanda quedó hecha el 2026-12-17 (`A46`), sólo con los locales. Los días siguen siendo los de `A6`: sin descuentos por día, comprar algo otro día no cambia su precio. Los días se vuelven a elegir en 6c.
+
+- `src/core/trip-stores.ts` prueba cada conjunto de locales de cada día, siempre que haya hasta 8 locales además del principal; con más, sólo pares. Un local vende lo que tiene precio ahí, y el principal vende todo: lo que no tiene precio ahí lo cuenta al precio más barato de otro local, así no gana ni pierde por eso.
+- La lista agrupa por local cuando la ida va a más de uno, con lo que sale cada parte. Abajo dice lo que sale la ida, cuánto menos que todo en el principal y cuántas cosas no tienen precio.
+- El encabezado de la Semana dice cuánto salen las compras que faltan.
+- "Otro local en la misma ida ahorra al menos" está en Locales, con $3.000 de entrada.
+
 ## 6c: descuentos
 
-1. Configuración, Compras: los medios de pago del owner, por nombre (un banco, una billetera).
+1. Configuración, Plan, Locales: los medios de pago del owner, por nombre (un banco, una billetera).
 2. Un descuento es un local o una cadena, los días de la semana, un medio de pago, un porcentaje, un tope de reintegro (por compra, por semana o por mes), hasta cuándo vale y, opcionalmente, sólo un grupo de alimentos (carnes, verduras). Se cargan a mano: no hay una fuente que se pueda leer sola ([`research/precios.md`](research/precios.md)).
 3. Sólo cuentan los descuentos de los medios de pago del owner. La elección de 6b los aplica a la ida de ese día y local, hasta el tope. Uno vencido se muestra tachado hasta que se borra.
 

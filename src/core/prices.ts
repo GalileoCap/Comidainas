@@ -8,7 +8,6 @@ import {
   ingredientId,
   nextId,
   type Plan,
-  type Price,
   type Store,
   type StoreId,
   storeId,
@@ -132,43 +131,6 @@ export function scalePrices(plan: Plan, ing: IngredientId, k: number): Plan {
 }
 
 /**
- * What one of a food's unit costs for the list before it picks a store for each trip: at the main
- * store, or else the latest price at any store.
- */
-export function priceOf(plan: Plan, ing: IngredientId): Price | undefined {
-  const main = mainStore(plan)
-  const atMain = main === undefined ? undefined : plan.prices[priceKey(ing, main)]
-  if (atMain !== undefined) return atMain
-  const latest = latestPrice(plan, ing)
-  return latest === undefined ? undefined : latest[1]
-}
-
-/** A food's latest price, with the store it is from. */
-export function latestPrice(plan: Plan, ing: IngredientId): readonly [StoreId, Price] | undefined {
-  const hit = Object.entries(plan.prices)
-    .filter(([k]) => priceParts(k)[0] === ing)
-    .toSorted(([, a], [, b]) => b.day.localeCompare(a.day))[0]
-  return hit === undefined ? undefined : [priceParts(hit[0])[1], hit[1]]
-}
-
-/** What a list of amounts costs, and how many of them have no price. */
-export type Cost = { readonly total: number; readonly unpriced: number }
-
-export function costOf(
-  plan: Plan,
-  items: readonly { readonly ingredient: IngredientId; readonly amount: number }[],
-): Cost {
-  let total = 0
-  let unpriced = 0
-  for (const it of items) {
-    const p = priceOf(plan, it.ingredient)
-    if (p === undefined) unpriced++
-    else total += p.perUnit * it.amount
-  }
-  return { total, unpriced }
-}
-
-/**
  * What a ticked item cost in all at a store, kept as the price of one of its unit from what the
  * tick bought. An item ticked with nothing bought keeps no price.
  */
@@ -209,3 +171,6 @@ export function pricedPer(food: Food): { readonly unit: string; readonly k: numb
   if (food.unit === "ml") return { unit: "l", k: 1000 }
   return { unit: food.unit, k: 1 }
 }
+
+/** What one more store on a trip has to save, in pesos. */
+export const setExtraTrip = (plan: Plan, pesos: number): Plan => ({ ...plan, extraTrip: pesos })

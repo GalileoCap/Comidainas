@@ -4,8 +4,8 @@ from: [O8]
 source: owner
 status: decided 2026-12-17
 kind: behaviour
-implemented_by: [docs/plan-precios.md, src/core/prices.ts, src/core/decode-prices.ts, src/components/settings/stores.tsx, src/components/settings/price-fields.tsx, src/components/shopping-list.tsx]
-proven_by: [src/core/prices.test.ts]
+implemented_by: [docs/plan-precios.md, src/core/prices.ts, src/core/decode-prices.ts, src/components/settings/stores.tsx, src/components/settings/price-fields.tsx, src/components/shopping-list.tsx, src/core/trip-stores.ts, src/views/week.tsx]
+proven_by: [src/core/prices.test.ts, src/core/trip-stores.test.ts]
 supersedes: []
 ---
 

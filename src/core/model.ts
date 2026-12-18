@@ -282,6 +282,8 @@ export type Plan = {
   readonly stores: Readonly<Record<StoreId, Store>>
   /** What a food last cost at a store, as `ingredient|store` (A46). */
   readonly prices: Readonly<Record<string, Price>>
+  /** What going to one more store on a trip has to save, in pesos (A46). */
+  readonly extraTrip: number
 }
 
 /** The supermarket chains whose prices the server may fetch (A50). */
@@ -373,6 +375,9 @@ export const NO_STOCK: Plan["stock"] = {}
 /** Nothing said of any ingredient that lasts. */
 export const NO_LASTING: Plan["lasting"] = {}
 
+/** What one more store on a trip has to save when the owner has not said. */
+export const EXTRA_TRIP = 3000
+
 /** No store. */
 export const NO_STORES: Plan["stores"] = {}
 
@@ -402,6 +407,7 @@ export const emptyPlan = (device: string): Plan => ({
   lasting: NO_LASTING,
   stores: NO_STORES,
   prices: NO_PRICES,
+  extraTrip: EXTRA_TRIP,
 })
 
 /**

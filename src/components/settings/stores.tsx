@@ -1,5 +1,6 @@
 // Where the owner shops, as Configuración edits it (A46): each store with its name, its chain and
-// whether it is the main one, which gets what has no price anywhere.
+// whether it is the main one, which gets what has no price anywhere, and what one more store on a
+// trip has to save.
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { CHAIN_NAME } from "@/core/format"
@@ -12,12 +13,21 @@ import {
   renameStore,
   type StoreNameError,
   setChain,
+  setExtraTrip,
   storesInOrder,
 } from "@/core/prices"
 import type { Result } from "@/core/result"
 import { act, notify } from "@/effects/store"
-import { Chip, CommitField, LinkButton, type Option, SelectField, TextField } from "../controls"
-import { Explain } from "../layout"
+import {
+  Chip,
+  CommitField,
+  LinkButton,
+  NumberField,
+  type Option,
+  SelectField,
+  TextField,
+} from "../controls"
+import { Explain, Form, FormLine } from "../layout"
 import { ADD_ROW, LIST_COLUMN } from "../shared-looks"
 
 /** What the chain select says of a store of no chain. */
@@ -100,6 +110,20 @@ export function StoreList({ plan }: { readonly plan: Plan }) {
           Agregar
         </Button>
       </form>
+      {stores.length > 1 && (
+        <Form>
+          <FormLine label="Otro local en la misma ida">
+            ahorra al menos $
+            <NumberField
+              label="Lo que tiene que ahorrar otro local en la misma ida"
+              value={plan.extraTrip}
+              min={0}
+              className="w-24"
+              onValue={(n) => act((p) => setExtraTrip(p, n))}
+            />
+          </FormLine>
+        </Form>
+      )}
     </div>
   )
 }

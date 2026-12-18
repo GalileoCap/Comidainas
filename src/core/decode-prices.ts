@@ -1,6 +1,14 @@
 // The file decoder's part for the stores and the prices (A46). A file written before them has none.
-import { Bad, day, obj, oneOf, optional, positive, record, str } from "./decode"
-import { CHAINS, NO_PRICES, NO_STORES, type Plan, type Price, type Store } from "./model"
+import { amountOf, Bad, day, obj, oneOf, optional, positive, record, str } from "./decode"
+import {
+  CHAINS,
+  EXTRA_TRIP,
+  NO_PRICES,
+  NO_STORES,
+  type Plan,
+  type Price,
+  type Store,
+} from "./model"
 
 function store(v: unknown, at: string): Store | Bad {
   const o = obj(v, at)
@@ -32,3 +40,6 @@ function price(v: unknown, at: string): Price | Bad {
 
 export const pricesOf = (v: unknown): Plan["prices"] | Bad =>
   v === undefined ? NO_PRICES : record(v, "prices", price)
+
+export const extraTripOf = (v: unknown): number | Bad =>
+  v === undefined ? EXTRA_TRIP : amountOf(v, "extraTrip")

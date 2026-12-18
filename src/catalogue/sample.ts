@@ -198,12 +198,17 @@ export function samplePlan(today: Day): Plan {
     // The oil ran out yesterday, and the provenzal runs out in five days (A44).
     lasting: { [ingredientId("aceite")]: { said: "out", day: addDays(today, -1) } },
     purchases: { [boughtKey(addDays(today, -2), ingredientId("banana"))]: 6 },
-    // Two stores, the chain the main one, with a few prices (A46).
+    // Two stores, the chain the main one, with a few prices (A46). The spinach saves enough at
+    // the greengrocer's to split today's trip.
     stores: {
       [storeId("s1")]: { name: "Coto", chain: "coto", main: true },
       [storeId("s2")]: { name: "Verdulería" },
     },
     prices: {
+      [priceKey(ingredientId("espinaca"), storeId("s1"))]: {
+        perUnit: 2500,
+        day: addDays(today, -6),
+      },
       [priceKey(ingredientId("espinaca"), storeId("s2"))]: {
         perUnit: 1200,
         day: addDays(today, -3),

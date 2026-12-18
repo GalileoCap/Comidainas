@@ -33,7 +33,8 @@ async fn fetch(server: &Server, url: String) -> Result<Vec<u8>, Failure> {
 }
 
 /// `POST /chain/search`: the products of a chain's store that match the words, with their prices,
-/// which the server keeps.
+/// which the server keeps. The same words within a day are answered from what the server kept,
+/// so two devices searching for the plan's foods call the store once.
 ///
 /// Effects: reads the clock and the database, calls the network, writes the database.
 pub async fn search(
@@ -43,10 +44,19 @@ pub async fn search(
 ) -> Result<Json<Found>, Failure> {
     let token = token_of(&headers)?;
     let (chain, q) = search_request(&body).ok_or(Refusal::Malformed)?;
-    lock(&server)?.open_plan(&token.digest())?;
+    {
+        let store = lock(&server)?;
+        store.open_plan(&token.digest())?;
+        if let Some(found) = store.searched_before(chain, &q, now()?)? {
+            return Ok(Json(Found { products: found }));
+        }
+    }
     let answer = fetch(&server, search_url(chain, &q)).await?;
     let found = products(chain, &answer);
-    lock(&server)?.found(chain, &found, now()?)?;
+    let at = now()?;
+    let mut store = lock(&server)?;
+    store.found(chain, &found, at)?;
+    store.searched(chain, &q, &found, at)?;
     Ok(Json(Found { products: found }))
 }
 

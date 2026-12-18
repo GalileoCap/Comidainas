@@ -3,13 +3,13 @@
 import { amountOf, Bad, day, obj, oneOf, optional, positive, record, str } from "./decode"
 import {
   CHAINS,
-  type ChainProduct,
   EXTRA_TRIP,
   NO_PRICES,
   NO_PRODUCTS,
   NO_STORES,
   type Plan,
   type Price,
+  type ProductTie,
   type Store,
 } from "./model"
 
@@ -52,9 +52,10 @@ function price(v: unknown, at: string): Price | Bad {
 export const pricesOf = (v: unknown): Plan["prices"] | Bad =>
   v === undefined ? NO_PRICES : record(v, "prices", price)
 
-function product(v: unknown, at: string): ChainProduct | Bad {
+function product(v: unknown, at: string): ProductTie | Bad {
   const o = obj(v, at)
   if (o instanceof Bad) return o
+  if (o["none"] !== undefined) return o["none"] === true ? NONE : new Bad(`${at}.none`)
   const id = str(o["id"], `${at}.id`)
   const name = str(o["name"], `${at}.name`)
   const size = positive(o["size"], `${at}.size`)
@@ -63,6 +64,8 @@ function product(v: unknown, at: string): ChainProduct | Bad {
   if (size instanceof Bad) return size
   return { id, name, size }
 }
+
+const NONE: ProductTie = { none: true }
 
 export const productsOf = (v: unknown): Plan["products"] | Bad =>
   v === undefined ? NO_PRODUCTS : record(v, "products", product)

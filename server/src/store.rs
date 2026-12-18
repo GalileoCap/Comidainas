@@ -38,6 +38,13 @@ CREATE TABLE IF NOT EXISTS products (
   asked INTEGER,
   PRIMARY KEY (chain, id)
 ) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS searches (
+  chain TEXT NOT NULL,
+  q TEXT NOT NULL,
+  ids TEXT NOT NULL,
+  fetched INTEGER NOT NULL,
+  PRIMARY KEY (chain, q)
+) WITHOUT ROWID;
 ";
 
 /// `SQLite`'s page cache, in KiB. Its default is 2 MB, and the server has 50 MB in all.

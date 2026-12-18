@@ -159,7 +159,7 @@ export function scalePrices(plan: Plan, ing: IngredientId, k: number): Plan {
   const products = Object.fromEntries(
     Object.entries(plan.products).map(([key, p]) => [
       key,
-      productParts(key)?.[0] === ing ? { ...p, size: p.size * k } : p,
+      productParts(key)?.[0] === ing && "size" in p ? { ...p, size: p.size * k } : p,
     ]),
   )
   return { ...plan, prices, products }

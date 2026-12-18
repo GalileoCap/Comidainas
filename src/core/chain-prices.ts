@@ -11,6 +11,7 @@ import {
   type IngredientId,
   type Plan,
   type Price,
+  type ProductTie,
   storeId,
 } from "./model"
 import { priceKey, priceParts, productKey, productParts } from "./prices"
@@ -94,8 +95,8 @@ function writtenUnit(w: string): string {
 
 /**
  * How many of the food's own unit one of the product's unit holds, when that can be told: a kilo
- * in the food's unit, the weight or the volume the name writes, or one for a food counted in
- * pieces sold by the piece, to two decimals. Undefined when it cannot, and the owner says it.
+ * in the food's unit, the weight or the volume the name writes, or for a food counted in pieces
+ * the pieces the name writes, else one, to two decimals. Undefined when it cannot, and the owner says it.
  */
 export function guessSize(
   food: Food,
@@ -113,8 +114,17 @@ export function guessSize(
       ? null
       : inOwnUnit(food, Number(n.replace(",", ".")), writtenUnit(unit))
   if (own !== null) return rounded(own)
-  return weighsItself(food.unit) ? undefined : 1
+  if (weighsItself(food.unit)) return undefined
+  const count = WRITTEN_COUNT.exec(product.name)?.[1] ?? WRITTEN_PIECES.exec(product.name)?.[1]
+  return count === undefined ? 1 : Number(count)
 }
+
+/** How many pieces a pack holds, written as "x 12" or "x12". */
+const WRITTEN_COUNT =
+  /\bx\s*(\d+)\b(?!\s*[.,]?\d*\s*(?:kgs?|kilos?|grs?|gramos|g|ml|cc|lts?|litros?|l)\b)/i
+
+/** How many pieces a pack holds, written as "6 un" or "12 unidades". */
+const WRITTEN_PIECES = /\b(\d+)\s*(?:u|un|uni|unid|unidades)\b/i
 
 const HUNDREDTHS = 100
 
@@ -149,6 +159,8 @@ function putChainPrice(
   return prices === plan.prices ? plan : { ...plan, prices }
 }
 
+const NO_PRODUCT: ProductTie = { none: true }
+
 const chainPrice = (p: Pick<ChainItem, "price" | "promo">, size: number, day: Day) => ({
   perUnit: p.price / size,
   day,
@@ -171,9 +183,12 @@ export function linkProduct(
   return putChainPrice({ ...plan, products }, ing, chain, chainPrice(product, size, day))
 }
 
-/** The food tied to no product of the chain, and its prices from the chain gone. */
+/**
+ * The food tied to no product of the chain, and its prices from the chain gone. The app does not
+ * tie it again by itself (A51): the owner said that product was not it.
+ */
 export function unlinkProduct(plan: Plan, ing: IngredientId, chain: Chain): Plan {
-  const { [productKey(ing, chain)]: _gone, ...products } = plan.products
+  const products = { ...plan.products, [productKey(ing, chain)]: NO_PRODUCT }
   const stores = new Set<string>(storesOf(plan, chain))
   const prices = Object.fromEntries(
     Object.entries(plan.prices).filter(([k, p]) => {
@@ -192,7 +207,7 @@ export function wantedProducts(plan: Plan): readonly WantedProduct[] {
   const seen = new Map<string, WantedProduct>()
   for (const [k, p] of Object.entries(plan.products)) {
     const parts = productParts(k)
-    if (parts === undefined || !chains.has(parts[1])) continue
+    if (parts === undefined || !chains.has(parts[1]) || "none" in p) continue
     seen.set(`${parts[1]}|${p.id}`, { chain: parts[1], id: p.id })
   }
   return [...seen.values()]
@@ -211,7 +226,7 @@ export function takeChainPrices(
   let out = plan
   for (const [k, product] of Object.entries(plan.products)) {
     const parts = productParts(k)
-    if (parts === undefined) continue
+    if (parts === undefined || "none" in product) continue
     const [ing, chain] = parts
     const p = byProduct.get(`${chain}|${product.id}`)
     if (p === undefined) continue

@@ -288,8 +288,8 @@ export type Plan = {
   readonly prices: Readonly<Record<string, Price>>
   /** What going to one more store on a trip has to save, in pesos (A46). */
   readonly extraTrip: number
-  /** The chain's product each food is bought as, by `ingredient|chain` (A50). */
-  readonly products: Readonly<Record<string, ChainProduct>>
+  /** The chain's product each food is bought as, by `ingredient|chain` (A50, A51). */
+  readonly products: Readonly<Record<string, ProductTie>>
   /** The ways the owner pays, whose discounts count (A49). */
   readonly payments: Readonly<Record<PaymentId, Payment>>
   /** The discounts the owner loaded (A49). */
@@ -322,6 +322,12 @@ export type Price = {
  * how many of the food's own unit one of the product's unit holds, as 500 g in a package.
  */
 export type ChainProduct = { readonly id: string; readonly name: string; readonly size: number }
+
+/** A food the owner untied from a chain's product, which the app does not tie again (A51). */
+export type NoProduct = { readonly none: true }
+
+/** What a food is bought as at a chain: a product, or none the owner wants. */
+export type ProductTie = ChainProduct | NoProduct
 
 /** A way to pay, by the name the owner gives it: a bank, a wallet (A49). */
 export type Payment = { readonly name: string }

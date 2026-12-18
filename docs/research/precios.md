@@ -9,7 +9,7 @@ Investigado el 2026-12-17 para la fase 6 ([`plan-precios.md`](../plan-precios.md
 | Precio por sucursal | SEPA (Precios Claros), diario, CC-BY 4.0, con verdura y carne por kg. | Unos 330 MB por día, sin `Range`. |
 | Precio online y promos de góndola | La búsqueda pública de VTEX: Carrefour, Jumbo, Disco, Vea, Día y ChangoMás. | Las condiciones de una promo están sólo en su nombre. |
 | Coto | Su buscador, que devuelve JSON. | No se sabe todavía cómo elegir la sucursal. |
-| Descuentos bancarios | Ninguna legible por máquina. | Se cargan a mano. |
+| Descuentos bancarios | Los datos detrás de las páginas de Carrefour, Día y Coto. | El tope, si se acumula y las exclusiones vienen en texto. |
 
 ## SEPA
 
@@ -45,7 +45,44 @@ Investigado el 2026-12-17 para la fase 6 ([`plan-precios.md`](../plan-precios.md
 
 [V] En Jumbo y Vea, `Teasers` vino vacío. Las promos aparecen como `productClusters` ("20% en Carnes") sin condiciones, y `ListPrice` no tiene sentido. [I] El precio final sale de la simulación de checkout, que no se probó.
 
-[V] Las páginas de descuentos bancarios de las cadenas se arman en el navegador o son imágenes. [I] No hay un agregado legible por máquina: sólo notas de prensa mensuales y la app de cada banco. Un descuento es cadena, día de la semana, medio de pago, porcentaje (15 a 30 %, a veces 50) y tope de reintegro por día, semana o mes, a veces con mínimo de compra y exclusiones. Ejemplos de 2026: ICBC en Coto los lunes, 20 % con tope de $5.000 al mes. Cuenta DNI los martes de febrero, 15 % con tope de $20.000 por día. Cambian cada mes.
+[V] Las páginas de descuentos bancarios de las cadenas se arman en el navegador o son imágenes, pero los datos detrás se pueden leer (ver abajo). [I] No hay un agregado de todas las cadenas: sólo notas de prensa mensuales y la app de cada banco. Un descuento es cadena, día de la semana, medio de pago, porcentaje (15 a 30 %, a veces 50) y tope de reintegro por día, semana o mes, a veces con mínimo de compra y exclusiones. Ejemplos de 2026: ICBC en Coto los lunes, 20 % con tope de $5.000 al mes. Cuenta DNI los martes de febrero, 15 % con tope de $20.000 por día. Cambian cada mes.
+
+## Descuentos de las cadenas en sus sitios
+
+Verificado el 2026-12-17, para `A52`. La investigación anterior no había encontrado fuente porque miró las páginas armadas y no los datos detrás.
+
+[V] Carrefour arma `/descuentos-bancarios` con una consulta GraphQL persistida, `GetPromotions`, por GET a `/_v/public/graphql/v1`, con el hash `a0d4b1a173de19eaa40b6dc09774b09b05873b4a9a4f25bc7714130ae3207526` del proveedor `valtech.carrefourar-bank-promotions@0.x`. Responde sin credenciales unos 120 kB. `GetCards` y `GetBanks` dan los nombres de las tarjetas y los bancos. Cada promo trae como datos:
+- `discount_percentage`, los días (`monday` a `sunday`) y `active_from` y `active_to`.
+- los formatos donde vale (`hyper`, `market`, `express`, `maxi`, `ecommerce`) y el banco o la tarjeta.
+- `legal`, en texto: el tope ("TOPE DE DESCUENTO DE $10.000 POR SEMANA"), si es acumulable y las exclusiones ("CARNICERÍA", "FRUTAS Y VERDURAS").
+
+Un banco tiene una promo por segmento de tarjeta: Patagonia da 20, 25 o 35 % según la tarjeta. El hash cambia si Carrefour cambia la consulta.
+
+[V] Día pone sus promos en el contenido de `/medios-de-pago-y-promociones`. Con `?__pickRuntime=extensions` viene un JSON de unos 600 kB, y la tarjeta `landing-medios-pago` trae `cards`. Cada una tiene:
+- `daysToShow`, `availableOn` (`online`, `store`) y `associatedBanks`, como datos.
+- `active` y un título como "Columbia 20% de reintegro".
+- `terms`, en texto, con el porcentaje, el tope, la vigencia y "ES ACUMULABLE CON OTRAS OFERTAS".
+
+Hay términos copiados de otra promo y vigencias vencidas en promos activas.
+
+[V] Coto da `GET /rest/model/atg/actors/cProfileActor/getPromocionesMulticanal?enviroment=ag&pushSite=CotoDigital`, unos 70 kB, con `promocionesDigitales` y `promocionesSucursalesFisicas` aparte. Cada una trae:
+- `dias` y `textoDescuento` ("30% DE DESCUENTO"), como datos.
+- `banco`, como número, y su logo.
+- `descripcion` con el medio de pago, y `observacion` con el tope ("Tope de reintegro $25.000 por transacción").
+
+Varias dicen "Aplica en los productos sin oferta". Las de cuotas sin interés no descuentan.
+
+## Promos de góndola por producto
+
+[V] En Carrefour, `PromotionTeasers` y `DiscountHighLight` nombran la promo con sus números:
+- "PROMO-2do al 70% Max 8 unidades Combinable LUCCHETTI-Reg-2-70-…" son 2 unidades con 70 % en la segunda.
+- "PROMO-3x2 Mi Crf Max 48 unidades…-Reg-3-100-…" es un 3x2 que pide Mi Carrefour.
+- "PROMO-Mi CRF -mfl-1-8-Dto de 8% Doble Precio" ya está en `Price`: Carrefour muestra el precio con la tarjeta.
+- "PROMO-Exclusivo online 25% Off" vale sólo online.
+
+[V] En Día, `PromotionTeasers` dice "2do al 50%", "3x2" o "2x$2400", y `DiscountHighLight` dice "20%", que ya está en `Price`.
+
+[V] En Coto, `product.dtoDescuentos` trae `textoDescuento` "N%Dto", "70% 2da" o "2x1", con `precioDescuento` por unidad y `comentarios` "No acumulable con otras promos".
 
 ## Cómo se une un ingrediente con un producto
 

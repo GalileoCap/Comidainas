@@ -147,6 +147,16 @@ async fn a_product_asked_for_is_fetched_once_and_answered_from_then_on() -> Trie
     .await?;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(found["products"].as_array().map(Vec::len), Some(2));
+    let before = calls.load(std::sync::atomic::Ordering::SeqCst);
+    let (_, again) = call(
+        &app,
+        "/chain/search",
+        Some(token),
+        json!({ "chain": "carrefour", "q": " Acelga" }),
+    )
+    .await?;
+    assert_eq!(again, found);
+    assert_eq!(calls.load(std::sync::atomic::Ordering::SeqCst), before);
     // A product found by a search and never asked for is not fetched again.
     assert!(!refresh_one(&server).await.map_err(|e| format!("{e:?}"))?);
     Ok(())

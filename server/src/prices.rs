@@ -19,6 +19,15 @@ fn stored(m: Millis) -> i64 {
     i64::try_from(m.0).unwrap_or(i64::MAX)
 }
 
+/// The words of a search as the cache keys them: the same words in another case are the same
+/// search.
+fn search_key(q: &str) -> String {
+    q.split_whitespace()
+        .map(str::to_lowercase)
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 impl Store {
     /// Marks the products as asked for now, and answers with those that have a price. One never
     /// fetched is due at once, and has a price at a later call.
@@ -121,6 +130,82 @@ impl Store {
             params![chain.name(), id, stored(now)],
         )?;
         Ok(())
+    }
+
+    /// Keeps which products a search found, in their order, so the same words within
+    /// [`REFRESH_MS`] are answered without calling the store.
+    ///
+    /// Effects: writes the database.
+    pub fn searched(
+        &self,
+        chain: Chain,
+        q: &str,
+        products: &[Product],
+        now: Millis,
+    ) -> Result<(), StoreError> {
+        let ids: Vec<&str> = products.iter().map(|p| p.id.as_str()).collect();
+        self.db.execute(
+            "INSERT INTO searches (chain, q, ids, fetched) VALUES (?1, ?2, ?3, ?4)
+             ON CONFLICT (chain, q) DO UPDATE SET ids = excluded.ids, fetched = excluded.fetched",
+            params![chain.name(), search_key(q), ids.join(" "), stored(now)],
+        )?;
+        Ok(())
+    }
+
+    /// What the same words found at the chain within [`REFRESH_MS`], with each product as it was
+    /// last seen. None when they were not searched for that recently.
+    ///
+    /// Effects: reads the database.
+    pub fn searched_before(
+        &self,
+        chain: Chain,
+        q: &str,
+        now: Millis,
+    ) -> Result<Option<Vec<Product>>, StoreError> {
+        let ids: Option<String> = self
+            .db
+            .query_row(
+                "SELECT ids FROM searches WHERE chain = ?1 AND q = ?2 AND fetched > ?3",
+                params![
+                    chain.name(),
+                    search_key(q),
+                    stored(Millis(now.0.saturating_sub(REFRESH_MS)))
+                ],
+                |r| r.get(0),
+            )
+            .optional()?;
+        let Some(ids) = ids else { return Ok(None) };
+        let mut read = self.db.prepare_cached(
+            "SELECT name, unit, price, promo FROM products
+             WHERE chain = ?1 AND id = ?2 AND price IS NOT NULL",
+        )?;
+        let mut out = Vec::new();
+        for id in ids.split_whitespace() {
+            let row = read
+                .query_row(params![chain.name(), id], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, String>(1)?,
+                        r.get::<_, f64>(2)?,
+                        r.get::<_, Option<String>>(3)?,
+                    ))
+                })
+                .optional()?;
+            let Some((name, unit, price, promo)) = row else {
+                continue;
+            };
+            let Some(unit) = Unit::named(&unit) else {
+                continue;
+            };
+            out.push(Product {
+                id: id.to_owned(),
+                name,
+                unit,
+                price,
+                promo,
+            });
+        }
+        Ok(Some(out))
     }
 
     /// The product to fetch next: one asked for within [`ASKED_WITHIN_MS`] and not tried for

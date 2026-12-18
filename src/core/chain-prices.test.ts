@@ -64,7 +64,7 @@ test("a file reads back the products and the prices' marks, and a product of no 
 test("a food moved to a unit 1000 times larger keeps what its next fetched price costs", () => {
   const linked = linkProduct(PLAN, LENTEJA, "coto", PACK, 500, MON)
   const inKg = scalePrices(linked, LENTEJA, 1 / 1000)
-  expect(inKg.products[productKey(LENTEJA, "coto")]?.size).toBe(0.5)
+  expect(inKg.products[productKey(LENTEJA, "coto")]).toMatchObject({ size: 0.5 })
   expect(takeChainPrices(inKg, fetched(2000), dayOf).prices[priceKey(LENTEJA, COTO)]?.perUnit).toBe(
     4000,
   )

@@ -77,7 +77,7 @@ export function PriceFields({
         const product = plan.products[productKey(id, chain)]
         return (
           <FormLine key={chain} label={`Producto de ${CHAIN_NAME[chain]}`}>
-            {product === undefined ? (
+            {product === undefined || "none" in product ? (
               <LinkButton onClick={() => setSearching(chain)}>
                 Buscar en {CHAIN_NAME[chain]}
               </LinkButton>

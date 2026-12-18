@@ -90,6 +90,61 @@ La tanda quedó hecha el 2026-12-17 (`A50`), con estos cambios al plan:
 - La ficha del ingrediente tiene "Producto de Coto" con "Buscar en Coto", o el producto unido con Cambiar y Desunir. El precio de la cadena dice "de la cadena" y la promo.
 - Buscar necesita el plan en el servidor. Sin él, la ventana lo dice.
 
+## Lo que pidió el owner al ver 6d
+
+El 2026-12-17, después de 6d:
+
+| Tema | Decisión |
+| --- | --- |
+| Unir productos | Lo hace la app, no el owner. El producto se elige una vez y queda, y el owner lo puede cambiar. |
+| Descuentos que no se acumulan | Cada descuento dice si se acumula con la promo de góndola. Si no, cuenta el mayor de los dos. |
+| Tarjetas de las cadenas | El owner tiene las de Carrefour, Día y Coto, así que las promos que las piden cuentan. |
+| Promos por cantidad | Casi siempre las toma. Si lo que se pide no llega a la cantidad, la lista propone llevar de más cuando no se echa a perder. |
+| Cadenas | Va sólo a Día, Carrefour y Coto, que tiene cerca. Los sitios de las tres publican los descuentos de bancos y tarjetas con sus condiciones, y la app los lee de ahí. |
+
+## 6e: los productos se unen solos (`A51`)
+
+1. Al abrir y al volver la red, después de los precios, la app busca en cada cadena de los locales del owner cada alimento que no tiene producto de esa cadena. Lo hace de a uno, en segundo plano.
+2. El producto se elige en el núcleo, por el nombre:
+   - Todas las palabras del alimento tienen que estar en el nombre del producto. Se comparan sin tildes y sin el plural.
+   - Se descarta lo elaborado que el nombre del alimento no dice: "sopa", "salsa", "puré", "caldo", "jugo", "sabor", "galletitas" y parecidas.
+   - Si el alimento se cuenta en kg o en litros, tiene que poder sacarse cuánto trae el producto.
+   - Gana el que nombra antes al alimento y, entre esos, el más barato por unidad del alimento.
+3. El producto unido queda. La ficha del ingrediente lo muestra con Cambiar y Desunir, como hasta ahora. Uno que el owner desunió no se vuelve a unir solo: queda marcado como "sin producto".
+4. Un alimento sin producto que sirva no se vuelve a buscar ese día.
+5. El servidor guarda cada búsqueda 20 horas, así abrir la app en dos dispositivos no repite las llamadas a las cadenas.
+
+La tanda quedó hecha el 2026-12-17 (`A51`):
+
+- `src/core/product-match.ts` compara las palabras sin tildes, sin plural y sin género. Descarta lo elaborado, lo envasado y los platos que llevan el alimento: salsa, puré, lata, remojado, ñoquis, medallones y parecidos. Lo congelado o bebible gana sólo si no hay otra cosa.
+- Para un alimento que se cuenta por pieza, el tamaño sale también de cuántas trae el paquete ("x 30u", "30 Un.").
+- Probado contra las tres cadenas con 15 alimentos comunes. Eligió bien casi todos. Coto busca mal "arroz" y devuelve legumbres, y ahí no une nada. Carrefour no tiene tomate suelto en su tienda online y une el cherry.
+
+## 6f: los descuentos de las cadenas, leídos de sus sitios (`A52`)
+
+1. El servidor baja una vez por día los descuentos de Día, Carrefour y Coto (fuentes en [`research/precios.md`](research/precios.md)) y los da en `POST /chain/discounts`. Cada uno trae:
+   - la cadena y los días de la semana.
+   - el medio de pago, por el nombre que le da la cadena.
+   - el porcentaje y el tope en pesos, por compra, semana o mes.
+   - la compra mínima, hasta cuándo vale y si se acumula con las promos de góndola.
+   - los grupos de alimentos que excluye.
+   - en Carrefour, en qué formatos de local vale.
+2. Sólo cuentan los que valen en el local, no los de la tienda online. En Coto vienen aparte. En Día, `availableOn.store`. En Carrefour, el formato del local: el local de Carrefour gana un campo "formato" (Hiper, Market, Express o Maxi), y la app lo adivina del nombre.
+3. Configuración, Medios de pago, pasa a ser una lista para tildar: los medios que nombran los descuentos de las cadenas del owner, más los que el owner agrega a mano. El owner tilda los que tiene, y sólo cuentan los descuentos de esos. Las tarjetas de las cadenas (Mi Carrefour, ClubDía, Comunidad Coto) van en la misma lista.
+4. Los descuentos cargados a mano siguen, para los locales de barrio. Un descuento de una cadena no se edita: si está mal, se puede apagar.
+5. Un descuento que no se acumula se aplica sólo a lo que no tiene promo de góndola, o a lo que la tiene si ahorra más que ella. El cálculo parte del precio de lista: el de góndola o el del medio de pago, el menor.
+6. La compra mínima se cumple con lo que se compra en esa parada.
+
+## 6g: las promos de góndola con tarjeta y por cantidad (`A53`)
+
+1. El servidor guarda de cada producto el precio de lista, además del de góndola, y su promo ya leída:
+   - Un porcentaje sobre todo: "N%Dto" en Coto, el que ya trae `Price` en VTEX.
+   - Una promo por cantidad, de cuántas unidades y cuánto descuenta el conjunto: "2do al 70%" son 2 con 35 % menos, "3x2" son 3 con un tercio menos, "2x$2400" son 2 a ese precio.
+   - La tarjeta de la cadena que pide, si pide una: "Mi Crf" en Carrefour. Un porcentaje que pide una tarjeta que el owner no tildó no cuenta: vale el precio de lista.
+   - Si se acumula con los descuentos del medio de pago: Coto dice "No acumulable con otras promos".
+2. Al elegir dónde y cuándo, una promo por cantidad cuenta cuando lo que se compra llega a las unidades, en unidades enteras del producto.
+3. Si lo que se pide no llega y el alimento no se echa a perder (dura 30 días o más, o es de los que duran, `A44`), la lista propone llevar las unidades que faltan para la promo, si así cada unidad sale menos. Lo de más va al stock al tildar.
+
 ## Decisiones de la sesión
 
 Cada una puede cambiar cuando el owner las mire.
@@ -108,4 +163,4 @@ Cada una puede cambiar cuando el owner las mire.
 
 - Los términos de uso de las cadenas no se encontraron. Bajar unos cientos de precios por día, de a uno por segundo, es poco, pero una cadena puede bloquear el VPS. Si pasa, la alternativa es SEPA en un job de GitHub Actions que publique un JSON filtrado a las sucursales del owner.
 - Cómo elegir la sucursal en Coto. Por ahora el precio es el de la tienda online.
-- Aplicar "2do al N%" cuando la lista compra dos o más, si resulta que hay muchas promos así sin tarjeta.
+- Los precios son los de la tienda online, y los descuentos los del local. La sesión supone que el owner compra en el local.

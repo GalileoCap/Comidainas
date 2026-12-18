@@ -14,3 +14,6 @@ export const LIST_COLUMN = "flex max-w-2xl flex-col gap-3"
 
 /** A field and its "Agregar" button, below a list Configuración edits. */
 export const ADD_ROW = "flex max-w-sm items-center gap-2"
+
+/** A row of a list edited in place, as a store or a discount in Configuración. */
+export const EDIT_ROW = "flex flex-wrap items-center gap-2 border-b py-2"

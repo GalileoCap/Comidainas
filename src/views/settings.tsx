@@ -4,6 +4,7 @@
 import { Chip } from "@/components/controls"
 import { Page, Row, Section } from "@/components/layout"
 import { EraseAll, FileActs } from "@/components/settings/data"
+import { DiscountList, PaymentList } from "@/components/settings/discounts"
 import { GoalList } from "@/components/settings/goals"
 import { IngredientList, UtensilList } from "@/components/settings/kitchen"
 import { PeopleList, UsualEaters, UsualSnacks } from "@/components/settings/people"
@@ -55,7 +56,7 @@ export function SettingsView({
         ))}
       </Row>
       {open === "people" && <PeopleTab plan={plan} today={today} />}
-      {open === "plan" && <PlanTab plan={plan} />}
+      {open === "plan" && <PlanTab plan={plan} today={today} />}
       {open === "kitchen" && <KitchenTab plan={plan} today={today} />}
       {open === "app" && <AppTab plan={plan} today={today} />}
     </Page>
@@ -78,7 +79,7 @@ function PeopleTab({ plan, today }: { readonly plan: Plan; readonly today: Day }
   )
 }
 
-function PlanTab({ plan }: { readonly plan: Plan }) {
+function PlanTab({ plan, today }: { readonly plan: Plan; readonly today: Day }) {
   return (
     <>
       <Section title="Días que no voy a comprar">
@@ -96,6 +97,12 @@ function PlanTab({ plan }: { readonly plan: Plan }) {
       </Section>
       <Section title="Locales">
         <StoreList plan={plan} />
+      </Section>
+      <Section title="Medios de pago">
+        <PaymentList plan={plan} />
+      </Section>
+      <Section title="Descuentos">
+        <DiscountList plan={plan} today={today} />
       </Section>
       <Section title="Metas de variedad">
         <GoalList plan={plan} />

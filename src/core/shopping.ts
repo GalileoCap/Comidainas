@@ -1,6 +1,5 @@
 // The fewest trips to the shop that buy every ingredient fresh enough (A6), less the stock (A43).
 
-import { withoutProposals } from "./batches"
 import { addDays, type Day, weekday } from "./days"
 import { LOOK_DAYS, lastingOn } from "./lasting"
 import {
@@ -16,7 +15,7 @@ import { packOf, weighsItself } from "./units"
 import { cookingUses, snackUses } from "./uses"
 
 /** One ingredient for one cooking, or for a day between meals (null): bought from `from` to `to`. */
-type Window = {
+export type Window = {
   readonly ingredient: IngredientId
   /** What the stock lacks for it. */
   readonly amount: number
@@ -114,34 +113,58 @@ const oneOf = (ing: Ingredient): number => (ing.kind === "food" ? (packOf(ing) ?
 /** One unit of an ingredient. */
 const ONE = 1
 
-/**
- * Greedy interval cover: take the window that closes first, go on the last day in it the owner
- * can shop, and let that trip cover every window it falls in. Each item goes on the last trip
- * that covers it, so it is as fresh as it can be. Cookings whose purchase day is past are left out.
- */
-export function shopping(plan: Plan, today: Day): Shopping {
-  const ws = [...windows(plan, today), ...lastingWindows(plan, today)].toSorted((a, b) =>
+/** Every window of what to buy from `today` on, the one that closes first first. */
+export const shoppingWindows = (plan: Plan, today: Day): readonly Window[] =>
+  [...windows(plan, today), ...lastingWindows(plan, today)].toSorted((a, b) =>
     a.to.localeCompare(b.to),
   )
+
+/**
+ * Greedy interval cover: take the window that closes first, go on the last day in it the owner
+ * can shop, and let that trip cover every window it falls in. The fewest trips, each as late as
+ * it can be. A window with no day the owner shops in is left out.
+ */
+export function fewestDays(
+  plan: Plan,
+  ws: readonly Window[],
+): Pick<Shopping, "unplaceable"> & { readonly days: readonly Day[] } {
   const trips: Day[] = []
   const unplaceable: { ingredient: IngredientId; cooking: CookingId | null }[] = []
   for (const w of ws) {
-    if (trips.some((t) => w.from <= t && t <= w.to)) continue
+    if (trips.some(covers(w))) continue
     let d = w.to
     while (d >= w.from && plan.noShopWeekdays.includes(weekday(d))) d = addDays(d, -1)
     if (d < w.from) unplaceable.push({ ingredient: w.ingredient, cooking: w.cooking })
     else trips.push(d)
   }
-  const days = trips.toSorted()
-  // Each window goes on the last trip that covers it, so it is as fresh as it can be. What ran
-  // out goes on the first, since it is missing now (A44).
-  const onTrip = (t: Day) => (w: Window) =>
-    (w.lasting === "out" ? days.find(covers(w)) : days.findLast(covers(w))) === t
+  return { days: trips.toSorted(), unplaceable }
+}
+
+/** The trip a window is bought on, of the trips in it, sorted. */
+export type DayPick = (w: Window, on: readonly Day[]) => Day | undefined
+
+/**
+ * The last trip in the window, so it is as fresh as it can be. What ran out goes on the first,
+ * since it is missing now (A44).
+ */
+export const freshest: DayPick = (w, on) => (w.lasting === "out" ? on[0] : on.at(-1))
+
+/**
+ * What each of `days` buys: every window on the trip `pick` gives it, less what an earlier trip
+ * left over from rounding up. A window with no trip in it is not bought.
+ */
+export function buy(
+  plan: Plan,
+  ws: readonly Window[],
+  days: readonly Day[],
+  pick: DayPick,
+): ReadonlyMap<Day, readonly ShoppingItem[]> {
+  const picked = new Map(ws.map((w) => [w, pick(w, days.filter(covers(w)))]))
   const leftovers = new Map<IngredientId, { amount: number; until: Day }[]>()
   const out = new Map<Day, readonly ShoppingItem[]>()
   for (const t of days) {
     const items = new Map<IngredientId, Item>()
-    for (const w of ws.filter(onTrip(t))) {
+    for (const w of ws.filter((x) => picked.get(x) === t)) {
       const item = items.get(w.ingredient) ?? emptyItem()
       const lots = leftovers.get(w.ingredient)
       const missing = lots === undefined ? w.amount : draw(lots, w.amount, w.to)
@@ -162,7 +185,17 @@ export function shopping(plan: Plan, today: Day): Shopping {
     })
     if (bought.length > 0) out.set(t, bought)
   }
-  return { trips: out, unplaceable }
+  return out
+}
+
+/**
+ * The fewest trips, each item on the last one in its window, as when no price says otherwise.
+ * Cookings whose purchase day is past are left out.
+ */
+export function shopping(plan: Plan, today: Day): Shopping {
+  const ws = shoppingWindows(plan, today)
+  const { days, unplaceable } = fewestDays(plan, ws)
+  return { trips: buy(plan, ws, days, freshest), unplaceable }
 }
 
 /** What rounding up to whole units of what a food is sold in leaves, for the trips after `day`. */
@@ -182,7 +215,7 @@ function keepLeftover(
 }
 
 /** Whether a trip on `d` buys within a window. */
-const covers = (w: Window) => (d: Day) => w.from <= d && d <= w.to
+export const covers = (w: Window) => (d: Day) => w.from <= d && d <= w.to
 
 /** An ingredient on a trip while its windows are summed. */
 type Item = {
@@ -216,12 +249,6 @@ function asBought(plan: Plan, id: IngredientId, amount: number): number {
   if (pack !== null) return Math.ceil(amount / pack - ROUNDING) * pack
   return weighsItself(ing.unit) ? amount : Math.ceil(amount - ROUNDING)
 }
-
-const NO_ITEMS: readonly ShoppingItem[] = []
-
-/** What to buy on `day` for the cookings decided so far, none when it is not a trip. */
-export const tripOn = (plan: Plan, day: Day, today: Day): readonly ShoppingItem[] =>
-  shopping(withoutProposals(plan), today).trips.get(day) ?? NO_ITEMS
 
 /** How many of a trip's items are ticked. */
 export const boughtCount = (plan: Plan, day: Day, items: readonly ShoppingItem[]): number =>

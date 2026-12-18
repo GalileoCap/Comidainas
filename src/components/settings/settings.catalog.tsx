@@ -5,6 +5,7 @@ import { ingredientId } from "@/core/model"
 import { setIngredient } from "@/core/settings"
 import { act } from "@/effects/store"
 import { EraseAll, FileActs } from "./data"
+import { DiscountList, PaymentList } from "./discounts"
 import { GoalList } from "./goals"
 import { IngredientList, UtensilList } from "./kitchen"
 import { NutritionFields } from "./nutrition-fields"
@@ -28,6 +29,15 @@ function Kitchen({
 
 function Stores() {
   return <StoreList plan={useSample().plan} />
+}
+
+function Payments() {
+  return <PaymentList plan={useSample().plan} />
+}
+
+function Discounts() {
+  const { plan, today } = useSample()
+  return <DiscountList plan={plan} today={today} />
 }
 
 function Goals() {
@@ -95,6 +105,17 @@ export const entry: Entry = {
       name: "Locales",
       about: "Coto, de la cadena y principal, y una verdulería sin cadena.",
       draw: Stores,
+    },
+    {
+      name: "Medios de pago",
+      about: "ICBC y Cuenta DNI, por nombre.",
+      draw: Payments,
+    },
+    {
+      name: "Descuentos",
+      about:
+        "Uno de ICBC en Coto que vale hoy, con tope por mes, y uno de Cuenta DNI vencido, tachado.",
+      draw: Discounts,
     },
     {
       name: "Metas",

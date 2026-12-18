@@ -36,9 +36,9 @@ const plan = (chardAtVerdu: number): Plan => ({
 
 test("another store joins the trip only when it saves more than the threshold", () => {
   const items = [item(CHARD, 4), item(SALT, 1)]
-  const near = tripPlan(plan(1500), items)
+  const near = tripPlan(plan(1500), DAY, items)
   expect(near.stops.map((s) => s.store)).toEqual([COTO])
-  const far = tripPlan(plan(1000), items)
+  const far = tripPlan(plan(1000), DAY, items)
   expect(far.stops.map((s) => [s.store, s.items.map((i) => i.ingredient)])).toEqual([
     [COTO, [SALT]],
     [VERDU, [CHARD]],

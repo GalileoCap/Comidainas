@@ -2,7 +2,7 @@
 // plan built back from them (A45, docs/plan-sync.md).
 import { servedAt } from "./batches"
 import { type DecodeError, decodeExport } from "./document"
-import { emptyPlan, type MealEntry, type Plan, type Snack } from "./model"
+import { discountId, emptyPlan, type MealEntry, type Plan, type Snack } from "./model"
 import { priceParts } from "./prices"
 import type { Result } from "./result"
 
@@ -41,6 +41,8 @@ const MAPS = [
   "people",
   "stores",
   "prices",
+  "payments",
+  "discounts",
 ] as const
 /** Lists of things with an id, one record per thing, sorted by id when built back. */
 const LISTS = ["recipes", "cookings"] as const
@@ -148,6 +150,12 @@ function uses(p: Plan, key: string): readonly string[] {
     case "prices": {
       const [ing, store] = priceParts(id)
       return [`ingredients/${ing}`, `stores/${store}`]
+    }
+    case "discounts": {
+      const d = p.discounts[discountId(id)]
+      if (d === undefined) return []
+      const pay = `payments/${d.payment}`
+      return "store" in d.where ? [pay, `stores/${d.where.store}`] : [pay]
     }
     default:
       return []

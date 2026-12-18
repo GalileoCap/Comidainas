@@ -1,11 +1,15 @@
 // How numbers, days and durations read in Spanish.
-import { addDays, type Day, dayOfMonth, monthOf, weekday } from "./days"
+import { addDays, type Day, dayOfMonth, monthOf, WEEK, weekday } from "./days"
 import type {
   AheadDays,
+  CapPeriod,
   Chain,
+  Discount,
+  DiscountGroup,
   FoodGroup,
   FoodState,
   Ingredient,
+  Plan,
   RecipeKind,
   VegGroup,
 } from "./model"
@@ -179,4 +183,40 @@ export const CHAIN_NAME: Readonly<Record<Chain, string>> = {
   vea: "Vea",
   dia: "Día",
   changomas: "ChangoMás",
+}
+
+export const DISCOUNT_GROUP_NAME: Readonly<Record<DiscountGroup, string>> = {
+  meat: "carnes",
+  produce: "frutas y verduras",
+  fish: "pescados",
+}
+
+export const CAP_NAME: Readonly<Record<CapPeriod, string>> = {
+  purchase: "por compra",
+  week: "por semana",
+  month: "por mes",
+}
+
+/** What a discount says of a store or a way to pay it names that is gone. */
+const GONE = "uno que ya no está"
+
+/** Where a discount holds: a store by its name, or every store of a chain. */
+export const discountPlace = (plan: Plan, d: Discount): string =>
+  "store" in d.where
+    ? (plan.stores[d.where.store]?.name ?? GONE)
+    : `todo ${CHAIN_NAME[d.where.chain]}`
+
+const AND = new Intl.ListFormat("es", { type: "conjunction" })
+
+/** A discount in one line: "20% en Coto con ICBC · lun y mié · tope $ 5.000 por mes". */
+export function discountLine(plan: Plan, d: Discount): string {
+  const days = WEEK.filter((w) => d.weekdays.includes(w)).map((w) => WEEKDAY_SHORT[w])
+  const pay = plan.payments[d.payment]?.name ?? GONE
+  return [
+    `${d.percent}% en ${discountPlace(plan, d)} con ${pay}`,
+    AND.format(days),
+    ...(d.only === undefined ? [] : [`sólo ${DISCOUNT_GROUP_NAME[d.only]}`]),
+    ...(d.cap === undefined ? [] : [`tope ${money(d.cap.pesos)} ${CAP_NAME[d.cap.per]}`]),
+    ...(d.until === undefined ? [] : [`hasta el ${dateLine(d.until)}`]),
+  ].join(" · ")
 }

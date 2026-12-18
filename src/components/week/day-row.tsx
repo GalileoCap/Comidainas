@@ -32,7 +32,8 @@ import {
   recipeId,
 } from "@/core/model"
 import { dinersOf, nobodyHome, nobodyText } from "@/core/people"
-import { boughtCount, tripOn } from "@/core/shopping"
+import { boughtCount } from "@/core/shopping"
+import { tripOn } from "@/core/trips"
 import { go } from "@/effects/location"
 import { act, notify } from "@/effects/store"
 import { cn } from "@/lib/cn"
@@ -188,7 +189,7 @@ function ShopChip({
       renderMenu={() => (
         <>
           <MenuTitle>Comprar el {short(day)}</MenuTitle>
-          <ShoppingList plan={plan} day={day} items={trip} />
+          <ShoppingList plan={plan} day={day} today={today} />
           <MenuSep />
           <MenuItem onClick={() => go({ screen: "today", day })}>Ver en Hoy</MenuItem>
         </>

@@ -4,7 +4,7 @@ import type { Entry } from "@/catalogue/entry"
 import { NOTHING, useSample } from "@/catalogue/use-sample"
 import { withoutProposals } from "@/core/batches"
 import { addDays } from "@/core/days"
-import { tripOn } from "@/core/shopping"
+import { tripOn } from "@/core/trips"
 import { Grid } from "../layout"
 import { CookCard, FridgeCard, MealCard, ShopCard } from "./cards"
 import { SnacksCard } from "./snacks-card"
@@ -20,7 +20,9 @@ function Day({ ahead }: { readonly ahead: number }) {
       <MealCard plan={plan} decided={decided} day={day} meal="dinner" />
       <SnacksCard plan={plan} day={day} />
       <CookCard plan={plan} decided={decided} day={day} today={today} onCook={NOTHING} />
-      {trip.length > 0 && <ShopCard plan={plan} day={day} items={trip} wide={false} />}
+      {trip.length > 0 && (
+        <ShopCard plan={plan} day={day} today={today} items={trip} wide={false} />
+      )}
       <FridgeCard plan={plan} decided={decided} day={day} today={today} wide={trip.length === 0} />
     </Grid>
   )

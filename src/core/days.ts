@@ -41,5 +41,8 @@ export const weekOf = (start: Day): readonly Day[] =>
 
 export const dayOfMonth = (d: Day): number => Number(d.slice(8, 10))
 
+/** The first day of the month of `d`. */
+export const monthStart = (d: Day): Day => addDays(d, 1 - dayOfMonth(d))
+
 /** 0 is January. */
 export const monthOf = (d: Day): number => Number(d.slice(5, 7)) - 1

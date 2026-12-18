@@ -4,8 +4,8 @@ from: [O8]
 source: owner
 status: decided 2026-12-17
 kind: behaviour
-implemented_by: [docs/plan-precios.md]
-proven_by: [unproven]
+implemented_by: [docs/plan-precios.md, src/core/discounts.ts, src/core/decode-discounts.ts, src/core/trip-stores.ts, src/core/trips.ts, src/components/settings/discounts.tsx, src/components/shopping-list.tsx]
+proven_by: [src/core/trips.test.ts, src/core/discounts.test.ts]
 supersedes: []
 ---
 

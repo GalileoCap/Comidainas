@@ -52,7 +52,7 @@ La tanda quedó hecha el 2026-12-17 (`A46`):
 
 La tanda quedó hecha el 2026-12-17 (`A46`), sólo con los locales. Los días siguen siendo los de `A6`: sin descuentos por día, comprar algo otro día no cambia su precio. Los días se vuelven a elegir en 6c.
 
-- `src/core/trip-stores.ts` prueba cada conjunto de locales de cada día, siempre que haya hasta 8 locales además del principal; con más, sólo pares. Un local vende lo que tiene precio ahí, y el principal vende todo: lo que no tiene precio ahí lo cuenta al precio más barato de otro local, así no gana ni pierde por eso.
+- `src/core/trip-stores.ts` prueba cada conjunto de locales de cada día, siempre que haya hasta 8 locales además del principal. Con más, sólo pares. Un local vende lo que tiene precio ahí, y el principal vende todo: lo que no tiene precio ahí lo cuenta al precio más barato de otro local, así no gana ni pierde por eso.
 - La lista agrupa por local cuando la ida va a más de uno, con lo que sale cada parte. Abajo dice lo que sale la ida, cuánto menos que todo en el principal y cuántas cosas no tienen precio.
 - El encabezado de la Semana dice cuánto salen las compras que faltan.
 - "Otro local en la misma ida ahorra al menos" está en Locales, con $3.000 de entrada.
@@ -62,6 +62,14 @@ La tanda quedó hecha el 2026-12-17 (`A46`), sólo con los locales. Los días si
 1. Configuración, Plan, Locales: los medios de pago del owner, por nombre (un banco, una billetera).
 2. Un descuento es un local o una cadena, los días de la semana, un medio de pago, un porcentaje, un tope de reintegro (por compra, por semana o por mes), hasta cuándo vale y, opcionalmente, sólo un grupo de alimentos (carnes, verduras). Se cargan a mano: no hay una fuente que se pueda leer sola ([`research/precios.md`](research/precios.md)).
 3. Sólo cuentan los descuentos de los medios de pago del owner. La elección de 6b los aplica a la ida de ese día y local, hasta el tope. Uno vencido se muestra tachado hasta que se borra.
+
+La tanda quedó hecha el 2026-12-17 (`A49`):
+
+- Configuración, Plan tiene "Medios de pago" y "Descuentos". Un descuento se carga en una ventana: dónde (un local o toda una cadena de los locales del owner), los días, con qué se paga, el porcentaje, si es sólo para carnes, frutas y verduras o pescados, el tope por compra, semana o mes, y hasta cuándo. Sacar un medio de pago saca sus descuentos, y sacar un local, los de ese local.
+- Cada parada de la ida paga con el descuento que más devuelve ahí, hasta lo que le queda al tope. La lista lo dice en el encabezado de la parada: "pagá con ICBC: $ 1.500 menos". Los topes por semana o por mes se cuentan de la primera ida en adelante. Lo ya pagado antes de hoy no descuenta del tope, porque la app no sabe con qué se pagó.
+- `src/core/trips.ts` vuelve a elegir los días. Prueba los días mínimos de `A6` (compras con el mínimo de idas), cada uno de esos días cambiado por otro de los próximos 14, y los mínimos con un día más. En cada conjunto, cada cosa va al día de su ventana donde sale menos con descuento, y en un empate, al más tardío. Gana el conjunto más barato, cada ida de más a `extraTrip`, y en un empate, los días mínimos. Sin descuentos los días son los de `A6`.
+- Para elegir el día de cada cosa se usa el porcentaje sin el tope, y para elegir el conjunto, el total con los topes.
+- El ahorro de la lista sigue siendo frente a todo en el principal, a precio de lista: incluye lo que ahorran los descuentos.
 
 ## 6d: precios de las cadenas
 

@@ -200,11 +200,13 @@ export function CookCard({
 export function ShopCard({
   plan,
   day,
+  today,
   items,
   wide,
 }: {
   readonly plan: Plan
   readonly day: Day
+  readonly today: Day
   readonly items: readonly ShoppingItem[]
   readonly wide: boolean
 }) {
@@ -218,7 +220,7 @@ export function ShopCard({
           title="comprado"
         />
       </CardLabel>
-      <ShoppingList plan={plan} day={day} items={items} />
+      <ShoppingList plan={plan} day={day} today={today} />
     </section>
   )
 }

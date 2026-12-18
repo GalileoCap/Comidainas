@@ -41,29 +41,34 @@ export function mainStore(plan: Plan): StoreId | undefined {
   return id === undefined ? undefined : storeId(id)
 }
 
-/** Why a store's name was refused. */
-export type StoreNameError = "blank" | "taken"
+/** Why the name of a store or of a way to pay was refused. */
+export type NameError = "blank" | "taken"
 
-function checkName(plan: Plan, name: string, self?: StoreId): StoreNameError | null {
+/** Whether `name` is blank or taken among `named`, leaving out `self`, the store or way to pay being renamed. */
+export function checkName(
+  named: Readonly<Record<string, { readonly name: string }>>,
+  name: string,
+  self?: string,
+): NameError | null {
   const n = name.trim()
   if (n === "") return "blank"
-  const same = Object.entries(plan.stores).some(
+  const same = Object.entries(named).some(
     ([k, s]) => k !== self && s.name.toLocaleLowerCase("es") === n.toLocaleLowerCase("es"),
   )
   return same ? "taken" : null
 }
 
 /** A new store. The first one is the main one. */
-export function addStore(plan: Plan, name: string): Result<Plan, StoreNameError> {
-  const wrong = checkName(plan, name)
+export function addStore(plan: Plan, name: string): Result<Plan, NameError> {
+  const wrong = checkName(plan.stores, name)
   if (wrong !== null) return err(wrong)
   const [id, next] = nextId(plan, "s")
   return ok({ ...next, stores: { ...next.stores, [storeId(id)]: { name: name.trim() } } })
 }
 
-export function renameStore(plan: Plan, id: StoreId, name: string): Result<Plan, StoreNameError> {
+export function renameStore(plan: Plan, id: StoreId, name: string): Result<Plan, NameError> {
   const store = plan.stores[id]
-  const wrong = checkName(plan, name, id)
+  const wrong = checkName(plan.stores, name, id)
   if (wrong !== null) return err(wrong)
   if (store === undefined) return ok(plan)
   return ok({ ...plan, stores: { ...plan.stores, [id]: { ...store, name: name.trim() } } })
@@ -88,13 +93,16 @@ export function makeMain(plan: Plan, id: StoreId): Plan {
   return { ...plan, stores }
 }
 
-/** A store gone, with its prices. */
+/** A store gone, with its prices and its discounts. */
 export function removeStore(plan: Plan, id: StoreId): Plan {
   const stores = Object.fromEntries(Object.entries(plan.stores).filter(([k]) => k !== id))
   const prices = Object.fromEntries(
     Object.entries(plan.prices).filter(([k]) => priceParts(k)[1] !== id),
   )
-  return { ...plan, stores, prices }
+  const discounts = Object.fromEntries(
+    Object.entries(plan.discounts).filter(([, d]) => !("store" in d.where) || d.where.store !== id),
+  )
+  return { ...plan, stores, prices, discounts }
 }
 
 /** What one of a food's unit cost at a store on `day`. */

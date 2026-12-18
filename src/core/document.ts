@@ -1,5 +1,5 @@
 // The plan as a file (A3): decoding what comes from outside, and the export the encoder takes.
-import { parseDay, type Weekday } from "./days"
+import { parseDay } from "./days"
 import {
   amountOf,
   Bad,
@@ -15,7 +15,9 @@ import {
   positive,
   record,
   str,
+  weekdayOf,
 } from "./decode"
+import { discountsOf, paymentsOf } from "./decode-discounts"
 import { eatersOf, eatersOrCount, peopleOf, weekEatersOf } from "./decode-people"
 import { extraTripOf, pricesOf, storesOf } from "./decode-prices"
 import { daySnacksOf, weekSnacksOf } from "./decode-snacks"
@@ -65,22 +67,6 @@ export type ExportV1 = { readonly app: "comidainas"; readonly plan: Plan }
 
 export const exportPlan = (plan: Plan): ExportV1 => ({ app: "comidainas", plan })
 
-const weekdayOf = (v: unknown, at: string): Weekday | Bad => {
-  const n = count(v, at)
-  if (n instanceof Bad) return n
-  switch (n) {
-    case 0:
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-      return n
-    default:
-      return new Bad(at)
-  }
-}
 const likingOf = (v: unknown, at: string): Liking | Bad =>
   v === 1 || v === 2 || v === 3 ? v : new Bad(at)
 
@@ -414,6 +400,8 @@ function planOf(o: Obj): Plan | Bad {
   const stores = storesOf(o["stores"])
   const prices = pricesOf(o["prices"])
   const extraTrip = extraTripOf(o["extraTrip"])
+  const payments = paymentsOf(o["payments"])
+  const discounts = discountsOf(o["discounts"])
   const snacks = weekSnacksOf(o["snacks"], "snacks")
   const daySnacks = daySnacksOf(o["daySnacks"], "daySnacks")
   if (device instanceof Bad) return device
@@ -435,6 +423,8 @@ function planOf(o: Obj): Plan | Bad {
   if (stores instanceof Bad) return stores
   if (prices instanceof Bad) return prices
   if (extraTrip instanceof Bad) return extraTrip
+  if (payments instanceof Bad) return payments
+  if (discounts instanceof Bad) return discounts
   if (snacks instanceof Bad) return snacks
   if (daySnacks instanceof Bad) return daySnacks
   const out: Plan = {
@@ -460,6 +450,8 @@ function planOf(o: Obj): Plan | Bad {
     stores,
     prices,
     extraTrip,
+    payments,
+    discounts,
   }
   return references(out)
 }
@@ -490,6 +482,10 @@ function references(p: Plan): Plan | Bad {
   for (const k of Object.keys(p.prices)) {
     const [ing, store] = priceParts(k)
     if (!(ing in p.ingredients) || !(store in p.stores)) return new Bad(`prices.${k}`)
+  }
+  for (const [k, d] of Object.entries(p.discounts)) {
+    if (!(d.payment in p.payments)) return new Bad(`discounts.${k}.payment`)
+    if ("store" in d.where && !(d.where.store in p.stores)) return new Bad(`discounts.${k}.where`)
   }
   for (const s of snackLists.flat()) {
     if ("ingredient" in s && !(s.ingredient in p.ingredients)) return new Bad("snacks")

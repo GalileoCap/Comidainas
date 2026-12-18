@@ -5,6 +5,8 @@ export type RecipeId = string & { readonly __brand: "RecipeId" }
 export type CookingId = string & { readonly __brand: "CookingId" }
 export type IngredientId = string & { readonly __brand: "IngredientId" }
 export type StoreId = string & { readonly __brand: "StoreId" }
+export type PaymentId = string & { readonly __brand: "PaymentId" }
+export type DiscountId = string & { readonly __brand: "DiscountId" }
 /** A count of plates: what a batch yields or a meal receives. */
 export type Plates = number & { readonly __brand: "Plates" }
 /** A count of plates a meal at home needs: the people eating from home and the guests. */
@@ -14,6 +16,8 @@ export const recipeId = (s: string): RecipeId => s as RecipeId
 export const cookingId = (s: string): CookingId => s as CookingId
 export const ingredientId = (s: string): IngredientId => s as IngredientId
 export const storeId = (s: string): StoreId => s as StoreId
+export const paymentId = (s: string): PaymentId => s as PaymentId
+export const discountId = (s: string): DiscountId => s as DiscountId
 /** A whole, non-negative count. The decoder and the forms check what comes from outside. */
 export const plates = (n: number): Plates => n as Plates
 export const diners = (n: number): Diners => n as Diners
@@ -284,6 +288,10 @@ export type Plan = {
   readonly prices: Readonly<Record<string, Price>>
   /** What going to one more store on a trip has to save, in pesos (A46). */
   readonly extraTrip: number
+  /** The ways the owner pays, whose discounts count (A49). */
+  readonly payments: Readonly<Record<PaymentId, Payment>>
+  /** The discounts the owner loaded (A49). */
+  readonly discounts: Readonly<Record<DiscountId, Discount>>
 }
 
 /** The supermarket chains whose prices the server may fetch (A50). */
@@ -298,6 +306,37 @@ export type Store = { readonly name: string; readonly chain?: Chain; readonly ma
 
 /** What one of a food's own unit cost at a store, on `day` (A46). */
 export type Price = { readonly perUnit: number; readonly day: Day }
+
+/** A way to pay, by the name the owner gives it: a bank, a wallet (A49). */
+export type Payment = { readonly name: string }
+
+/** The foods a discount can be only for, as the banks name them, by the food groups of each. */
+export const DISCOUNT_GROUPS = {
+  meat: ["redMeat", "poultry", "processedMeat"],
+  produce: ["veg", "starchy", "fruit"],
+  fish: ["fish"],
+} as const satisfies Readonly<Record<string, readonly FoodGroup[]>>
+export type DiscountGroup = keyof typeof DISCOUNT_GROUPS
+
+/** What a discount's cap is counted over: each purchase, a week from Monday, or a month. */
+export const CAP_PERIODS = ["purchase", "week", "month"] as const
+export type CapPeriod = (typeof CAP_PERIODS)[number]
+
+/**
+ * A discount paying with one of the owner's ways (A49): at a store or at every store of a chain,
+ * on some weekdays, a percent off up to a cap of pesos given back, until a day, and maybe only for
+ * one group of foods.
+ */
+export type Discount = {
+  readonly where: { readonly store: StoreId } | { readonly chain: Chain }
+  readonly weekdays: readonly Weekday[]
+  readonly payment: PaymentId
+  readonly percent: number
+  readonly cap?: { readonly pesos: number; readonly per: CapPeriod }
+  /** The last day it holds. */
+  readonly until?: Day
+  readonly only?: DiscountGroup
+}
 
 /**
  * What the owner said of an ingredient that lasts, on `day` (A44): it ran out, or there is still
@@ -384,6 +423,12 @@ export const NO_STORES: Plan["stores"] = {}
 /** No price. */
 export const NO_PRICES: Plan["prices"] = {}
 
+/** No way to pay named. */
+export const NO_PAYMENTS: Plan["payments"] = {}
+
+/** No discount. */
+export const NO_DISCOUNTS: Plan["discounts"] = {}
+
 /** The plan the app starts with: no recipes (A18). */
 export const emptyPlan = (device: string): Plan => ({
   version: 1,
@@ -408,6 +453,8 @@ export const emptyPlan = (device: string): Plan => ({
   stores: NO_STORES,
   prices: NO_PRICES,
   extraTrip: EXTRA_TRIP,
+  payments: NO_PAYMENTS,
+  discounts: NO_DISCOUNTS,
 })
 
 /**

@@ -1,15 +1,17 @@
 // The plan the catalogue draws with: three recipes and an order, cooked around today, with two
 // goals, a proposal, a meal eaten out, a meal ordered, a spice and an incomplete ingredient, so
 // each piece shows its states.
-import { addDays, type Day } from "@/core/days"
+import { addDays, type Day, weekday } from "@/core/days"
 import {
   boughtKey,
   cookingId,
+  discountId,
   emptyPlan,
   type Ingredient,
   ingredientId,
   NOT_AHEAD,
   type Plan,
+  paymentId,
   plates,
   type Recipe,
   recipeId,
@@ -215,6 +217,25 @@ export function samplePlan(today: Day): Plan {
       },
       [priceKey(ingredientId("lenteja"), storeId("s1"))]: { perUnit: 4.2, day: addDays(today, -9) },
       [priceKey(ingredientId("banana"), storeId("s2"))]: { perUnit: 350, day: addDays(today, -2) },
+    },
+    // Two ways to pay (A49). Today Coto takes 20 % off with ICBC, up to $ 5.000 a month, and the
+    // Cuenta DNI discount at every Coto ended yesterday, so it shows crossed out.
+    payments: { [paymentId("p1")]: { name: "ICBC" }, [paymentId("p2")]: { name: "Cuenta DNI" } },
+    discounts: {
+      [discountId("d1")]: {
+        where: { store: storeId("s1") },
+        weekdays: [weekday(today)],
+        payment: paymentId("p1"),
+        percent: 20,
+        cap: { pesos: 5000, per: "month" },
+      },
+      [discountId("d2")]: {
+        where: { chain: "coto" },
+        weekdays: [1, 2, 3, 4, 5],
+        payment: paymentId("p2"),
+        percent: 15,
+        until: addDays(today, -1),
+      },
     },
     cookings: [
       { id: cookingId("c1"), recipe: recipeId("tarta"), day: today, mult: 1 },

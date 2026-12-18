@@ -9,9 +9,9 @@ import {
   addStore,
   mainStore,
   makeMain,
+  type NameError,
   removeStore,
   renameStore,
-  type StoreNameError,
   setChain,
   setExtraTrip,
   storesInOrder,
@@ -28,7 +28,7 @@ import {
   TextField,
 } from "../controls"
 import { Explain, Form, FormLine } from "../layout"
-import { ADD_ROW, LIST_COLUMN } from "../shared-looks"
+import { ADD_ROW, EDIT_ROW, LIST_COLUMN } from "../shared-looks"
 
 /** What the chain select says of a store of no chain. */
 const NO_CHAIN = ""
@@ -46,7 +46,7 @@ function chainOf(v: string): Chain | null {
 const remove = (id: StoreId, name: string): void =>
   act((p) => removeStore(p, id), `${name} salió, con sus precios`)
 
-function apply(r: Result<Plan, StoreNameError>, name: string): void {
+function apply(r: Result<Plan, NameError>, name: string): void {
   if (r.ok) act(() => r.value)
   else notify(r.error === "blank" ? "El nombre no puede quedar vacío" : `Ya hay un ${name.trim()}`)
 }
@@ -70,7 +70,7 @@ export function StoreList({ plan }: { readonly plan: Plan }) {
       {stores.length > 0 && (
         <div>
           {stores.map(([id, s]) => (
-            <div key={id} className="flex flex-wrap items-center gap-2 border-b py-2">
+            <div key={id} className={EDIT_ROW}>
               <CommitField
                 value={s.name}
                 className="w-44"

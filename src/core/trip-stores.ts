@@ -1,31 +1,46 @@
-// Which stores a day's trip goes to, and what it buys at each (A46, docs/plan-precios.md, 6b).
+// Which stores a day's trip goes to, and what it buys at each (A46), with the discounts of that
+// day (A49). docs/plan-precios.md, 6b and 6c.
 //
 // A store sells what it has a price for, and the main one sells everything. Each item goes to the
-// cheapest store of the day's set, and the set is the one that costs least, counting each store
-// past the first at the plan's `extraTrip`. With few stores every set is tried.
-import { withoutProposals } from "./batches"
+// store of the day's set where it costs least after that store's best discount for it. The set is
+// the one that costs least in all, each stop with its best discount up to what the cap has left,
+// and each store past the first at the plan's `extraTrip`. With few stores every set is tried.
 import type { Day } from "./days"
-import { type IngredientId, type Plan, type StoreId, storeId } from "./model"
+import { capCount, discountsAt, takesOff } from "./discounts"
+import { type DiscountId, type IngredientId, type Plan, type StoreId, storeId } from "./model"
 import { mainStore, priceKey } from "./prices"
-import { type ShoppingItem, shopping } from "./shopping"
+import type { ShoppingItem } from "./shopping"
+
+/** The discount a stop pays with, and what it gives back. */
+export type StopDiscount = { readonly id: DiscountId; readonly saves: number }
 
 /** What a trip buys at one store, and what that costs with the prices there are. */
 export type StoreStop = {
   /** The store, or none when the plan has no stores. */
   readonly store: StoreId | undefined
   readonly items: readonly ShoppingItem[]
+  /** What its priced items cost, less the discount. */
   readonly total: number
   /** How many of its items have no price. */
   readonly unpriced: number
+  readonly discount?: StopDiscount
 }
+
+/** What the caps counted by week or by month have given back, by `capCount`. */
+export type CapsUsed = ReadonlyMap<string, number>
+
+/** No cap used yet. */
+export const NO_CAPS_USED: CapsUsed = new Map()
 
 export type TripPlan = {
   readonly stops: readonly StoreStop[]
-  /** What the stops cost, priced items only. */
+  /** What the stops cost, priced items only, less their discounts. */
   readonly total: number
   readonly unpriced: number
-  /** What buying everything at the main store would cost more, with the same days. */
+  /** What buying everything at the main store would cost more, with the same days and no discount. */
   readonly saves: number
+  /** The caps as they stand after this trip. */
+  readonly used: CapsUsed
 }
 
 /** More stores than this and only sets of up to two are tried. */
@@ -52,6 +67,49 @@ function offers(plan: Plan, main: StoreId): Offer {
 }
 
 const FREE = 0
+
+/** Nothing given back. */
+const NONE = 0
+
+const PERCENT = 100
+
+/** The offer less the largest percent a discount of the day takes off the item at the store. */
+function discounted(plan: Plan, day: Day, offer: Offer): Offer {
+  return (ing, store) => {
+    const per = offer(ing, store)
+    if (per === undefined) return undefined
+    const off = discountsAt(plan, day, store)
+      .filter(([, d]) => takesOff(plan, d, ing))
+      .reduce((best, [, d]) => Math.max(best, d.percent), NONE)
+    return per * (1 - off / PERCENT)
+  }
+}
+
+/** What a cap's count has given back so far: nothing for a cap per purchase. */
+const usedOf = (used: CapsUsed, count: string | null): number =>
+  count === null ? NONE : (used.get(count) ?? NONE)
+
+/** The discount of the day that gives back most at a stop, up to what its cap has left. */
+function bestDiscount(
+  plan: Plan,
+  day: Day,
+  store: StoreId,
+  costs: readonly (readonly [ShoppingItem, number])[],
+  used: CapsUsed,
+): StopDiscount | undefined {
+  let best: StopDiscount | undefined
+  for (const [id, d] of discountsAt(plan, day, store)) {
+    const base = costs.reduce(
+      (sum, [it, cost]) => (takesOff(plan, d, it.ingredient) ? sum + cost : sum),
+      NONE,
+    )
+    const off = (base * d.percent) / PERCENT
+    const left = d.cap === undefined ? off : d.cap.pesos - usedOf(used, capCount(id, d, day))
+    const saves = Math.max(NONE, Math.min(off, left))
+    if (saves > NONE && (best === undefined || saves > best.saves)) best = { id, saves }
+  }
+  return best
+}
 
 /** The cheapest store of `set` for an item, the main one first on a tie, and what it costs there. */
 function cheapest(
@@ -87,78 +145,107 @@ function withoutMain(others: readonly StoreId[]): readonly (readonly StoreId[])[
   return out
 }
 
-/** The stores a day's items go to, and what each buys there. */
-export function tripPlan(plan: Plan, items: readonly ShoppingItem[]): TripPlan {
+const pricedAnywhere = (plan: Plan, ing: IngredientId): boolean =>
+  Object.keys(plan.stores).some((s) => plan.prices[priceKey(ing, storeId(s))] !== undefined)
+
+/** The stops of a trip whose items go to the stores `at` says, and the caps after them. */
+function stopsOf(
+  plan: Plan,
+  day: Day,
+  items: readonly ShoppingItem[],
+  at: (it: ShoppingItem) => StoreId,
+  order: readonly StoreId[],
+  offer: Offer,
+  used: CapsUsed,
+): { readonly stops: readonly StoreStop[]; readonly used: CapsUsed } {
+  const after = new Map(used)
+  const stops = order.flatMap((store): StoreStop[] => {
+    const here = items.filter((it) => at(it) === store)
+    if (here.length === 0) return []
+    const counted = here.filter((it) => it.lasting !== "look")
+    const costs = counted.map(
+      (it) => [it, (offer(it.ingredient, store) ?? FREE) * it.amount] as const,
+    )
+    const list = costs.reduce((sum, [, cost]) => sum + cost, NONE)
+    const discount = bestDiscount(plan, day, store, costs, after)
+    if (discount !== undefined) {
+      const d = plan.discounts[discount.id]
+      const count = d === undefined ? null : capCount(discount.id, d, day)
+      if (count !== null) after.set(count, usedOf(after, count) + discount.saves)
+    }
+    const unpriced = counted.filter((it) => !pricedAnywhere(plan, it.ingredient)).length
+    const total = list - (discount === undefined ? NONE : discount.saves)
+    return [
+      { store, items: here, total, unpriced, ...(discount === undefined ? {} : { discount }) },
+    ]
+  })
+  return { stops, used: after }
+}
+
+/** Where an item goes: the store chosen for it, else the main one. */
+const storeOf =
+  (at: ReadonlyMap<IngredientId, StoreId>, main: StoreId) =>
+  (it: ShoppingItem): StoreId =>
+    at.get(it.ingredient) ?? main
+
+/** The stores a day's items go to, what each buys there, and what the trip uses of each cap. */
+export function tripPlan(
+  plan: Plan,
+  day: Day,
+  items: readonly ShoppingItem[],
+  used: CapsUsed = NO_CAPS_USED,
+): TripPlan {
   const main = mainStore(plan)
   const priced = items.filter((it) => it.lasting !== "look")
   if (main === undefined) {
     const stop = { store: undefined, items, total: 0, unpriced: priced.length }
-    return { stops: [stop], total: 0, unpriced: priced.length, saves: 0 }
+    return { stops: [stop], total: 0, unpriced: priced.length, saves: 0, used }
   }
   const offer = offers(plan, main)
+  const less = discounted(plan, day, offer)
   const others = Object.keys(plan.stores)
     .map(storeId)
     .filter((s) => s !== main)
     .toSorted()
+  const order = [main, ...others]
+  const wanted = new Set(items.map((it) => it.ingredient)).size
   let best: { cost: number; at: Map<IngredientId, StoreId> } | undefined
   for (const set of [...sets(main, others), ...withoutMain(others)]) {
     const at = new Map<IngredientId, StoreId>()
-    let cost = plan.extraTrip * (set.length - 1)
-    let sold = true
     for (const it of items) {
-      const hit = cheapest(offer, set, it)
-      if (hit === undefined) {
-        sold = false
-        break
-      }
-      at.set(it.ingredient, hit[0])
-      if (it.lasting !== "look") cost += hit[1]
+      const hit = cheapest(less, set, it)
+      if (hit !== undefined) at.set(it.ingredient, hit[0])
     }
-    if (sold && (best === undefined || cost < best.cost)) best = { cost, at }
+    if (at.size < wanted) continue
+    const { stops } = stopsOf(plan, day, items, storeOf(at, main), order, offer, used)
+    const cost = stops.reduce((sum, s) => sum + s.total, plan.extraTrip * (set.length - 1))
+    if (best === undefined || cost < best.cost) best = { cost, at }
   }
   const at = best === undefined ? new Map<IngredientId, StoreId>() : best.at
-  const order = [main, ...others]
-  const stops = order.flatMap((store): StoreStop[] => {
-    const here = items.filter((it) => (at.get(it.ingredient) ?? main) === store)
-    if (here.length === 0) return []
-    const counted = here.filter((it) => it.lasting !== "look")
-    const total = counted.reduce(
-      (sum, it) => sum + (offer(it.ingredient, store) ?? FREE) * it.amount,
-      0,
-    )
-    const unpriced = counted.filter((it) => !pricedAnywhere(plan, it.ingredient))
-    return [{ store, items: here, total, unpriced: unpriced.length }]
-  })
-  const total = stops.reduce((sum, s) => sum + s.total, 0)
+  const trip = stopsOf(plan, day, items, storeOf(at, main), order, offer, used)
+  const total = trip.stops.reduce((sum, s) => sum + s.total, NONE)
   const atMain = priced.reduce(
     (sum, it) => sum + (offer(it.ingredient, main) ?? FREE) * it.amount,
-    0,
+    NONE,
   )
   return {
-    stops,
+    stops: trip.stops,
     total,
-    unpriced: stops.reduce((sum, s) => sum + s.unpriced, 0),
-    saves: Math.max(0, atMain - total),
+    unpriced: trip.stops.reduce((sum, s) => sum + s.unpriced, 0),
+    saves: Math.max(NONE, atMain - total),
+    used: trip.used,
   }
 }
 
-const pricedAnywhere = (plan: Plan, ing: IngredientId): boolean =>
-  Object.keys(plan.stores).some((s) => plan.prices[priceKey(ing, storeId(s))] !== undefined)
-
-/** What the trips from `from` through `to` cost, and how many of their things have no price. */
-export function tripsCost(
-  plan: Plan,
-  today: Day,
-  from: Day,
-  to: Day,
-): { readonly total: number; readonly unpriced: number } {
-  let total = 0
-  let unpriced = 0
-  for (const [d, items] of shopping(withoutProposals(plan), today).trips) {
-    if (d < from || d > to) continue
-    const trip = tripPlan(plan, items)
-    total += trip.total
-    unpriced += trip.unpriced
-  }
-  return { total, unpriced }
+/**
+ * What one of a food's unit costs on `day` at the store where it costs least, after that store's
+ * best discount for it: what decides which day of its window it is bought on.
+ */
+export function unitCost(plan: Plan, day: Day, ing: IngredientId): number {
+  const main = mainStore(plan)
+  if (main === undefined) return FREE
+  const less = discounted(plan, day, offers(plan, main))
+  return Object.keys(plan.stores)
+    .map((s) => less(ing, storeId(s)))
+    .reduce<number>((min, x) => (x === undefined || x >= min ? min : x), Number.POSITIVE_INFINITY)
 }

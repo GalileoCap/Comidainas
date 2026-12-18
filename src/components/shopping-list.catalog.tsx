@@ -1,12 +1,11 @@
 // What to buy on a day.
 import type { Entry } from "@/catalogue/entry"
 import { useSample } from "@/catalogue/use-sample"
-import { tripOn } from "@/core/shopping"
 import { ShoppingList } from "./shopping-list"
 
 function List() {
   const { plan, today } = useSample()
-  return <ShoppingList plan={plan} day={today} items={tripOn(plan, today, today)} />
+  return <ShoppingList plan={plan} day={today} today={today} />
 }
 
 export const entry: Entry = {

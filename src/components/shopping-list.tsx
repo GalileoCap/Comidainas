@@ -1,17 +1,20 @@
 // What to buy on a day, to tick while shopping, with what is already there (A43), what lasts and
 // may be running out (A44), and with stores, what the trip costs and what each ticked item cost
-// (A46). Today shows it, and the week opens it from the cart.
+// (A46), and what to pay with at each store for its discount (A49). Today shows it, and the week
+// opens it from the cart.
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { cookingById, recipeById } from "@/core/batches"
 import type { Day } from "@/core/days"
+import { paymentOf } from "@/core/discounts"
 import { boughtQuantity, money, quantity } from "@/core/format"
 import { sayLasting } from "@/core/lasting"
 import { boughtKey, type IngredientId, type Plan, type StoreId, storeId } from "@/core/model"
 import { mainStore, paidOn, setPaid, storesInOrder } from "@/core/prices"
 import type { ShoppingItem } from "@/core/shopping"
 import { toggleBought } from "@/core/stock-edits"
-import { type TripPlan, tripPlan } from "@/core/trip-stores"
+import type { StoreStop, TripPlan } from "@/core/trip-stores"
+import { tripPlanOn } from "@/core/trips"
 import { act } from "@/effects/store"
 import { CheckRow } from "./check-row"
 import { LinkButton, NumberField, SelectField } from "./controls"
@@ -40,14 +43,14 @@ const ASK_TITLE = {
 export function ShoppingList({
   plan,
   day,
-  items,
+  today,
 }: {
   readonly plan: Plan
   readonly day: Day
-  readonly items: readonly ShoppingItem[]
+  readonly today: Day
 }) {
   const [paying, setPaying] = useState<Paying | null>(null)
-  const trip = tripPlan(plan, items)
+  const trip = tripPlanOn(plan, day, today)
   const priced = Object.keys(plan.stores).length > 0
   const row = (it: ShoppingItem, store: StoreId | undefined) => {
     const key = boughtKey(day, it.ingredient)
@@ -101,13 +104,8 @@ export function ShoppingList({
     <div>
       {trip.stops.map((stop) => (
         <div key={stop.store === undefined ? NO_STORE : stop.store}>
-          {trip.stops.length > 1 && stop.store !== undefined && (
-            <p className="pt-2">
-              <Text tone="muted" small>
-                En {plan.stores[stop.store]?.name}
-                {stop.total > 0 && ` · ${money(stop.total)}`}
-              </Text>
-            </p>
+          {(trip.stops.length > 1 || stop.discount !== undefined) && (
+            <StopHead plan={plan} stop={stop} />
           )}
           {stop.items.map((it) => row(it, stop.store))}
         </div>
@@ -117,6 +115,21 @@ export function ShoppingList({
         <PaidModal plan={plan} day={day} paying={paying} onClose={() => setPaying(null)} />
       )}
     </div>
+  )
+}
+
+/** The store a part of the trip goes to, what it costs there, and what to pay with. */
+function StopHead({ plan, stop }: { readonly plan: Plan; readonly stop: StoreStop }) {
+  const d = stop.discount
+  const payment = d && paymentOf(plan, d.id)
+  return (
+    <p className="pt-2">
+      <Text tone="muted" small>
+        {stop.store !== undefined && `En ${plan.stores[stop.store]?.name}`}
+        {stop.total > 0 && ` · ${money(stop.total)}`}
+        {d && payment && ` · pagá con ${payment.name}: ${money(d.saves)} menos`}
+      </Text>
+    </p>
   )
 }
 
@@ -145,12 +158,12 @@ function TripCost({ plan, trip }: { readonly plan: Plan; readonly trip: TripPlan
   )
 }
 
-/** The key of the one stop of a plan with no stores. */
+/** The key of the single stop of a plan with no stores. */
 const NO_STORE = "none"
 
 /**
  * What was paid in all for a ticked item, and where: the store with a price from that day, else
- * the one the trip buys it at.
+ * the store the trip buys it at.
  */
 function PaidModal({
   plan,

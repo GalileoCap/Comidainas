@@ -10,7 +10,7 @@ import { addDays, type Day, weekday, weekOf, weekStart } from "@/core/days"
 import { dateLine, plural, WEEKDAY_LONG } from "@/core/format"
 import { MEALS, type Plan } from "@/core/model"
 import { propose } from "@/core/recommend"
-import { tripOn } from "@/core/shopping"
+import { tripOn } from "@/core/trips"
 import { go } from "@/effects/location"
 import { act, notify } from "@/effects/store"
 
@@ -80,7 +80,9 @@ export function TodayView({
         ))}
         <SnacksCard plan={plan} day={day} />
         <CookCard plan={plan} decided={decided} day={day} today={today} onCook={onCook} />
-        {trip.length > 0 && <ShopCard plan={plan} day={day} items={trip} wide={!half} />}
+        {trip.length > 0 && (
+          <ShopCard plan={plan} day={day} today={today} items={trip} wide={!half} />
+        )}
         <FridgeCard
           plan={plan}
           decided={decided}

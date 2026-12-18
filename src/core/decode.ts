@@ -1,5 +1,5 @@
 // The steps of the file decoder (A3): each checks one value and returns it, or where it is wrong.
-import { type Day, parseDay } from "./days"
+import { type Day, parseDay, type Weekday } from "./days"
 
 export type Obj = Readonly<Record<string, unknown>>
 export const isObj = (v: unknown): v is Obj =>
@@ -70,3 +70,21 @@ export const oneOf =
   <T extends string>(options: readonly T[]) =>
   (v: unknown, at: string): T | Bad =>
     options.find((o) => o === v) ?? new Bad(at)
+
+/** A weekday, 0 for Sunday. */
+export const weekdayOf = (v: unknown, at: string): Weekday | Bad => {
+  const n = count(v, at)
+  if (n instanceof Bad) return n
+  switch (n) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+      return n
+    default:
+      return new Bad(at)
+  }
+}

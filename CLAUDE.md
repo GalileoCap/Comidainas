@@ -20,6 +20,7 @@ La sesión sigue sola hasta terminar el trabajo pedido, paso tras paso, sin pedi
 - `docs/plan-nutricion.md`: el plan de la fase 4, nutrición (`O5`).
 - `docs/plan-stock.md`: el plan de la fase 5, unidades y stock (`O2`).
 - `docs/plan-sync.md`: el plan del sync contra un servidor propio (`O12`).
+- `docs/plan-precios.md`: el plan de la fase 6, precios, locales y descuentos (`O8`).
 - `docs/flujos.md`: las acciones principales, su frecuencia y la meta de pasos de cada una. El diseño de la UI parte de acá.
 - `docs/intent/`: goals, objectives, constraints y actions, uno por archivo. `docs/intent/INDEX.md` lo genera `session-intent index`, y `session-intent check` es el gate.
 - `docs/suppressions.md`: las supresiones y escapes de tipos con su razón, generado por `session-suppressions index`.
@@ -29,7 +30,7 @@ La sesión sigue sola hasta terminar el trabajo pedido, paso tras paso, sin pedi
 - `server/`: el servidor del sync en Rust (`A45`), con sus tests en `server/tests`. `server/deploy/` tiene lo que corre en el VPS, y `scripts/deploy-server` lo compila y lo sube (lo corre el owner). La configuración `server` de `.claude/launch.json` lo levanta para desarrollar.
 - `scripts/fdc/`: la tabla de composición (`A30`). `foods.tsv` es la lista curada, y `table.py` escribe `generated/fdc-foods.json` desde los CSV de USDA FoodData Central, SR Legacy.
 - `lint/ast-grep/`: las reglas y sus casos. Las `ts-core-*` y `ts-effects-declared` las escribe `session-codeintel layers`. `lint/planted/` tiene los casos malos de los gates que no son ast-grep.
-- `docs/research/`: investigaciones que sostienen decisiones: `frontend-lane2.md` (cómo se arma el frontend), `estandarizacion-lane2.md` (layouts, componentes y catálogo) y `nutricion.md` (qué nutrición se trackea) y `planificadores.md` (cómo muestran la semana otras apps).
+- `docs/research/`: investigaciones que sostienen decisiones: `frontend-lane2.md` (cómo se arma el frontend), `estandarizacion-lane2.md` (layouts, componentes y catálogo) `nutricion.md` (qué nutrición se trackea), `precios.md` (de dónde salen los precios en CABA) y `planificadores.md` (cómo muestran la semana otras apps).
 - `mocks/`: mocks clickeables sin build, servidos con la configuración `mocks` de `.claude/launch.json`. `index.html` lleva a `g-flujos.html`, el último, desde `docs/flujos.md`. Los anteriores se borraron y siguen en el historial (`docs/design.md`). G toma sus datos y cálculos de `lib/modelo.js`, y sus íconos de Lucide de `lib/iconos.js`.
 
 ## Intent

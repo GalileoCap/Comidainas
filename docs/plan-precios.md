@@ -1,0 +1,80 @@
+# Plan de la fase 6: precios, locales y descuentos
+
+Del 2026-12-17. Sirve a `O8` (compro cada cosa donde y cuando sale menos, sin buscarlo yo), con `A7` (precios, locales y descuentos, con un scraper que puede tener servidor). Los mecanismos son `A46` (locales con precios, e idas de día y local), `A49` (descuentos por medio de pago, cargados a mano) y `A50` (precios de las cadenas por el servidor del sync). Las fuentes de precios están en [`research/precios.md`](research/precios.md). Va en tandas, y cada una termina en commits con los gates en verde.
+
+## Lo que decidió el owner
+
+El 2026-12-17:
+
+| Tema | Decisión |
+| --- | --- |
+| Locales | Cadenas de supermercados, con precios que se bajan solos, y locales de barrio, como la verdulería, con precios a mano. |
+| Zona | CABA. |
+| Descuentos | Cuentan sólo los de los medios de pago que el owner marca en Configuración, por nombre, sin números de tarjeta. |
+| Precio a mano | Se pone al tildar la compra, y no ponerlo no agrega pasos. |
+
+## Cómo funciona
+
+```mermaid
+flowchart LR
+  T[Tildar con precio] --> P[Precios por local]
+  S[Servidor: precios de las cadenas] --> P
+  D[Descuentos por medio de pago] --> E
+  P --> E[Elegir día y local de cada compra]
+  E --> L[Lista por ida: día y local]
+```
+
+Un local es un nombre, y puede ser de una cadena (Coto, Carrefour, Jumbo, Disco, Vea, Día o ChangoMás). Un ingrediente tiene un precio por local, por la unidad del ingrediente (`A42`): por kg, por litro o por unidad. Cada precio guarda de cuándo es y si se cargó a mano o vino de la cadena.
+
+Una ida pasa a ser un día y un local. La lista elige, para cada cosa, la ida donde sale menos, sin salirse de los días que la deja comprar su frescura. Un local vende algo si tiene precio de eso, y lo que no tiene precio en ningún local va al local principal.
+
+## 6a: locales y precios a mano
+
+1. Configuración, Compras: los locales, con su nombre y su cadena, y cuál es el principal. Sin locales, la app sigue como hoy.
+2. Al tildar un ítem, además de la cantidad comprada (`A43`), se puede poner lo que se pagó y dónde. El local de entrada es el de la ida. Queda como el precio de ese local, por unidad del ingrediente.
+3. La ficha del ingrediente muestra el último precio en cada local, con su fecha, y deja corregirlo.
+4. La lista muestra cuánto sale cada ida y la semana, con lo que tiene precio, y cuántas cosas no tienen.
+
+## 6b: dónde y cuándo
+
+1. Las idas son (día, local). La búsqueda es exhaustiva, porque el tamaño es chico: hasta 7 días, pocos locales y pocas idas por semana.
+   - Primero, los días: los conjuntos de días con la cantidad mínima de idas que cubre todo, como hoy (`A6`), y además los que tienen una más.
+   - Después, en cada día, qué locales: cada cosa va al local más barato del día entre los elegidos, o a una ida anterior dentro de su ventana si ahí sale menos.
+2. Una ida de más, sea otro día u otro local el mismo día, se acepta sólo si ahorra más que un monto que el owner pone en Configuración ("Una ida más tiene que ahorrar al menos"). De entrada son $3.000.
+3. Entre dos opciones con el mismo costo gana la que compra más tarde, que es la más fresca, como hoy.
+4. La lista muestra el ahorro frente a comprar todo en el local principal con las mismas idas. Es la medida de `O8`.
+
+## 6c: descuentos
+
+1. Configuración, Compras: los medios de pago del owner, por nombre (un banco, una billetera).
+2. Un descuento es un local o una cadena, los días de la semana, un medio de pago, un porcentaje, un tope de reintegro (por compra, por semana o por mes), hasta cuándo vale y, opcionalmente, sólo un grupo de alimentos (carnes, verduras). Se cargan a mano: no hay una fuente que se pueda leer sola ([`research/precios.md`](research/precios.md)).
+3. Sólo cuentan los descuentos de los medios de pago del owner. La elección de 6b los aplica a la ida de ese día y local, hasta el tope. Uno vencido se muestra tachado hasta que se borra.
+
+## 6d: precios de las cadenas
+
+1. El servidor del sync (`A45`) suma dos llamadas, con el mismo token del plan, para no ser un proxy abierto:
+   - `GET /precios/buscar?cadena=&q=` busca en la tienda de la cadena (VTEX o Coto) y devuelve nombre, id, unidad, paso de venta y precio. La app no puede llamar a las tiendas directo, por CORS.
+   - `POST /precios` recibe una lista de productos `{cadena, id}` y devuelve el último precio de cada uno, con el texto de su promo de góndola.
+2. El servidor guarda los precios en SQLite. Un timer diario refresca los productos pedidos en los últimos 30 días, de a uno por segundo, y un producto que nunca se bajó se baja al pedirlo.
+3. En la ficha del ingrediente, cada local de una cadena tiene "Buscar en la cadena": se elige el producto una vez. Si la cadena lo vende por paquete y el ingrediente se cuenta en kg, se pide cuánto pesa el paquete (o se usa el de la descripción).
+4. La app pide los precios al abrir y al volver la red, como el sync. Sin red usa los últimos que bajó. Un precio a mano más nuevo que el de la cadena gana.
+5. Una promo de góndola se muestra como texto. Las de forma "N%" y "2do al N%" se aplican cuando la cantidad llega.
+
+## Decisiones de la sesión
+
+Cada una puede cambiar cuando el owner las mire.
+
+| Tema | Decisión | Por qué |
+| --- | --- | --- |
+| Fuente de las cadenas | La tienda online de cada una, producto por producto. | SEPA pesa 330 MB por día y no trae los productos unidos a los ingredientes. Con la tienda se bajan sólo los productos unidos, unos cientos por día. El precio online de Coto coincidió con el de SEPA. |
+| Dónde corre | En el servidor del sync, no en GitHub Actions. | Buscar un producto para unirlo necesita algo en línea que la app pueda llamar, por CORS. El servidor ya existe, con su respaldo y su límite de RAM. |
+| Unir ingrediente y producto | A mano, una vez por cadena, buscando desde la ficha. | La verdura y la carne no tienen un código común entre cadenas. |
+| Precio de cada local | Por unidad del ingrediente, el último. | Con un precio por unidad se compara entre locales que venden por kg y por paquete. El último es el que se va a pagar. |
+| Lo que no tiene precio | Va al local principal. | Sin precio no se sabe si un local lo vende. |
+| Descuentos bancarios | A mano. | No hay fuente legible por máquina, y cambian cada mes. |
+| Orden de las tandas | Precios a mano, elegir, descuentos y al final las cadenas. | Cada tanda sirve sola. Los descuentos por día son el ahorro más grande, y unir productos de las cadenas lleva tiempo del owner. |
+
+## Abierto
+
+- Los términos de uso de las cadenas no se encontraron. Bajar unos cientos de precios por día, de a uno por segundo, es poco, pero una cadena puede bloquear el VPS. Si pasa, la alternativa es SEPA en un job de GitHub Actions que publique un JSON filtrado a las sucursales del owner.
+- Cómo elegir la sucursal en Coto.

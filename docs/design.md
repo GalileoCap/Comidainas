@@ -112,7 +112,7 @@ Cada ingrediente del catálogo lleva grupo, subgrupo (sólo verduras), estado, g
 | 3 | Minutos, atención y dependencias por paso, utensilios, orden de cocina por día. | `O9`, `O10` |
 | 4 | Grupo, estado y fuente FDC por ingrediente, metas nutricionales y su puntaje en el recomendador. | `O5` |
 | 5 | Stock (con el descuento de snacks), sync, unidades, freezer. | `O2`, `A3` |
-| 6 | Precios, locales, descuentos y el scraper (`A7`, con servidor como el sync). | `O8` |
+| 6 | Precios, locales, descuentos y el scraper (`A7`, con servidor como el sync). El plan está en [`plan-precios.md`](plan-precios.md). | `O8` |
 
 La primera versión real junta las fases 1, 2 y 3, porque implementa todo lo que muestra el mock G (`A18`, la primera versión es G). El plan está en [`implementacion.md`](implementacion.md).
 
@@ -174,8 +174,8 @@ El owner vio C y dijo que "se lee muy obviamente AI", por la estética y por la 
 | Sync | El plan sincronizado por registros contra un servidor propio en Rust, con un token por plan (`A45`). El plan está en [`plan-sync.md`](plan-sync.md). |
 | Unidades | Conversiones por ingrediente (1 atado de acelga ≈ 500 g) para sumar bien y redondear a lo que se vende. En [`plan-stock.md`](plan-stock.md). |
 | Freezer | Una tanda que se congela deja de vencer y vuelve a la heladera con días nuevos. |
-| Precios y locales | Cada ingrediente con precio por local y descuentos por día. Las idas pasan a ser (día, local), y el objetivo combina idas y costo. Con varios locales deja de haber un goloso óptimo, pero el tamaño es chico para buscar exhaustivo. |
-| Scraper | Un proceso aparte que baja precios y descuentos y publica un JSON que la app descarga cuando hay red. Dónde corre (GitHub Actions programado, por ejemplo) se decide en su fase. |
+| Precios y locales | Cada ingrediente con precio por local y descuentos por día. Las idas pasan a ser (día, local), y el objetivo combina idas y costo. Con varios locales deja de haber un goloso óptimo, pero el tamaño es chico para buscar exhaustivo (`A46`, `A49`). El plan está en [`plan-precios.md`](plan-precios.md). |
+| Scraper | El servidor del sync baja cada día los precios de los productos unidos a un ingrediente, de la tienda online de cada cadena (`A50`). |
 
 ## Posibles mejoras
 

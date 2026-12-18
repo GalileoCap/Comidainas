@@ -1,9 +1,12 @@
-// The file decoder's part for the stores and the prices (A46). A file written before them has none.
+// The file decoder's part for the stores, the prices (A46) and the chains' products (A50). A file
+// written before them has none.
 import { amountOf, Bad, day, obj, oneOf, optional, positive, record, str } from "./decode"
 import {
   CHAINS,
+  type ChainProduct,
   EXTRA_TRIP,
   NO_PRICES,
+  NO_PRODUCTS,
   NO_STORES,
   type Plan,
   type Price,
@@ -33,13 +36,36 @@ function price(v: unknown, at: string): Price | Bad {
   if (o instanceof Bad) return o
   const perUnit = positive(o["perUnit"], `${at}.perUnit`)
   const d = day(o["day"], `${at}.day`)
+  const promo = optional(o["promo"], `${at}.promo`, str)
   if (perUnit instanceof Bad) return perUnit
   if (d instanceof Bad) return d
-  return { perUnit, day: d }
+  if (promo instanceof Bad) return promo
+  if (o["chain"] !== undefined && o["chain"] !== true) return new Bad(`${at}.chain`)
+  return {
+    perUnit,
+    day: d,
+    ...(o["chain"] === true ? { chain: true as const } : {}),
+    ...(promo === undefined ? {} : { promo }),
+  }
 }
 
 export const pricesOf = (v: unknown): Plan["prices"] | Bad =>
   v === undefined ? NO_PRICES : record(v, "prices", price)
+
+function product(v: unknown, at: string): ChainProduct | Bad {
+  const o = obj(v, at)
+  if (o instanceof Bad) return o
+  const id = str(o["id"], `${at}.id`)
+  const name = str(o["name"], `${at}.name`)
+  const size = positive(o["size"], `${at}.size`)
+  if (id instanceof Bad) return id
+  if (name instanceof Bad) return name
+  if (size instanceof Bad) return size
+  return { id, name, size }
+}
+
+export const productsOf = (v: unknown): Plan["products"] | Bad =>
+  v === undefined ? NO_PRODUCTS : record(v, "products", product)
 
 export const extraTripOf = (v: unknown): number | Bad =>
   v === undefined ? EXTRA_TRIP : amountOf(v, "extraTrip")

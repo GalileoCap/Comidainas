@@ -4,8 +4,8 @@ from: [O8]
 source: session
 status: decided 2026-12-17
 kind: behaviour
-implemented_by: [docs/plan-precios.md]
-proven_by: [unproven]
+implemented_by: [docs/plan-precios.md, server/src/chains.rs, server/src/chain_calls.rs, server/src/prices.rs, src/core/chain-prices.ts, src/effects/chain-prices.ts, src/components/settings/product-search.tsx]
+proven_by: [server/tests/chains.rs, src/core/chain-prices.test.ts]
 supersedes: []
 ---
 

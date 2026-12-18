@@ -26,6 +26,18 @@ CREATE TABLE IF NOT EXISTS records (
   PRIMARY KEY (plan, key)
 ) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS records_by_number ON records (plan, number);
+CREATE TABLE IF NOT EXISTS products (
+  chain TEXT NOT NULL,
+  id TEXT NOT NULL,
+  name TEXT,
+  unit TEXT,
+  price REAL,
+  promo TEXT,
+  fetched INTEGER,
+  tried INTEGER,
+  asked INTEGER,
+  PRIMARY KEY (chain, id)
+) WITHOUT ROWID;
 ";
 
 /// `SQLite`'s page cache, in KiB. Its default is 2 MB, and the server has 50 MB in all.
@@ -63,7 +75,7 @@ impl From<rusqlite::Error> for StoreError {
 }
 
 pub struct Store {
-    db: Connection,
+    pub(crate) db: Connection,
 }
 
 impl Store {

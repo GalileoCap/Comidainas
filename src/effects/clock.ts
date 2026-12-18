@@ -9,6 +9,12 @@ import { type Day, dayAt } from "@/core/days"
 export const today = (): Day => dayAt(Date.now(), new Date().getTimezoneOffset())
 
 /**
+ * The Day a moment fell on in the browser's time zone, as it was then.
+ * @effects reads the time zone
+ */
+export const dayOfMoment = (ms: number): Day => dayAt(ms, new Date(ms).getTimezoneOffset())
+
+/**
  * Milliseconds since the epoch.
  * @effects reads the clock
  */

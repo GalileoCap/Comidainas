@@ -1,10 +1,13 @@
-//! Starts the server on the port and database the environment names, until SIGTERM or Ctrl-C.
+//! Starts the server on the port and database the environment names, until SIGTERM or Ctrl-C,
+//! with the loop that keeps the chains' prices fresh.
 //! `comidainas-server backup <file>` copies the database to `<file>` instead, for the daily backup timer.
 
 use std::process::ExitCode;
 
 use axum::http::HeaderValue;
-use comidainas_server::http::app;
+use comidainas_server::chain_calls::refresh_forever;
+use comidainas_server::fetch::from_the_web;
+use comidainas_server::http::{Server, app};
 use comidainas_server::store::Store;
 use tokio::net::TcpListener;
 
@@ -61,7 +64,9 @@ async fn main() -> ExitCode {
         Ok(addr) => println!("comidainas-server: listening on {addr}, database {db}"),
         Err(e) => eprintln!("comidainas-server: listening, address unknown: {e}"),
     }
-    let served = axum::serve(listener, app(store, origins))
+    let shared = Server::new(store, from_the_web());
+    tokio::spawn(refresh_forever(std::sync::Arc::clone(&shared)));
+    let served = axum::serve(listener, app(shared, origins))
         .with_graceful_shutdown(stopped())
         .await;
     if let Err(e) = served {

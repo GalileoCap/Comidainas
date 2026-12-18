@@ -2,6 +2,7 @@
 import type { Day } from "./days"
 import {
   boughtKey,
+  CHAINS,
   type Chain,
   type Food,
   type IngredientId,
@@ -21,6 +22,16 @@ export const priceKey = (ing: IngredientId, store: StoreId): string => `${ing}|$
 export function priceParts(key: string): readonly [IngredientId, StoreId] {
   const at = key.lastIndexOf("|")
   return [ingredientId(key.slice(0, at)), storeId(key.slice(at + 1))]
+}
+
+/** A chain's product's key: the ingredient, then the chain. */
+export const productKey = (ing: IngredientId, chain: Chain): string => `${ing}|${chain}`
+
+/** The ingredient and the chain a product's key names, if the chain is one the app knows. */
+export function productParts(key: string): readonly [IngredientId, Chain] | undefined {
+  const at = key.lastIndexOf("|")
+  const chain = CHAINS.find((c) => c === key.slice(at + 1))
+  return chain === undefined ? undefined : [ingredientId(key.slice(0, at)), chain]
 }
 
 /** The stores, the main one first, then by name. */
@@ -74,12 +85,19 @@ export function renameStore(plan: Plan, id: StoreId, name: string): Result<Plan,
   return ok({ ...plan, stores: { ...plan.stores, [id]: { ...store, name: name.trim() } } })
 }
 
-/** A store of a chain, or of none. */
+/** A store of a chain, or of none. The prices its old chain gave it go. */
 export function setChain(plan: Plan, id: StoreId, chain: Chain | null): Plan {
   const store = plan.stores[id]
   if (store === undefined) return plan
   const { chain: _gone, ...rest } = store
-  return { ...plan, stores: { ...plan.stores, [id]: chain === null ? rest : { ...rest, chain } } }
+  const prices = Object.fromEntries(
+    Object.entries(plan.prices).filter(([k, p]) => priceParts(k)[1] !== id || p.chain !== true),
+  )
+  return {
+    ...plan,
+    stores: { ...plan.stores, [id]: chain === null ? rest : { ...rest, chain } },
+    prices,
+  }
 }
 
 /** One store marked main, and no other. */
@@ -119,15 +137,18 @@ export function removePrice(plan: Plan, ing: IngredientId, store: StoreId): Plan
   return { ...plan, prices }
 }
 
-/** A food's prices dropped, as when it leaves the catalog. */
+/** A food's prices and products dropped, as when it leaves the catalog. */
 export function forgetPrices(plan: Plan, ing: IngredientId): Plan {
   const prices = Object.fromEntries(
     Object.entries(plan.prices).filter(([k]) => priceParts(k)[0] !== ing),
   )
-  return { ...plan, prices }
+  const products = Object.fromEntries(
+    Object.entries(plan.products).filter(([k]) => productParts(k)?.[0] !== ing),
+  )
+  return { ...plan, prices, products }
 }
 
-/** A food's prices for a unit `k` times smaller: each divided by `k`. */
+/** A food's prices for a unit `k` times smaller, each divided by `k`, and its products' sizes times `k`. */
 export function scalePrices(plan: Plan, ing: IngredientId, k: number): Plan {
   const prices = Object.fromEntries(
     Object.entries(plan.prices).map(([key, p]) => [
@@ -135,7 +156,13 @@ export function scalePrices(plan: Plan, ing: IngredientId, k: number): Plan {
       priceParts(key)[0] === ing ? { ...p, perUnit: p.perUnit / k } : p,
     ]),
   )
-  return { ...plan, prices }
+  const products = Object.fromEntries(
+    Object.entries(plan.products).map(([key, p]) => [
+      key,
+      productParts(key)?.[0] === ing ? { ...p, size: p.size * k } : p,
+    ]),
+  )
+  return { ...plan, prices, products }
 }
 
 /**

@@ -40,6 +40,12 @@ Hecho el 2026-12-17 sin cron: el servidor y el respaldo diario son units de `sys
 
 Un día después: `systemctl --user show comidainas -p MemoryPeak,NRestarts` en el VPS. Un `NRestarts` mayor a 0 sin despliegues de por medio quiere decir que pasó los 50 MB o se cayó, y `~/logs/apps/comidainas/server.log` dice cuándo arrancó cada vez. Quedó en 1 el 2026-12-17 por la prueba de matarlo. El test de carga midió en macOS, no en Linux con musl.
 
+## Después de desplegar los precios de las cadenas
+
+### Probar que el VPS llega a las cadenas
+
+El servidor sale a las tiendas de Coto y de las VTEX (`A50`). Desde la app publicada, en la ficha de un ingrediente con un local de cadena, "Buscar en …" tiene que traer productos. Si no, `~/logs/apps/comidainas/server.log` dice "a chain's store" con el error, que puede ser un bloqueo de la cadena al VPS (`docs/plan-precios.md`, Abierto). Un día después, `MemoryPeak` como en "Medir la RAM en el VPS": una búsqueda de Coto lee unos 300 kB de JSON.
+
 ## En cada cambio de `server/`
 
 ### Desplegar el servidor

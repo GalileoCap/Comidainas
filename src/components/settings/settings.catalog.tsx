@@ -1,9 +1,14 @@
 // Configuración's pieces over the sample plan.
+
+import { useState } from "react"
 import type { Entry } from "@/catalogue/entry"
 import { useSample } from "@/catalogue/use-sample"
+import type { ChainItem } from "@/core/chain-prices"
 import { ingredientId } from "@/core/model"
+import { ok } from "@/core/result"
 import { setIngredient } from "@/core/settings"
 import { act } from "@/effects/store"
+import { LinkButton } from "../controls"
 import { EraseAll, FileActs } from "./data"
 import { DiscountList, PaymentList } from "./discounts"
 import { GoalList } from "./goals"
@@ -11,6 +16,7 @@ import { IngredientList, UtensilList } from "./kitchen"
 import { NutritionFields } from "./nutrition-fields"
 import { PeopleList, UsualEaters, UsualSnacks } from "./people"
 import { PriceFields } from "./price-fields"
+import { ProductSearch, type Search } from "./product-search"
 import { StoreList } from "./stores"
 import { UnitFields } from "./unit-fields"
 
@@ -64,11 +70,51 @@ function Units({ id }: { readonly id: string }) {
   return <UnitFields plan={plan} id={ingredientId(id)} food={food} />
 }
 
+/** What the catalogue's search finds in any chain, without the server. */
+const FOUND: readonly ChainItem[] = [
+  { id: "00040160", name: "Espinaca X Uni", unit: "un", price: 1274.15, promo: "15%Dto" },
+  { id: "00565170", name: "Espinaca Congelada Granja Del Sol 500g", unit: "un", price: 3806.25 },
+  { id: "00040161", name: "Espinaca Hoja X Kg", unit: "kg", price: 4999 },
+]
+
+const sampleSearch: Search = () => Promise.resolve(ok(FOUND))
+
 function Prices({ id }: { readonly id: string }) {
   const { plan, today } = useSample()
   const food = plan.ingredients[ingredientId(id)]
   if (food?.kind !== "food") return null
-  return <PriceFields plan={plan} id={ingredientId(id)} food={food} today={today} />
+  return (
+    <PriceFields
+      plan={plan}
+      id={ingredientId(id)}
+      food={food}
+      today={today}
+      search={sampleSearch}
+    />
+  )
+}
+
+/** The search window alone, opened by a link as the price fields open it. */
+function Search() {
+  const { plan, today } = useSample()
+  const [open, setOpen] = useState(false)
+  const food = plan.ingredients[ingredientId("lenteja")]
+  if (food?.kind !== "food") return null
+  return (
+    <>
+      <LinkButton onClick={() => setOpen(true)}>Buscar lenteja en Día</LinkButton>
+      {open && (
+        <ProductSearch
+          id={ingredientId("lenteja")}
+          food={food}
+          chain="dia"
+          today={today}
+          onClose={() => setOpen(false)}
+          search={sampleSearch}
+        />
+      )}
+    </>
+  )
 }
 
 function File() {
@@ -156,8 +202,20 @@ export const entry: Entry = {
     {
       name: "Precios de un ingrediente",
       about:
-        "La lenteja se cuenta en gramos y se precia por kg: tiene precio en Coto y no en la verdulería. Está en cada fila de Ingredientes.",
+        "La lenteja se cuenta en gramos y se precia por kg. Está unida a un producto de Coto, que le da el precio con su promo, y no tiene precio en la verdulería. Está en cada fila de Ingredientes.",
       draw: () => <Prices id="lenteja" />,
+    },
+    {
+      name: "Buscar el producto en la cadena",
+      about:
+        "La espinaca no está unida a ningún producto de Coto. Buscar en Coto abre la ventana, con resultados de muestra: la congelada de 500 g trae 1,67 atados, y la que va por kg, 3,33.",
+      draw: () => <Prices id="espinaca" />,
+    },
+    {
+      name: "Ventana de buscar un producto",
+      about:
+        "Sola, para una lenteja en Día: busca con resultados de muestra, y lo que se elige queda unido aunque el plan de muestra no tenga un local de Día.",
+      draw: Search,
     },
     { name: "Archivo", about: "Exportar e importar.", draw: File },
     { name: "Borrar todo", about: "Tocá y aparece la confirmación.", draw: Erase },

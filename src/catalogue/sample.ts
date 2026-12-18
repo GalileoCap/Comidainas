@@ -19,7 +19,7 @@ import {
   storeId,
   withMeal,
 } from "@/core/model"
-import { priceKey } from "@/core/prices"
+import { priceKey, productKey } from "@/core/prices"
 
 const step = (text: string, minutes: number, more: Partial<Step> = {}): Step => ({
   text,
@@ -215,8 +215,21 @@ export function samplePlan(today: Day): Plan {
         perUnit: 1200,
         day: addDays(today, -3),
       },
-      [priceKey(ingredientId("lenteja"), storeId("s1"))]: { perUnit: 4.2, day: addDays(today, -9) },
+      [priceKey(ingredientId("lenteja"), storeId("s1"))]: {
+        perUnit: 4.2,
+        day: today,
+        chain: true,
+        promo: "2do al 50%",
+      },
       [priceKey(ingredientId("banana"), storeId("s2"))]: { perUnit: 350, day: addDays(today, -2) },
+    },
+    // The lentils are tied to a Coto product, whose price the server fetched today (A50).
+    products: {
+      [productKey(ingredientId("lenteja"), "coto")]: {
+        id: "00012345",
+        name: "Lentejas Coto 500 Gr",
+        size: 500,
+      },
     },
     // Two ways to pay (A49). Today Coto takes 20 % off with ICBC, up to $ 5.000 a month, and the
     // Cuenta DNI discount at every Coto ended yesterday, so it shows crossed out.

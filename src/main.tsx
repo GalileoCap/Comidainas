@@ -2,6 +2,7 @@ import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import "./index.css"
 import { App } from "./app"
+import { startChainPrices } from "./effects/chain-prices"
 import { startStore } from "./effects/store"
 import { startSync } from "./effects/sync"
 import { startTheme } from "./effects/theme"
@@ -15,5 +16,5 @@ createRoot(root).render(
     <App />
   </StrictMode>,
 )
-void startStore().then(startSync)
+void startStore().then(startSync).then(startChainPrices)
 startWorker()

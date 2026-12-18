@@ -3,12 +3,13 @@
 //! what would break the 50 MB ceiling is refused or paged.
 
 use std::error::Error;
+use std::sync::Arc;
 
 use axum::Router;
 use axum::body::Body;
 use axum::http::{HeaderValue, Request, StatusCode};
 use comidainas_server::core::{MAX_BODY, PAGE_BYTES};
-use comidainas_server::http::app;
+use comidainas_server::http::{Server, app};
 use comidainas_server::store::Store;
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
@@ -23,7 +24,10 @@ const LATE: &str = "1797500100000.000000.bbbbbb";
 
 fn server() -> Tried<Router> {
     Ok(app(
-        Store::open(":memory:")?,
+        Server::new(
+            Store::open(":memory:")?,
+            Arc::new(|_: &str| Err("no network in tests".to_owned())),
+        ),
         vec![HeaderValue::from_static(SITE)],
     ))
 }

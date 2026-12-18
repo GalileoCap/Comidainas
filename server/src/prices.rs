@@ -1,0 +1,146 @@
+//! The chains' prices the server keeps in `SQLite` (A50, docs/plan-precios.md, 6d). A product is
+//! fetched again a day after its last try, while some plan asked for it in the last month.
+
+use rusqlite::{OptionalExtension, params};
+
+use crate::chains::{Chain, Priced, Product, Unit, Wanted};
+use crate::core::Millis;
+use crate::store::{Access, Store, StoreError};
+
+/// How long after a try a product is due again. Under a day, so the daily price does not drift
+/// later each day by the time a fetch takes.
+pub const REFRESH_MS: u64 = 20 * 60 * 60 * 1000;
+/// How long after a plan last asked for a product the server keeps fetching it.
+pub const ASKED_WITHIN_MS: u64 = 30 * 24 * 60 * 60 * 1000;
+
+/// `SQLite` stores integers signed. A moment past `i64::MAX` milliseconds is not one this server
+/// lives to see, and saturates.
+fn stored(m: Millis) -> i64 {
+    i64::try_from(m.0).unwrap_or(i64::MAX)
+}
+
+impl Store {
+    /// Marks the products as asked for now, and answers with those that have a price. One never
+    /// fetched is due at once, and has a price at a later call.
+    ///
+    /// Effects: reads and writes the database.
+    pub fn ask(
+        &mut self,
+        _proof: &Access,
+        wanted: &[Wanted],
+        now: Millis,
+    ) -> Result<Vec<Priced>, StoreError> {
+        let tx = self.db.transaction()?;
+        let mut out = Vec::new();
+        {
+            let mut mark = tx.prepare_cached(
+                "INSERT INTO products (chain, id, asked) VALUES (?1, ?2, ?3)
+                 ON CONFLICT (chain, id) DO UPDATE SET asked = excluded.asked",
+            )?;
+            let mut read = tx.prepare_cached(
+                "SELECT name, unit, price, promo, fetched FROM products
+                 WHERE chain = ?1 AND id = ?2 AND price IS NOT NULL",
+            )?;
+            for w in wanted {
+                mark.execute(params![w.chain.name(), w.id, stored(now)])?;
+                let row = read
+                    .query_row(params![w.chain.name(), w.id], |r| {
+                        Ok((
+                            r.get::<_, String>(0)?,
+                            r.get::<_, String>(1)?,
+                            r.get::<_, f64>(2)?,
+                            r.get::<_, Option<String>>(3)?,
+                            r.get::<_, i64>(4)?,
+                        ))
+                    })
+                    .optional()?;
+                let Some((name, unit, price, promo, fetched)) = row else {
+                    continue;
+                };
+                let (Some(unit), Ok(fetched)) = (Unit::named(&unit), u64::try_from(fetched)) else {
+                    continue;
+                };
+                out.push(Priced {
+                    chain: w.chain,
+                    product: Product {
+                        id: w.id.clone(),
+                        name,
+                        unit,
+                        price,
+                        promo,
+                    },
+                    fetched,
+                });
+            }
+        }
+        tx.commit()?;
+        Ok(out)
+    }
+
+    /// Keeps what a store showed of each product, as of `now`.
+    ///
+    /// Effects: writes the database.
+    pub fn found(
+        &mut self,
+        chain: Chain,
+        products: &[Product],
+        now: Millis,
+    ) -> Result<(), StoreError> {
+        let tx = self.db.transaction()?;
+        {
+            let mut put = tx.prepare_cached(
+                "INSERT INTO products (chain, id, name, unit, price, promo, fetched, tried)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7)
+                 ON CONFLICT (chain, id) DO UPDATE SET
+                   name = excluded.name, unit = excluded.unit, price = excluded.price,
+                   promo = excluded.promo, fetched = excluded.fetched, tried = excluded.tried",
+            )?;
+            for p in products {
+                put.execute(params![
+                    chain.name(),
+                    p.id,
+                    p.name,
+                    p.unit.name(),
+                    p.price,
+                    p.promo,
+                    stored(now)
+                ])?;
+            }
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Notes a try at the product that found nothing, as when the store dropped it or did
+    /// not answer. Its last price stays, and it is due again a day later.
+    ///
+    /// Effects: writes the database.
+    pub fn missed(&self, chain: Chain, id: &str, now: Millis) -> Result<(), StoreError> {
+        self.db.execute(
+            "UPDATE products SET tried = ?3 WHERE chain = ?1 AND id = ?2",
+            params![chain.name(), id, stored(now)],
+        )?;
+        Ok(())
+    }
+
+    /// The product to fetch next: one asked for within [`ASKED_WITHIN_MS`] and not tried for
+    /// [`REFRESH_MS`], never-tried ones first.
+    ///
+    /// Effects: reads the database.
+    pub fn next_due(&self, now: Millis) -> Result<Option<Wanted>, StoreError> {
+        let row = self
+            .db
+            .query_row(
+                "SELECT chain, id FROM products
+                 WHERE asked >= ?1 AND (tried IS NULL OR tried <= ?2)
+                 ORDER BY tried IS NOT NULL, tried LIMIT 1",
+                params![
+                    stored(Millis(now.0.saturating_sub(ASKED_WITHIN_MS))),
+                    stored(Millis(now.0.saturating_sub(REFRESH_MS)))
+                ],
+                |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)),
+            )
+            .optional()?;
+        Ok(row.and_then(|(chain, id)| Chain::named(&chain).map(|chain| Wanted { chain, id })))
+    }
+}

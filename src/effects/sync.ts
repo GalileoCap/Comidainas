@@ -220,6 +220,13 @@ export async function leavePlan(): Promise<void> {
   adopt(emptyPlan(currentPlan().device))
 }
 
+/**
+ * The server and the token of the plan this device syncs, or null when it has joined none.
+ * @effects reads the sync status
+ */
+export const planServer = (): { readonly base: string; readonly token: string } | null =>
+  replica === null ? null : { base: API, token: replica.token }
+
 const subscribe = (l: () => void): (() => void) => {
   listeners.add(l)
   return () => listeners.delete(l)

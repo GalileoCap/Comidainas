@@ -37,6 +37,8 @@ Investigado el 2026-12-17 para la fase 6 ([`plan-precios.md`](../plan-precios.md
 
 [V] Coto está ahora en `www.coto.com.ar`. Su buscador devuelve JSON con `https://www.coto.com.ar/sitios/cdigi/categoria?Ntt=<texto>&format=json`, unos 370 kB por respuesta. Cada producto trae el EAN, el precio, si es pesable, la unidad, las categorías y los descuentos en JSON dentro de un string. El precio de la picada especial coincide con SEPA. [I] `sku.dtoPrice078` y los campos `product.sDisp_NNN` parecen ser precio y disponibilidad por sucursal.
 
+[V] Un producto se pide solo: en VTEX con `?fq=productId:<id>`, y en Coto en `/sitios/cdigi/productos/_/R-<id>-<id>-200?format=json`, unos 30 kB. En VTEX, un producto con `AvailableQuantity` en 0 trae precios sin sentido: Jumbo daba $332 el kg de pechuga. Coto contestó en 0,3 a 9,6 segundos la misma búsqueda, sin importar el user agent.
+
 ## Descuentos
 
 [V] VTEX pone las promos de góndola en `commertialOffer.Teasers`. En Carrefour el nombre es como "2do al 70% Max 8 unidades", con `MinimumQuantity`. En Día dice "15%" y `Price` ya trae el descuento. El porcentaje, el tope y la vigencia sólo se sacan del texto.

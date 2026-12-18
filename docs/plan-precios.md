@@ -81,6 +81,15 @@ La tanda quedó hecha el 2026-12-17 (`A49`):
 4. La app pide los precios al abrir y al volver la red, como el sync. Sin red usa los últimos que bajó. Un precio a mano más nuevo que el de la cadena gana.
 5. Una promo de góndola se muestra como texto. Las de forma "N%" y "2do al N%" se aplican cuando la cantidad llega.
 
+La tanda quedó hecha el 2026-12-17 (`A50`), con estos cambios al plan:
+
+- Las dos llamadas son `POST /chain/search` (`{chain, q}`) y `POST /chain/prices` (`{products: [{chain, id}]}`), como las otras del servidor, con el token del plan. El servidor sale a las tiendas de a una llamada por vez, con 9 segundos de espera: Coto tarda de un tercio de segundo a nueve.
+- En vez de un timer diario, el servidor tiene un lazo que baja un producto por segundo mientras haya alguno pedido en los últimos 30 días y sin probar hace 20 horas, primero los que nunca se bajaron. Un producto pedido por primera vez tiene precio al minuto, y la app lo toma al abrir o al volver la red. Al unirlo, la app ya pone el precio que trajo la búsqueda.
+- El precio de VTEX (`Price`) ya trae el descuento de góndola sin condiciones, y el de Coto se toma con su "N%Dto". Las promos con condiciones, como "2do al 70%" o "35% con tarjeta Carrefour", se muestran como texto y no se aplican: casi todas piden una tarjeta de la cadena o una cantidad mínima. Un producto sin stock queda afuera, porque su precio no significa nada.
+- El precio de la cadena se guarda en el plan como el de cada local de esa cadena, marcado como de la cadena y con su promo, así la elección de 6b y 6c lo usa igual que uno a mano. Uno a mano del mismo día o más nuevo gana. Unir es por ingrediente y cadena (`plan.products`), con cuánto de la unidad del ingrediente trae uno del producto: la app lo adivina de un kg, del peso o el volumen del nombre ("x 500 Gr"), o uno para algo que se cuenta por pieza, y el owner lo corrige.
+- La ficha del ingrediente tiene "Producto de Coto" con "Buscar en Coto", o el producto unido con Cambiar y Desunir. El precio de la cadena dice "de la cadena" y la promo.
+- Buscar necesita el plan en el servidor. Sin él, la ventana lo dice.
+
 ## Decisiones de la sesión
 
 Cada una puede cambiar cuando el owner las mire.
@@ -98,4 +107,5 @@ Cada una puede cambiar cuando el owner las mire.
 ## Abierto
 
 - Los términos de uso de las cadenas no se encontraron. Bajar unos cientos de precios por día, de a uno por segundo, es poco, pero una cadena puede bloquear el VPS. Si pasa, la alternativa es SEPA en un job de GitHub Actions que publique un JSON filtrado a las sucursales del owner.
-- Cómo elegir la sucursal en Coto.
+- Cómo elegir la sucursal en Coto. Por ahora el precio es el de la tienda online.
+- Aplicar "2do al N%" cuando la lista compra dos o más, si resulta que hay muchas promos así sin tarjeta.

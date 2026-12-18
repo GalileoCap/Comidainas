@@ -19,7 +19,7 @@ import {
 } from "./decode"
 import { discountsOf, paymentsOf } from "./decode-discounts"
 import { eatersOf, eatersOrCount, peopleOf, weekEatersOf } from "./decode-people"
-import { extraTripOf, pricesOf, storesOf } from "./decode-prices"
+import { extraTripOf, pricesOf, productsOf, storesOf } from "./decode-prices"
 import { daySnacksOf, weekSnacksOf } from "./decode-snacks"
 import { lastingOf, purchasesOf, stockOf } from "./decode-stock"
 import {
@@ -52,7 +52,7 @@ import {
   VEG_GROUPS,
   type VegGroup,
 } from "./model"
-import { priceParts } from "./prices"
+import { priceParts, productParts } from "./prices"
 import { err, ok, type Result } from "./result"
 import { converts } from "./units"
 
@@ -400,6 +400,7 @@ function planOf(o: Obj): Plan | Bad {
   const stores = storesOf(o["stores"])
   const prices = pricesOf(o["prices"])
   const extraTrip = extraTripOf(o["extraTrip"])
+  const products = productsOf(o["products"])
   const payments = paymentsOf(o["payments"])
   const discounts = discountsOf(o["discounts"])
   const snacks = weekSnacksOf(o["snacks"], "snacks")
@@ -423,6 +424,7 @@ function planOf(o: Obj): Plan | Bad {
   if (stores instanceof Bad) return stores
   if (prices instanceof Bad) return prices
   if (extraTrip instanceof Bad) return extraTrip
+  if (products instanceof Bad) return products
   if (payments instanceof Bad) return payments
   if (discounts instanceof Bad) return discounts
   if (snacks instanceof Bad) return snacks
@@ -450,6 +452,7 @@ function planOf(o: Obj): Plan | Bad {
     stores,
     prices,
     extraTrip,
+    products,
     payments,
     discounts,
   }
@@ -482,6 +485,10 @@ function references(p: Plan): Plan | Bad {
   for (const k of Object.keys(p.prices)) {
     const [ing, store] = priceParts(k)
     if (!(ing in p.ingredients) || !(store in p.stores)) return new Bad(`prices.${k}`)
+  }
+  for (const k of Object.keys(p.products)) {
+    const parts = productParts(k)
+    if (parts === undefined || !(parts[0] in p.ingredients)) return new Bad(`products.${k}`)
   }
   for (const [k, d] of Object.entries(p.discounts)) {
     if (!(d.payment in p.payments)) return new Bad(`discounts.${k}.payment`)

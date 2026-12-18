@@ -288,6 +288,8 @@ export type Plan = {
   readonly prices: Readonly<Record<string, Price>>
   /** What going to one more store on a trip has to save, in pesos (A46). */
   readonly extraTrip: number
+  /** The chain's product each food is bought as, by `ingredient|chain` (A50). */
+  readonly products: Readonly<Record<string, ChainProduct>>
   /** The ways the owner pays, whose discounts count (A49). */
   readonly payments: Readonly<Record<PaymentId, Payment>>
   /** The discounts the owner loaded (A49). */
@@ -304,8 +306,22 @@ export type Chain = (typeof CHAINS)[number]
  */
 export type Store = { readonly name: string; readonly chain?: Chain; readonly main?: true }
 
-/** What one of a food's own unit cost at a store, on `day` (A46). */
-export type Price = { readonly perUnit: number; readonly day: Day }
+/**
+ * What one of a food's own unit cost at a store, on `day` (A46). One the server fetched from the
+ * store's chain is marked, with the store's promos, which have conditions (A50).
+ */
+export type Price = {
+  readonly perUnit: number
+  readonly day: Day
+  readonly chain?: true
+  readonly promo?: string
+}
+
+/**
+ * A chain's product a food is bought as (A50): its id in the chain's store, its name there, and
+ * how many of the food's own unit one of the product's unit holds, as 500 g in a package.
+ */
+export type ChainProduct = { readonly id: string; readonly name: string; readonly size: number }
 
 /** A way to pay, by the name the owner gives it: a bank, a wallet (A49). */
 export type Payment = { readonly name: string }
@@ -423,6 +439,9 @@ export const NO_STORES: Plan["stores"] = {}
 /** No price. */
 export const NO_PRICES: Plan["prices"] = {}
 
+/** No food tied to a chain's product. */
+export const NO_PRODUCTS: Plan["products"] = {}
+
 /** No way to pay named. */
 export const NO_PAYMENTS: Plan["payments"] = {}
 
@@ -453,6 +472,7 @@ export const emptyPlan = (device: string): Plan => ({
   stores: NO_STORES,
   prices: NO_PRICES,
   extraTrip: EXTRA_TRIP,
+  products: NO_PRODUCTS,
   payments: NO_PAYMENTS,
   discounts: NO_DISCOUNTS,
 })

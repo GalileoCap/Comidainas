@@ -1,5 +1,13 @@
-// The sync server's calls (A45, docs/plan-sync.md). Each takes the server's address, so the tests
+// The sync server's calls (A45, docs/plan-sync.md), and its calls on the chains' prices (A50). Each takes the server's address, so the tests
 // call a local one.
+import {
+  type ChainItem,
+  type ChainPrice,
+  decodeChainPrices,
+  decodeFound,
+  type WantedProduct,
+} from "@/core/chain-prices"
+import type { Chain } from "@/core/model"
 import { type Answer, decodeAnswer, decodeToken, type SyncBody } from "@/core/replica"
 import { err, ok, type Result } from "@/core/result"
 
@@ -74,4 +82,37 @@ export async function pull(
   if (!answer.ok) return answer
   const decoded = decodeAnswer(answer.value)
   return decoded.ok ? decoded : err("server")
+}
+
+/**
+ * The products of a chain's store that match `q`, with their prices today. A store that does not
+ * answer is a server error.
+ * @effects calls the server
+ */
+export async function searchChain(
+  base: string,
+  token: string,
+  chain: Chain,
+  q: string,
+): Promise<Result<readonly ChainItem[], ApiError>> {
+  const answer = await call(base, "/chain/search", token, { chain, q })
+  if (!answer.ok) return answer
+  const found = decodeFound(answer.value)
+  return found.ok ? found : err("server")
+}
+
+/**
+ * The last price the server has of each product. One it never fetched is left out, and comes at a
+ * later call.
+ * @effects calls the server
+ */
+export async function chainPrices(
+  base: string,
+  token: string,
+  products: readonly WantedProduct[],
+): Promise<Result<readonly ChainPrice[], ApiError>> {
+  const answer = await call(base, "/chain/prices", token, { products })
+  if (!answer.ok) return answer
+  const prices = decodeChainPrices(answer.value)
+  return prices.ok ? prices : err("server")
 }

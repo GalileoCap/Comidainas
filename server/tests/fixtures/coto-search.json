@@ -1,0 +1,82 @@
+{
+  "contents": [
+    {
+      "Main": [
+        {},
+        {},
+        {
+          "contents": [
+            {
+              "records": [
+                {
+                  "records": [
+                    {
+                      "attributes": {
+                        "product.unidades.descUnidad": ["UNI"],
+                        "product.dtoDescuentos": [
+                          "[{\"id\":\"40280057\",\"textoVigencia\":\" \",\"textoPrecioRegular\":\"Precio Contado: $1499\",\"precioRegular\":\"\",\"textoDescuento\":\"15%Dto\",\"precioDescuento\":\"$1274.15\",\"precioDesc\":\"1274.15\",\"precioDescTextoAdicional\":\"\",\"imagenDescuento\":\" \",\"comentarios\":\" No acumulable con otras promos\"}]"
+                        ],
+                        "product.displayName": ["Acelga X Uni"],
+                        "product.unidades.esPesable": ["0"],
+                        "product.eanPrincipal": ["2004015600000"],
+                        "product.repositoryId": ["prod00040156"],
+                        "sku.activePrice": ["1499.000000"]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "records": [
+                    {
+                      "attributes": {
+                        "product.unidades.descUnidad": ["UNI"],
+                        "product.dtoDescuentos": [
+                          "[{\"id\":\"40274625\",\"textoVigencia\":\" \",\"textoPrecioRegular\":\"Precio Contado: $5075\",\"precioRegular\":\"\",\"textoDescuento\":\"25%Dto\",\"precioDescuento\":\"$3806.25\",\"precioDesc\":\"3806.25\",\"precioDescTextoAdicional\":\"\",\"imagenDescuento\":\" \",\"comentarios\":\" No acumulable con otras promos\"}]"
+                        ],
+                        "product.displayName": ["Acelga Congelada Granja Del Sol 500g"],
+                        "product.unidades.esPesable": ["0"],
+                        "product.eanPrincipal": ["7790070036292"],
+                        "product.repositoryId": ["prod00565168"],
+                        "sku.activePrice": ["5075.000000"]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "records": [
+                    {
+                      "attributes": {
+                        "product.unidades.descUnidad": ["KGS"],
+                        "product.dtoDescuentos": ["[]"],
+                        "product.displayName": ["Tortilla De Acelga Coto X Kg"],
+                        "product.unidades.esPesable": ["1"],
+                        "product.eanPrincipal": ["2046630000001"],
+                        "product.repositoryId": ["prod00046630"],
+                        "sku.activePrice": ["12099.000000"]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "records": [
+                    {
+                      "attributes": {
+                        "product.unidades.descUnidad": ["UNI"],
+                        "product.dtoDescuentos": ["[]"],
+                        "product.displayName": ["SEMILLAS Acelga Verde"],
+                        "product.unidades.esPesable": ["0"],
+                        "product.eanPrincipal": ["7796221012115"],
+                        "product.repositoryId": ["prod00205358"],
+                        "sku.activePrice": ["2299.000000"]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 import { servedAt } from "./batches"
 import { type DecodeError, decodeExport } from "./document"
 import { discountId, emptyPlan, type MealEntry, type Plan, type Snack } from "./model"
-import { priceParts } from "./prices"
+import { priceParts, productParts } from "./prices"
 import type { Result } from "./result"
 
 /** A moment, in milliseconds since the epoch. */
@@ -41,6 +41,7 @@ const MAPS = [
   "people",
   "stores",
   "prices",
+  "products",
   "payments",
   "discounts",
 ] as const
@@ -150,6 +151,10 @@ function uses(p: Plan, key: string): readonly string[] {
     case "prices": {
       const [ing, store] = priceParts(id)
       return [`ingredients/${ing}`, `stores/${store}`]
+    }
+    case "products": {
+      const parts = productParts(id)
+      return parts === undefined ? [] : [`ingredients/${parts[0]}`]
     }
     case "discounts": {
       const d = p.discounts[discountId(id)]

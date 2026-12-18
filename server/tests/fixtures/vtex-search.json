@@ -1,0 +1,68 @@
+[
+  {
+    "productId": "504726",
+    "productName": "Acelga x paquete",
+    "items": [
+      {
+        "itemId": "8801",
+        "measurementUnit": "un",
+        "unitMultiplier": 1.0,
+        "ean": "2920176200005",
+        "sellers": [
+          {
+            "commertialOffer": {
+              "Price": 1899.0,
+              "ListPrice": 1899.0,
+              "AvailableQuantity": 99999,
+              "Teasers": []
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "productId": "720851",
+    "productName": "Acelga congelada Granja de sol en bolsa 500 g.",
+    "items": [
+      {
+        "itemId": "144757",
+        "measurementUnit": "un",
+        "unitMultiplier": 1.0,
+        "ean": "7790070036292",
+        "sellers": [
+          {
+            "commertialOffer": {
+              "Price": 3825.0,
+              "ListPrice": 5100.0,
+              "AvailableQuantity": 100,
+              "Teasers": [
+                {
+                  "<Name>k__BackingField": "35% Off Tarjeta Carrefour o Cuenta digital Max 8  10 al 17.12 ",
+                  "<GeneralValues>k__BackingField": {},
+                  "<Conditions>k__BackingField": {
+                    "<MinimumQuantity>k__BackingField": 0,
+                    "<Parameters>k__BackingField": [
+                      {
+                        "<Name>k__BackingField": "RestrictionsBins",
+                        "<Value>k__BackingField": "538156,520225,539958,527061,898989,22336433,507858,858110,858111,585274,538156,520225,539958,527061,898989,223364"
+                      }
+                    ]
+                  },
+                  "<Effects>k__BackingField": {
+                    "<Parameters>k__BackingField": [
+                      {
+                        "<Name>k__BackingField": "PercentualDiscount",
+                        "<Value>k__BackingField": "35"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

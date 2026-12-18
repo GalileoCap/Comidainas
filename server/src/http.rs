@@ -1,4 +1,5 @@
-//! The three calls, and where every failure becomes an answer (A45, docs/plan-sync.md).
+//! The calls, and where every failure becomes an answer (A45, docs/plan-sync.md). The chains'
+//! calls are in `chain_calls` (A50).
 
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -15,9 +16,11 @@ use tower::limit::ConcurrencyLimitLayer;
 use tower_http::cors::{AllowOrigin, CorsLayer};
 use tower_http::timeout::TimeoutLayer;
 
+use crate::chain_calls;
 use crate::core::{
     MAX_BODY, MAX_REQUESTS, Millis, Opened, Refusal, Synced, Token, bearer, sync_request,
 };
+use crate::fetch::Fetch;
 use crate::store::{Store, StoreError};
 
 /// How long a request may take, its body's upload included, before it is cut and its turn freed.
@@ -25,17 +28,37 @@ const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
 /// How long a browser may keep the answer to its CORS preflight.
 const PREFLIGHT_CACHE: Duration = Duration::from_hours(24);
 
-type Shared = Arc<Mutex<Store>>;
+/// What every request shares: the store, how to reach the chains' stores, and the turn for
+/// calling them, one at a time.
+pub struct Server {
+    store: Mutex<Store>,
+    pub(crate) fetch: Fetch,
+    pub(crate) outgoing: tokio::sync::Mutex<()>,
+}
+
+impl Server {
+    pub fn new(store: Store, fetch: Fetch) -> Arc<Self> {
+        Arc::new(Self {
+            store: Mutex::new(store),
+            fetch,
+            outgoing: tokio::sync::Mutex::new(()),
+        })
+    }
+}
+
+type Shared = Arc<Server>;
 
 /// Why a call did not do what it was asked.
 #[derive(Debug)]
-enum Failure {
+pub enum Failure {
     Refused(Refusal),
     Store(StoreError),
     /// The store's lock was poisoned by a request that panicked while holding it.
     Poisoned,
     Random,
     Clock,
+    /// A chain's store did not answer, or answered an error.
+    Chain(String),
 }
 
 impl From<Refusal> for Failure {
@@ -71,6 +94,10 @@ impl IntoResponse for Failure {
             Self::Poisoned => internal("the store's lock is poisoned"),
             Self::Random => internal("no randomness for a token"),
             Self::Clock => internal("the clock is before 1970"),
+            Self::Chain(why) => {
+                eprintln!("comidainas-server: a chain's store: {why}");
+                (StatusCode::BAD_GATEWAY, "chain")
+            }
         };
         (status, Json(Error { error })).into_response()
     }
@@ -85,7 +112,7 @@ fn internal(what: &str) -> (StatusCode, &'static str) {
 }
 
 /// The server's routes over `store`, answering browsers from `origins` only.
-pub fn app(store: Store, origins: Vec<HeaderValue>) -> Router {
+pub fn app(server: Shared, origins: Vec<HeaderValue>) -> Router {
     let cors = CorsLayer::new()
         .allow_origin(AllowOrigin::list(origins))
         .allow_methods([Method::POST])
@@ -95,8 +122,10 @@ pub fn app(store: Store, origins: Vec<HeaderValue>) -> Router {
         .route("/plans", post(create_plan))
         .route("/sync", post(sync))
         .route("/token", post(rotate_token))
+        .route("/chain/search", post(chain_calls::search))
+        .route("/chain/prices", post(chain_calls::prices))
         .route("/health", get(health))
-        .with_state(Arc::new(Mutex::new(store)))
+        .with_state(server)
         .layer(DefaultBodyLimit::max(MAX_BODY))
         .layer(cors)
         .layer(TimeoutLayer::with_status_code(
@@ -106,12 +135,12 @@ pub fn app(store: Store, origins: Vec<HeaderValue>) -> Router {
         .layer(ConcurrencyLimitLayer::new(MAX_REQUESTS))
 }
 
-fn lock(store: &Shared) -> Result<MutexGuard<'_, Store>, Failure> {
-    store.lock().map_err(|_| Failure::Poisoned)
+pub(crate) fn lock(server: &Server) -> Result<MutexGuard<'_, Store>, Failure> {
+    server.store.lock().map_err(|_| Failure::Poisoned)
 }
 
 /// Effects: reads the clock.
-fn now() -> Result<Millis, Failure> {
+pub(crate) fn now() -> Result<Millis, Failure> {
     let since = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_err(|_| Failure::Clock)?;
@@ -127,7 +156,7 @@ fn new_token() -> Result<Token, Failure> {
     Ok(Token::from_bytes(bytes))
 }
 
-fn token_of(headers: &HeaderMap) -> Result<Token, Failure> {
+pub(crate) fn token_of(headers: &HeaderMap) -> Result<Token, Failure> {
     let header = headers.get(AUTHORIZATION).and_then(|h| h.to_str().ok());
     Ok(bearer(header)?)
 }

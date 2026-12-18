@@ -84,10 +84,11 @@ export const currentPlan = (): Plan => state.plan
 
 /**
  * Put in place the plan another device's changes made, and save it. The history goes, because
- * undoing a step from before them would undo them too.
+ * undoing a step from before them would undo them too. In the catalogue the sample stays.
  * @effects writes the store and IndexedDB
  */
 export function adopt(plan: Plan): void {
+  if (sandboxed) return
   const next = share(plan)
   if (JSON.stringify(next) === JSON.stringify(state.plan)) return
   publish({ ...state, plan: next, past: [], future: [], loadProblem: null })

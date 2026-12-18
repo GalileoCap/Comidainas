@@ -67,6 +67,7 @@ Cada registro lleva un reloj lógico híbrido: la hora, un contador y el id del 
 | `POST /token` | Da un token nuevo al plan y anula el viejo. |
 | `POST /chain/search` | Busca en la tienda de una cadena y devuelve sus productos con precio (`A50`, [`plan-precios.md`](plan-precios.md), 6d). |
 | `POST /chain/prices` | Devuelve el último precio de cada producto pedido que tiene uno (`A50`). |
+| `POST /chain/discounts` | Devuelve los descuentos por medio de pago que el servidor leyó de los sitios de Día, Carrefour y Coto (`A52`, [`plan-precios.md`](plan-precios.md), 6f). |
 
 El token va en el encabezado `Authorization`. Son 32 bytes al azar en base64url, y el servidor guarda sólo su SHA-256. Cada llamada valida el token y lo convierte en el plan que puede tocar (CODE.md: un chequeo devuelve una prueba).
 

@@ -124,6 +124,7 @@ pub fn app(server: Shared, origins: Vec<HeaderValue>) -> Router {
         .route("/token", post(rotate_token))
         .route("/chain/search", post(chain_calls::search))
         .route("/chain/prices", post(chain_calls::prices))
+        .route("/chain/discounts", post(chain_calls::discounts))
         .route("/health", get(health))
         .with_state(server)
         .layer(DefaultBodyLimit::max(MAX_BODY))

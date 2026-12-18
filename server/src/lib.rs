@@ -5,6 +5,7 @@
 pub mod chain_calls;
 pub mod chains;
 pub mod core;
+pub mod discounts;
 pub mod fetch;
 pub mod http;
 pub mod prices;

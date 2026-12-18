@@ -117,7 +117,7 @@ pub fn query(q: &str) -> Option<&str> {
 }
 
 /// `s` written so it goes in an address's query as one value.
-fn encoded(s: &str) -> String {
+pub(crate) fn encoded(s: &str) -> String {
     s.bytes()
         .map(|b| {
             if b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_' | b'~') {

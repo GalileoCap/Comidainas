@@ -4,8 +4,8 @@ from: [O8]
 source: owner
 status: decided 2026-12-17
 kind: behaviour
-implemented_by: [docs/plan-precios.md]
-proven_by: []
+implemented_by: [docs/plan-precios.md, server/src/discounts.rs, server/src/chain_calls.rs]
+proven_by: [server/tests/discounts.rs]
 supersedes: []
 ---
 

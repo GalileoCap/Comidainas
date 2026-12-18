@@ -1,0 +1,323 @@
+{
+  "codigoError": "0",
+  "result": {
+    "@class": "atg.dto.backOffice.DtoPromocionesMulticanal",
+    "promocionesDigitales": [
+      {
+        "aplicaCompra": "S",
+        "banco": 49,
+        "@class": "atg.dto.backOffice.DtoPromocion",
+        "classes": null,
+        "codigoError": null,
+        "descripcion": "En un pago con tarjetas de crédito Visa y Mastercard.",
+        "dias": [
+          {
+            "@class": "atg.dto.backOffice.DtoDia",
+            "codigoError": null,
+            "descripcion": "Jueves",
+            "id": 5,
+            "mensajeError": null
+          }
+        ],
+        "diasVigencia": "Jueves",
+        "formaPago": 7,
+        "icono": "logo_columbia_1.png",
+        "id": "632",
+        "isDigital": true,
+        "labelTerminos": null,
+        "mensajeError": null,
+        "observacion": "Sin tope de reintegro. Aplican exclusiones. Ver legales.",
+        "textoDescuento": "30% DE DESCUENTO",
+        "tipoTarjetaFidelizada": null,
+        "urlTerminos": null,
+        "vigenciaDesde": null,
+        "vigenciaHasta": null,
+        "wildcard": "N"
+      }
+    ],
+    "promocionesSucursalesFisicas": [
+      {
+        "aplicaCompra": "S",
+        "banco": 0,
+        "@class": "atg.dto.backOffice.DtoPromocion",
+        "classes": null,
+        "codigoError": null,
+        "descripcion": "Exclusivo en sucursales. En un pago con tarjetas de crédito y débito.",
+        "dias": [],
+        "diasVigencia": "",
+        "formaPago": 1,
+        "icono": "logo_beneficios_anses.png",
+        "id": "542",
+        "isDigital": false,
+        "labelTerminos": null,
+        "mensajeError": null,
+        "observacion": "Sin tope de reintegro. Aplican exclusiones. Ver legal.",
+        "textoDescuento": "10% DE DESCUENTO",
+        "tipoTarjetaFidelizada": null,
+        "urlTerminos": null,
+        "vigenciaDesde": null,
+        "vigenciaHasta": null,
+        "wildcard": "N"
+      },
+      {
+        "aplicaCompra": "S",
+        "banco": 0,
+        "@class": "atg.dto.backOffice.DtoPromocion",
+        "classes": null,
+        "codigoError": null,
+        "descripcion": "Exclusivo en sucursales. En un pago si sos miembro de nuestra Comunidad. Con todos los medios de pago",
+        "dias": [
+          {
+            "@class": "atg.dto.backOffice.DtoDia",
+            "codigoError": null,
+            "descripcion": "Miercoles",
+            "id": 4,
+            "mensajeError": null
+          }
+        ],
+        "diasVigencia": "Miercoles",
+        "formaPago": 5,
+        "icono": "logo_comunidad.png",
+        "id": "658",
+        "isDigital": false,
+        "labelTerminos": null,
+        "mensajeError": null,
+        "observacion": "Siendo miembro de Comunidad Coto - Aplican exclusiones. Ver legales - Sin límite de reintegro.",
+        "textoDescuento": "15% DE DESCUENTO",
+        "tipoTarjetaFidelizada": null,
+        "urlTerminos": null,
+        "vigenciaDesde": null,
+        "vigenciaHasta": null,
+        "wildcard": "N"
+      },
+      {
+        "aplicaCompra": "S",
+        "banco": 0,
+        "@class": "atg.dto.backOffice.DtoPromocion",
+        "classes": null,
+        "codigoError": null,
+        "descripcion": "Exclusivo en sucursales. Pagando con QR desde la app de tu banco o app MODO",
+        "dias": [
+          {
+            "@class": "atg.dto.backOffice.DtoDia",
+            "codigoError": null,
+            "descripcion": "Martes",
+            "id": 3,
+            "mensajeError": null
+          }
+        ],
+        "diasVigencia": "Martes",
+        "formaPago": 7,
+        "icono": "logo_modo.png",
+        "id": "630",
+        "isDigital": false,
+        "labelTerminos": null,
+        "mensajeError": null,
+        "observacion": "Sin tope de reintegro. Aplica para compras presenciales en un pago, en los productos sin oferta. Aplican excluidos, ver legales.",
+        "textoDescuento": "25% DE DESCUENTO",
+        "tipoTarjetaFidelizada": null,
+        "urlTerminos": null,
+        "vigenciaDesde": null,
+        "vigenciaHasta": null,
+        "wildcard": "N"
+      },
+      {
+        "aplicaCompra": "S",
+        "banco": 16,
+        "@class": "atg.dto.backOffice.DtoPromocion",
+        "classes": null,
+        "codigoError": null,
+        "descripcion": "Exclusivo en sucursales. Pagando con MODO desde la app de Ciudad con tarjetas de crédito del banco",
+        "dias": [
+          {
+            "@class": "atg.dto.backOffice.DtoDia",
+            "codigoError": null,
+            "descripcion": "Lunes",
+            "id": 2,
+            "mensajeError": null
+          }
+        ],
+        "diasVigencia": "Lunes",
+        "formaPago": 7,
+        "icono": "logo_ciudad1.png",
+        "id": "633",
+        "isDigital": false,
+        "labelTerminos": null,
+        "mensajeError": null,
+        "observacion": "Tope de reintegro $30.000. Aplican exclusiones. Ver legales.",
+        "textoDescuento": "25% DE DESCUENTO",
+        "tipoTarjetaFidelizada": null,
+        "urlTerminos": null,
+        "vigenciaDesde": null,
+        "vigenciaHasta": null,
+        "wildcard": "N"
+      },
+      {
+        "aplicaCompra": "S",
+        "banco": 0,
+        "@class": "atg.dto.backOffice.DtoPromocion",
+        "classes": null,
+        "codigoError": null,
+        "descripcion": "Exclusivo en sucursales. Utilizando todos los medios de pago dentro de la app",
+        "dias": [
+          {
+            "@class": "atg.dto.backOffice.DtoDia",
+            "codigoError": null,
+            "descripcion": "Viernes",
+            "id": 6,
+            "mensajeError": null
+          }
+        ],
+        "diasVigencia": "Viernes",
+        "formaPago": 1,
+        "icono": "logo_mercadopago.png",
+        "id": "652",
+        "isDigital": false,
+        "labelTerminos": null,
+        "mensajeError": null,
+        "observacion": "Sin tope de reintegro. Aplican exclusiones. Ver legal.",
+        "textoDescuento": "25% DE DESCUENTO",
+        "tipoTarjetaFidelizada": null,
+        "urlTerminos": null,
+        "vigenciaDesde": null,
+        "vigenciaHasta": null,
+        "wildcard": "N"
+      },
+      {
+        "aplicaCompra": "S",
+        "banco": 5,
+        "@class": "atg.dto.backOffice.DtoPromocion",
+        "classes": null,
+        "codigoError": null,
+        "descripcion": "PLAN SUELDO  Exclusivo en sucursales. En un pago con tarjetas de crédito Visa, Mastercard y Visa débito.",
+        "dias": [
+          {
+            "@class": "atg.dto.backOffice.DtoDia",
+            "codigoError": null,
+            "descripcion": "Jueves",
+            "id": 5,
+            "mensajeError": null
+          }
+        ],
+        "diasVigencia": "Jueves",
+        "formaPago": 7,
+        "icono": "logo_icbc_1.png",
+        "id": "647",
+        "isDigital": false,
+        "labelTerminos": null,
+        "mensajeError": null,
+        "observacion": "Sin tope de reintegro. Aplican exclusiones. Ver legales. Valido para el 17/12/2026.",
+        "textoDescuento": "25% DE DESCUENTO",
+        "tipoTarjetaFidelizada": null,
+        "urlTerminos": null,
+        "vigenciaDesde": null,
+        "vigenciaHasta": null,
+        "wildcard": "N"
+      },
+      {
+        "aplicaCompra": "S",
+        "banco": 76,
+        "@class": "atg.dto.backOffice.DtoPromocion",
+        "classes": null,
+        "codigoError": null,
+        "descripcion": "En un pago con tarjeta de crédito Naranja X o tarjeta Débito Naranja X VISA.",
+        "dias": [
+          {
+            "@class": "atg.dto.backOffice.DtoDia",
+            "codigoError": null,
+            "descripcion": "Martes",
+            "id": 3,
+            "mensajeError": null
+          }
+        ],
+        "diasVigencia": "Martes",
+        "formaPago": 75,
+        "icono": "logo_naranjax2.png",
+        "id": "665",
+        "isDigital": false,
+        "labelTerminos": null,
+        "mensajeError": null,
+        "observacion": "Tope de reintegro $ 9.500 por semana para clientes adheridos a Plan Turbo de NaranjaX",
+        "textoDescuento": "25% DE DESCUENTO",
+        "tipoTarjetaFidelizada": null,
+        "urlTerminos": null,
+        "vigenciaDesde": null,
+        "vigenciaHasta": null,
+        "wildcard": "N"
+      },
+      {
+        "aplicaCompra": "S",
+        "banco": 0,
+        "@class": "atg.dto.backOffice.DtoPromocion",
+        "classes": null,
+        "codigoError": null,
+        "descripcion": "Exclusivo en sucursales. 3 cuotas sin interés con tarjeta de crédito Mercado Pago. Pagando con QR.",
+        "dias": [
+          {
+            "@class": "atg.dto.backOffice.DtoDia",
+            "codigoError": null,
+            "descripcion": "Domingo",
+            "id": 1,
+            "mensajeError": null
+          },
+          {
+            "@class": "atg.dto.backOffice.DtoDia",
+            "codigoError": null,
+            "descripcion": "Lunes",
+            "id": 2,
+            "mensajeError": null
+          },
+          {
+            "@class": "atg.dto.backOffice.DtoDia",
+            "codigoError": null,
+            "descripcion": "Martes",
+            "id": 3,
+            "mensajeError": null
+          },
+          {
+            "@class": "atg.dto.backOffice.DtoDia",
+            "codigoError": null,
+            "descripcion": "Miercoles",
+            "id": 4,
+            "mensajeError": null
+          },
+          {
+            "@class": "atg.dto.backOffice.DtoDia",
+            "codigoError": null,
+            "descripcion": "Jueves",
+            "id": 5,
+            "mensajeError": null
+          },
+          {
+            "@class": "atg.dto.backOffice.DtoDia",
+            "codigoError": null,
+            "descripcion": "Viernes",
+            "id": 6,
+            "mensajeError": null
+          },
+          {
+            "@class": "atg.dto.backOffice.DtoDia",
+            "codigoError": null,
+            "descripcion": "Sabado",
+            "id": 7,
+            "mensajeError": null
+          }
+        ],
+        "diasVigencia": "De Lunes a Domingo",
+        "formaPago": 1,
+        "icono": "logo_mercadopago.png",
+        "id": "675",
+        "isDigital": false,
+        "labelTerminos": null,
+        "mensajeError": null,
+        "observacion": "Pagando con QR tarjeta de crédito mercado pago en compras a partir de $150.000. No válido para venta online (Coto Digital). Aplican exclusiones. Ver legal.",
+        "textoDescuento": "3 CUOTAS SIN INTERÉS",
+        "tipoTarjetaFidelizada": null,
+        "urlTerminos": null,
+        "vigenciaDesde": null,
+        "vigenciaHasta": null,
+        "wildcard": "N"
+      }
+    ]
+  }
+}

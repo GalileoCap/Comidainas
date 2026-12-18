@@ -46,6 +46,10 @@ Un día después: `systemctl --user show comidainas -p MemoryPeak,NRestarts` en 
 
 El servidor sale a las tiendas de Coto y de las VTEX (`A50`). Desde la app publicada, en la ficha de un ingrediente con un local de cadena, "Buscar en …" tiene que traer productos. Si no, `~/logs/apps/comidainas/server.log` dice "a chain's store" con el error, que puede ser un bloqueo de la cadena al VPS (`docs/plan-precios.md`, Abierto). Un día después, `MemoryPeak` como en "Medir la RAM en el VPS": una búsqueda de Coto lee unos 300 kB de JSON.
 
+### Probar que el VPS lee los descuentos de las cadenas
+
+El servidor lee una vez por día los descuentos de Día, Carrefour y Coto (`A52`). Después de desplegar y de abrir la app publicada, al minuto `~/logs/apps/comidainas/server.log` no tiene que decir "discounts: none read" ni un error de la cadena, y Configuración tiene que listar los medios de pago de los descuentos. "none read" quiere decir que la cadena cambió su página o, en Carrefour, el hash de la consulta (`docs/research/precios.md`).
+
 ## En cada cambio de `server/`
 
 ### Desplegar el servidor

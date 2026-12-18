@@ -1,0 +1,120 @@
+{
+  "data": {
+    "documents": [
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "1e924e44-7dad-11eb-82ac-16ea56c26dbf",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "American Express", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "38cadbcb-7dad-11eb-82ac-02e6e1c23cf1",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Cabal", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "c442ddb1-e72d-4151-81bd-984dc9d543fe",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Cuenta Digital", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "b04c223a-8e17-4bcd-8b8b-d449585b9afb",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Cuenta Dni", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "3e89cb10-961c-11eb-82ac-1236c52093c7",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Diners", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "8e1dd4c2-5248-11ee-83ab-0ef0f6d79125",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Itaú", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "4eb68510-7dad-11eb-82ac-02f0e64629af",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Mastercard", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "bbf9150c-6429-4f00-94f1-5cdb71f73719",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Mi Carrefour", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "9217c372-7dad-11eb-82ac-0e9340244943",
+            "__typename": "BankPromotionField"
+          },
+          {
+            "key": "name",
+            "value": "Tarjeta_Standard_Master_Carrefour",
+            "__typename": "BankPromotionField"
+          }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "5a3c378c-7dad-11eb-82ac-0e5742ad38db",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Visa", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      }
+    ]
+  }
+}

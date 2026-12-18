@@ -9,6 +9,7 @@ description = "The sync server of comidainas: it keeps each plan's records and h
 axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "tokio"] }
 base64 = "0.23.1"
 getrandom = "0.4.4"
+regex-lite = "0.1.9"
 rusqlite = { version = "0.44.0", features = ["backup", "bundled"] }
 rustls = { version = "0.23.49", default-features = false, features = ["ring", "std", "tls12"] }
 serde = { version = "1.0.230", features = ["derive"] }

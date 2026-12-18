@@ -135,6 +135,13 @@ La tanda quedó hecha el 2026-12-17 (`A51`):
 5. Un descuento que no se acumula se aplica sólo a lo que no tiene promo de góndola, o a lo que la tiene si ahorra más que ella. El cálculo parte del precio de lista: el de góndola o el del medio de pago, el menor.
 6. La compra mínima se cumple con lo que se compra en esa parada.
 
+La parte del servidor quedó hecha el 2026-12-17 (`A52`), en `server/src/discounts.rs`:
+
+- El lazo de los precios lee primero los descuentos de una cadena cuando pasaron 20 horas y alguien los pidió en el último mes. Día se lee del bloque de contenido de la página, que tiene las promos que se muestran: las propiedades del bloque traen otras, viejas.
+- Un medio de pago tiene el mismo nombre en las tres cadenas ("Banco Columbia", "Naranja X", "Cuenta DNI"), así un tilde vale para todas. En Carrefour cuenta el banco, y la tarjeta sólo cuando no nombra banco.
+- Quedan afuera las cuotas sin interés, lo que vale sólo online, lo de una provincia que no es Buenos Aires, lo vencido y, en Día, una promo cuyos términos no la nombran ni a sus bancos.
+- Un tope sin período dice por mes, y un descuento que no dice si se acumula no se acumula: los dos prometen de menos.
+
 ## 6g: las promos de góndola con tarjeta y por cantidad (`A53`)
 
 1. El servidor guarda de cada producto el precio de lista, además del de góndola, y su promo ya leída:

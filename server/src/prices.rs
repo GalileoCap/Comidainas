@@ -5,6 +5,7 @@ use rusqlite::{OptionalExtension, params};
 
 use crate::chains::{Chain, Priced, Product, Unit, Wanted};
 use crate::core::Millis;
+use crate::discounts::{CHAINS, ChainDiscount};
 use crate::store::{Access, Store, StoreError};
 
 /// How long after a try a product is due again. Under a day, so the daily price does not drift
@@ -227,5 +228,83 @@ impl Store {
             )
             .optional()?;
         Ok(row.and_then(|(chain, id)| Chain::named(&chain).map(|chain| Wanted { chain, id })))
+    }
+
+    /// Marks the chains' discounts as asked for now, and answers with those the server has.
+    ///
+    /// Effects: reads and writes the database.
+    pub fn ask_discounts(
+        &mut self,
+        _proof: &Access,
+        now: Millis,
+    ) -> Result<Vec<ChainDiscount>, StoreError> {
+        let tx = self.db.transaction()?;
+        let mut out = Vec::new();
+        {
+            let mut mark = tx.prepare_cached(
+                "INSERT INTO discounts (chain, asked) VALUES (?1, ?2)
+                 ON CONFLICT (chain) DO UPDATE SET asked = excluded.asked",
+            )?;
+            let mut read = tx.prepare_cached("SELECT body FROM discounts WHERE chain = ?1")?;
+            for chain in CHAINS {
+                mark.execute(params![chain.name(), stored(now)])?;
+                let body: Option<String> = read.query_row(params![chain.name()], |r| r.get(0))?;
+                // A body in a shape an older server wrote does not read, and counts as never
+                // fetched: the loop fetches it again within a day.
+                if let Some(list) =
+                    body.and_then(|b| serde_json::from_str::<Vec<ChainDiscount>>(&b).ok())
+                {
+                    out.extend(list);
+                }
+            }
+        }
+        tx.commit()?;
+        Ok(out)
+    }
+
+    /// The chain whose discounts are due: asked for within [`ASKED_WITHIN_MS`] and not tried for
+    /// [`REFRESH_MS`], never-tried ones first.
+    ///
+    /// Effects: reads the database.
+    pub fn discounts_due(&self, now: Millis) -> Result<Option<Chain>, StoreError> {
+        let chain: Option<String> = self
+            .db
+            .query_row(
+                "SELECT chain FROM discounts
+                 WHERE asked >= ?1 AND (tried IS NULL OR tried <= ?2)
+                 ORDER BY tried IS NOT NULL, tried LIMIT 1",
+                params![
+                    stored(Millis(now.0.saturating_sub(ASKED_WITHIN_MS))),
+                    stored(Millis(now.0.saturating_sub(REFRESH_MS)))
+                ],
+                |r| r.get(0),
+            )
+            .optional()?;
+        Ok(chain.and_then(|c| Chain::named(&c)))
+    }
+
+    /// Keeps a chain's discounts as of `now`, or notes a try that found none, keeping the last.
+    ///
+    /// Effects: writes the database.
+    pub fn kept_discounts(
+        &self,
+        chain: Chain,
+        list: Option<&[ChainDiscount]>,
+        now: Millis,
+    ) -> Result<(), StoreError> {
+        let body = list.map(serde_json::to_string).transpose().map_err(|e| {
+            StoreError::Sqlite(rusqlite::Error::ToSqlConversionFailure(Box::new(e)))
+        })?;
+        match body {
+            Some(body) => self.db.execute(
+                "UPDATE discounts SET body = ?2, tried = ?3 WHERE chain = ?1",
+                params![chain.name(), body, stored(now)],
+            )?,
+            None => self.db.execute(
+                "UPDATE discounts SET tried = ?2 WHERE chain = ?1",
+                params![chain.name(), stored(now)],
+            )?,
+        };
+        Ok(())
     }
 }

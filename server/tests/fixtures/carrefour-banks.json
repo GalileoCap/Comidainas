@@ -1,0 +1,347 @@
+{
+  "data": {
+    "documents": [
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "b1b27cc9-7dad-11eb-82ac-12645066f413",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "BanCo", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "7a83be15-0170-409a-83f1-34e7d8014d6d",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Banco Galicia", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "c5a6894b-7dad-11eb-82ac-0abd31a25a99",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Banco_Ciudad", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "40fc80fc-5c51-11ed-83ab-16eeef977571",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Banco_Columbia", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "3918de52-7dae-11eb-82ac-168f7102b63f",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Banco_Credicoop", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "d016ad24-7dad-11eb-82ac-0ab835577baf",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Banco_Entre_Rios", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "0a9f7049-7dae-11eb-82ac-168f7102b63f",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Banco_Formosa", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "1b25e893-7dae-11eb-82ac-02fe02227875",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Banco_Hipotecario", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "deb62fe4-7dad-11eb-82ac-0abd31a25a99",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Banco_Nacion", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "22dfcf4a-7dae-11eb-82ac-0ae2cf4e832d",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Banco_Provincia", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "f5f18036-7dad-11eb-82ac-120f42bf4277",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Banco_San_Juan", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "ea64badf-7dad-11eb-82ac-0e3c1e616a8d",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Bancor", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "7ced531f-098e-11ef-8452-0ee4380cf18d",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "BBVA", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "2b2bb317-7dae-11eb-82ac-0e6f76342787",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "BPN", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "4474c298-7dae-11eb-82ac-0ab835577baf",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Citi", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "6ff8cef9-c027-4f5f-bce6-dedf36c6a3be",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Club La Nación", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "ec75bbe7-d24f-4fbc-9883-48255da62d62",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Cuenta Digital", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "8153eb03-198c-4e73-b5a1-07ac54c4e42e",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Cuenta Dni", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "54b5a689-7dae-11eb-82ac-0e5742ad38db",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Frances", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "59fdd175-7dae-11eb-82ac-0abd31a25a99",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Galicia", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "6441fa25-7dae-11eb-82ac-12df44c85f71",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "HSBC", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "6e86cd9b-7dae-11eb-82ac-02f0e64629af",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "ICBC", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "7aff4849-7dae-11eb-82ac-168f7102b63f",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "ITAU", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "83d7d1b7-7dae-11eb-82ac-16ea56c26dbf",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Macro", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "b16eed64-2df2-11ec-82ac-12aeae09a3ef",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Mercado Pago", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "442cdb4d-e69c-4065-a25f-972544be6228",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Mi Carrefour", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "8e156adc-7dae-11eb-82ac-02e6e1c23cf1",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Otros_Bancos", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "962da28b-7dae-11eb-82ac-02f0e64629af",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Patagonia", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "a669adc2-7dae-11eb-82ac-167012224c27",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Santander_Rio", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "b74f97e9-7dae-11eb-82ac-16ea56c26dbf",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Superville", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      },
+      {
+        "fields": [
+          {
+            "key": "id",
+            "value": "91821366-6ee6-4b29-ac6a-b09c590703ef",
+            "__typename": "BankPromotionField"
+          },
+          { "key": "name", "value": "Tarjeta Naranja", "__typename": "BankPromotionField" }
+        ],
+        "__typename": "BankPromotion"
+      }
+    ]
+  }
+}

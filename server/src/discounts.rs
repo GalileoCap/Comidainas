@@ -754,7 +754,7 @@ pub fn dia(page: &[u8], today: &str) -> Vec<ChainDiscount> {
 }
 
 /// Coto's logos, by the start of the file's name, and the way to pay each stands for.
-const COTO_LOGOS: [(&str, &str); 18] = [
+const COTO_LOGOS: [(&str, &str); 19] = [
     ("columbia", "Banco Columbia"),
     ("icbc", "ICBC"),
     ("comunidad", "Comunidad Coto"),
@@ -773,6 +773,7 @@ const COTO_LOGOS: [(&str, &str); 18] = [
     ("macro", "Banco Macro"),
     ("supervielle", "Supervielle"),
     ("amex", "American Express"),
+    ("debito", "Tarjeta de débito"),
 ];
 
 /// The way to pay a Coto logo stands for. One not in [`COTO_LOGOS`] is named by its file.

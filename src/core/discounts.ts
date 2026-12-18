@@ -187,6 +187,24 @@ export const CHAIN_CARDS: Readonly<Partial<Record<Chain, string>>> = {
 const chainsOf = (plan: Plan): ReadonlySet<Chain> =>
   new Set(Object.values(plan.stores).flatMap((s) => (s.chain === undefined ? [] : [s.chain])))
 
+/** Whether `after` has a store of a chain `before` had none of: its discounts and products are due. */
+export const gainedChain = (before: Plan, after: Plan): boolean => {
+  const had = chainsOf(before)
+  return [...chainsOf(after)].some((c) => !had.has(c))
+}
+
+/** The chains whose discounts the server reads from their sites (A52). */
+const READ_CHAINS: readonly Chain[] = ["carrefour", "dia", "coto"]
+
+/**
+ * Whether a chain of the owner's stores whose discounts the server reads has none in the plan: the
+ * server reads a chain's after the first time a plan asks, so the next ask brings them.
+ */
+export function awaitsDiscounts(plan: Plan): boolean {
+  const have = new Set(Object.values(plan.chainDiscounts).map((d) => d.chain))
+  return [...chainsOf(plan)].some((c) => READ_CHAINS.includes(c) && !have.has(c))
+}
+
 /**
  * The ways to pay Configuración offers to tick: those the chains' discounts that hold at the
  * owner's stores name, the cards of those chains and the owner's own, each once, by name.

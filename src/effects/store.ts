@@ -59,12 +59,17 @@ async function persist(plan: Plan): Promise<void> {
 type CommitListener = (before: Plan, after: Plan) => void
 const commitListeners = new Set<CommitListener>()
 
+/** Those told of every change of the plan, this device's or another's. */
+const changeListeners = new Set<CommitListener>()
+
 /** Move to `plan` with `past` and `future` as given, and save it. */
 function commit(plan: Plan, past: readonly Plan[], future: readonly Plan[]): void {
   const before = state.plan
   publish({ ...state, plan, past, future, loadProblem: null })
   void persist(plan)
-  if (!sandboxed) for (const l of commitListeners) l(before, plan)
+  if (sandboxed) return
+  for (const l of commitListeners) l(before, plan)
+  for (const l of changeListeners) l(before, plan)
 }
 
 /**
@@ -74,6 +79,16 @@ function commit(plan: Plan, past: readonly Plan[], future: readonly Plan[]): voi
 export function onCommit(l: CommitListener): () => void {
   commitListeners.add(l)
   return () => commitListeners.delete(l)
+}
+
+/**
+ * Calls `l` after every change of the plan, made here or taken from another device, until the
+ * returned function is called.
+ * @effects writes the store
+ */
+export function onChange(l: CommitListener): () => void {
+  changeListeners.add(l)
+  return () => changeListeners.delete(l)
 }
 
 /**
@@ -90,9 +105,11 @@ export const currentPlan = (): Plan => state.plan
 export function adopt(plan: Plan): void {
   if (sandboxed) return
   const next = share(plan)
-  if (JSON.stringify(next) === JSON.stringify(state.plan)) return
+  const before = state.plan
+  if (JSON.stringify(next) === JSON.stringify(before)) return
   publish({ ...state, plan: next, past: [], future: [], loadProblem: null })
   void persist(next)
+  for (const l of changeListeners) l(before, next)
 }
 
 const subscribe = (l: () => void): (() => void) => {

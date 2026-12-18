@@ -4,14 +4,14 @@
 // prices are the last ones it took.
 import { type ChainItem, linkProduct, takeChainPrices, wantedProducts } from "@/core/chain-prices"
 import type { Day } from "@/core/days"
-import { takeChainDiscounts } from "@/core/discounts"
+import { awaitsDiscounts, gainedChain, takeChainDiscounts } from "@/core/discounts"
 import { type Chain, type IngredientId, type Plan } from "@/core/model"
 import { productKey } from "@/core/prices"
 import { pickProduct, untied } from "@/core/product-match"
 import { err, type Result } from "@/core/result"
 import { type ApiError, chainDiscounts, chainPrices, searchChain } from "./api"
 import { dayOfMoment, today } from "./clock"
-import { act, currentPlan } from "./store"
+import { act, currentPlan, onChange } from "./store"
 import { planServer } from "./sync"
 
 /**
@@ -89,26 +89,54 @@ export async function tieProducts(): Promise<void> {
   }
 }
 
+/** How long after an ask that found a chain with no discounts the app asks again. */
+const ASK_AGAIN_MS = 2 * 60 * 1000
+
+/** How many times in a row the app asks again for discounts still missing. */
+const ASKS_AGAIN = 5
+
+/** The asks again left, and whether one is waiting. */
+let asksLeft = ASKS_AGAIN
+let waiting = false
+
 /**
- * The discounts and the prices, then the foods with no product yet.
- * @effects calls the server, reads the clock, writes the store and IndexedDB
+ * The discounts and the prices, then the foods with no product yet. When a chain of the owner's
+ * stores still has no discounts, the server reads them after this ask, and the app asks again a
+ * little later, up to `ASKS_AGAIN` times.
+ * @effects calls the server, reads the clock, writes the store and IndexedDB, sets a timer
  */
 async function refreshAndTie(): Promise<void> {
   await refreshChainDiscounts()
   await refreshChainPrices()
   await tieProducts()
+  if (!awaitsDiscounts(currentPlan())) asksLeft = ASKS_AGAIN
+  else if (!waiting && asksLeft > 0) {
+    asksLeft -= 1
+    waiting = true
+    setTimeout(() => {
+      waiting = false
+      void refreshAndTie()
+    }, ASK_AGAIN_MS)
+  }
 }
 
-/** @effects calls the server, reads the clock, writes the store and IndexedDB */
+/** @effects calls the server, reads the clock, writes the store and IndexedDB, sets a timer */
 const refreshOnline = (): void => void refreshAndTie()
 
 /**
- * Takes the prices now and each time the network comes back. Runs after the sync has read this
- * device's replica, which holds the token.
- * @effects calls the server, writes the store and IndexedDB, listens to the network
+ * Takes the prices now, each time the network comes back and each time the plan gains a store of
+ * a new chain, here or from another device. Runs after the sync has read this device's replica,
+ * which holds the token.
+ * @effects calls the server, writes the store and IndexedDB, listens to the network and the store
  */
 export function startChainPrices(): void {
   window.addEventListener("online", refreshOnline)
+  onChange((before, after) => {
+    if (gainedChain(before, after)) {
+      asksLeft = ASKS_AGAIN
+      refreshOnline()
+    }
+  })
   void refreshAndTie()
 }
 

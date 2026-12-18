@@ -2,6 +2,7 @@
 // money, and nothing on the screen shows it.
 import { expect, test } from "vitest"
 import { parseDay } from "./days"
+import { awaitsDiscounts, gainedChain } from "./discounts"
 import { type ChainDiscount, emptyPlan, ingredientId, type Plan, paymentId, storeId } from "./model"
 import { priceKey } from "./prices"
 import type { ShoppingItem } from "./shopping"
@@ -62,4 +63,17 @@ test("a chain's discount counts paying a way ticked, switched on, in its stores,
   expect(saved(plan({ ...NARANJA, formats: ["hyper"] }))).toBeUndefined()
   expect(saved(plan({ ...NARANJA, min: 20000 }))).toBeUndefined()
   expect(saved(plan({ ...NARANJA, min: 10000 }))).toBeCloseTo(1600)
+})
+
+test("a store of a new chain, or a chain the server has not read yet, makes the app ask", () => {
+  const none = plan(NARANJA, { chainDiscounts: {} })
+  const withDia = {
+    ...none,
+    stores: { ...none.stores, [storeId("sa.2")]: { name: "Día", chain: "dia" as const } },
+  }
+  expect(gainedChain(none, withDia)).toBe(true)
+  expect(gainedChain(withDia, none)).toBe(false)
+  expect(awaitsDiscounts(none)).toBe(true)
+  expect(awaitsDiscounts(plan(NARANJA))).toBe(false)
+  expect(awaitsDiscounts(plan(NARANJA, { stores: withDia.stores }))).toBe(true)
 })

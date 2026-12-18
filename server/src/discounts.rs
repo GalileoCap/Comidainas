@@ -233,7 +233,7 @@ fn pesos(digits: &str) -> Option<f64> {
 }
 
 /// The first percent off in a text: a number from 1 to 99 before "%", with a word of discount
-/// near it when `near` says so. A rate of 0 %, as of instalments, is none.
+/// near it when `near` is true. A rate of 0 %, as of instalments, is none.
 fn percent_in(text: &str, near: bool) -> Option<f64> {
     PERCENT.captures_iter(text).find_map(|c| {
         let n: f64 = c.get(1)?.as_str().parse().ok()?;

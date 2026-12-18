@@ -93,6 +93,9 @@ pub struct Product {
     pub unit: Unit,
     /// What one of its unit costs, with the shelf discount that needs no condition.
     pub price: f64,
+    /// What one of its unit costs before any shelf discount, which a discount that does not stack
+    /// with the shelf's takes its percent of. The same as `price` when the shelf has none.
+    pub list: f64,
     /// The shelf promos as the store writes them, such as "2do al 70% Max 8 unidades".
     #[serde(skip_serializing_if = "Option::is_none")]
     pub promo: Option<String>,
@@ -180,6 +183,10 @@ fn vtex_product(p: &Value) -> Option<Product> {
         .as_u64()
         .filter(|q| *q > 0)?;
     let price = offer.get("Price")?.as_f64().filter(|p| *p > 0.0)?;
+    let list = offer
+        .get("ListPrice")
+        .and_then(Value::as_f64)
+        .map_or(price, |l| l.max(price));
     let teasers: Vec<&str> = offer
         .get("Teasers")
         .and_then(Value::as_array)
@@ -202,6 +209,7 @@ fn vtex_product(p: &Value) -> Option<Product> {
             Unit::Un
         },
         price,
+        list,
         promo: promo_text(teasers.iter().map(|t| t.trim())),
     })
 }
@@ -276,6 +284,7 @@ fn coto_product(a: &Value) -> Option<Product> {
         name: attribute(a, "product.displayName")?.trim().to_owned(),
         unit: if weighed { Unit::Kg } else { Unit::Un },
         price: Some(price).filter(|p| *p > 0.0)?,
+        list,
         promo: promo_text(promos.into_iter()),
     })
 }

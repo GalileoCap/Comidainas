@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS products (
   name TEXT,
   unit TEXT,
   price REAL,
+  list REAL,
   promo TEXT,
   fetched INTEGER,
   tried INTEGER,
@@ -87,6 +88,21 @@ impl From<rusqlite::Error> for StoreError {
     }
 }
 
+/// Adds the list price to a database made before the server kept it.
+///
+/// Effects: reads and writes the database.
+fn add_list_price(db: &Connection) -> Result<(), StoreError> {
+    let has: bool = db.query_row(
+        "SELECT count(*) > 0 FROM pragma_table_info('products') WHERE name = 'list'",
+        [],
+        |r| r.get(0),
+    )?;
+    if !has {
+        db.execute_batch("ALTER TABLE products ADD COLUMN list REAL")?;
+    }
+    Ok(())
+}
+
 pub struct Store {
     pub(crate) db: Connection,
 }
@@ -98,6 +114,7 @@ impl Store {
     pub fn open(path: &str) -> Result<Self, StoreError> {
         let db = Connection::open(path)?;
         db.execute_batch(SCHEMA)?;
+        add_list_price(&db)?;
         db.pragma_update(None, "cache_size", -CACHE_KIB)?;
         Ok(Self { db })
     }

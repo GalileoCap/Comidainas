@@ -29,6 +29,12 @@ fn search_key(q: &str) -> String {
         .join(" ")
 }
 
+/// A product's list price as kept. A row fetched before the server kept list prices has none, and
+/// its list price is its shelf price until the next fetch, at most [`REFRESH_MS`] later.
+fn listed(list: Option<f64>, price: f64) -> f64 {
+    list.unwrap_or(price)
+}
+
 impl Store {
     /// Marks the products as asked for now, and answers with those that have a price. One never
     /// fetched is due at once, and has a price at a later call.
@@ -48,7 +54,7 @@ impl Store {
                  ON CONFLICT (chain, id) DO UPDATE SET asked = excluded.asked",
             )?;
             let mut read = tx.prepare_cached(
-                "SELECT name, unit, price, promo, fetched FROM products
+                "SELECT name, unit, price, promo, fetched, list FROM products
                  WHERE chain = ?1 AND id = ?2 AND price IS NOT NULL",
             )?;
             for w in wanted {
@@ -61,10 +67,11 @@ impl Store {
                             r.get::<_, f64>(2)?,
                             r.get::<_, Option<String>>(3)?,
                             r.get::<_, i64>(4)?,
+                            r.get::<_, Option<f64>>(5)?,
                         ))
                     })
                     .optional()?;
-                let Some((name, unit, price, promo, fetched)) = row else {
+                let Some((name, unit, price, promo, fetched, list)) = row else {
                     continue;
                 };
                 let (Some(unit), Ok(fetched)) = (Unit::named(&unit), u64::try_from(fetched)) else {
@@ -77,6 +84,7 @@ impl Store {
                         name,
                         unit,
                         price,
+                        list: listed(list, price),
                         promo,
                     },
                     fetched,
@@ -99,11 +107,12 @@ impl Store {
         let tx = self.db.transaction()?;
         {
             let mut put = tx.prepare_cached(
-                "INSERT INTO products (chain, id, name, unit, price, promo, fetched, tried)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7)
+                "INSERT INTO products (chain, id, name, unit, price, list, promo, fetched, tried)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8)
                  ON CONFLICT (chain, id) DO UPDATE SET
                    name = excluded.name, unit = excluded.unit, price = excluded.price,
-                   promo = excluded.promo, fetched = excluded.fetched, tried = excluded.tried",
+                   list = excluded.list, promo = excluded.promo, fetched = excluded.fetched,
+                   tried = excluded.tried",
             )?;
             for p in products {
                 put.execute(params![
@@ -112,6 +121,7 @@ impl Store {
                     p.name,
                     p.unit.name(),
                     p.price,
+                    p.list,
                     p.promo,
                     stored(now)
                 ])?;
@@ -177,7 +187,7 @@ impl Store {
             .optional()?;
         let Some(ids) = ids else { return Ok(None) };
         let mut read = self.db.prepare_cached(
-            "SELECT name, unit, price, promo FROM products
+            "SELECT name, unit, price, promo, list FROM products
              WHERE chain = ?1 AND id = ?2 AND price IS NOT NULL",
         )?;
         let mut out = Vec::new();
@@ -189,10 +199,11 @@ impl Store {
                         r.get::<_, String>(1)?,
                         r.get::<_, f64>(2)?,
                         r.get::<_, Option<String>>(3)?,
+                        r.get::<_, Option<f64>>(4)?,
                     ))
                 })
                 .optional()?;
-            let Some((name, unit, price, promo)) = row else {
+            let Some((name, unit, price, promo, list)) = row else {
                 continue;
             };
             let Some(unit) = Unit::named(&unit) else {
@@ -203,6 +214,7 @@ impl Store {
                 name,
                 unit,
                 price,
+                list: listed(list, price),
                 promo,
             });
         }

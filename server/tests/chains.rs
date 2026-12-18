@@ -31,6 +31,8 @@ fn a_vtex_answer_reads_its_shelf_price_and_its_teasers() {
     assert_eq!(ids, ["504726", "720851"]);
     assert_eq!(found[0].unit, Unit::Un);
     assert!((found[1].price - 3825.0).abs() < f64::EPSILON);
+    assert!((found[1].list - 5100.0).abs() < f64::EPSILON);
+    assert!((found[0].list - found[0].price).abs() < f64::EPSILON);
     assert!(
         found[1]
             .promo
@@ -48,6 +50,7 @@ fn a_coto_answer_takes_a_plain_percent_off_and_reads_weighed_ones_by_the_kilo() 
         .find(|p| p.id == "00040156")
         .ok_or("no acelga")?;
     assert!((acelga.price - 1274.15).abs() < 1e-9);
+    assert!(acelga.list > acelga.price);
     assert_eq!(acelga.promo.as_deref(), Some("15%Dto"));
     assert!(found.iter().any(|p| p.unit == Unit::Kg));
     let one = products(Chain::Coto, COTO_PRODUCT);
@@ -137,6 +140,7 @@ async fn a_product_asked_for_is_fetched_once_and_answered_from_then_on() -> Trie
     assert_eq!(then["prices"][0]["name"], "Acelga X Uni");
     assert_eq!(then["prices"][0]["unit"], "un");
     assert_eq!(then["prices"][0]["promo"], "15%Dto");
+    assert!(then["prices"][0]["list"].as_f64() > then["prices"][0]["price"].as_f64());
 
     let (status, found) = call(
         &app,

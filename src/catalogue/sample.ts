@@ -217,6 +217,7 @@ export function samplePlan(today: Day): Plan {
       },
       [priceKey(ingredientId("lenteja"), storeId("s1"))]: {
         perUnit: 4.2,
+        list: 5,
         day: today,
         chain: true,
         promo: "2do al 50%",
@@ -231,9 +232,37 @@ export function samplePlan(today: Day): Plan {
         size: 500,
       },
     },
-    // Two ways to pay (A49). Today Coto takes 20 % off with ICBC, up to $ 5.000 a month, and the
+    // Three ways to pay (A49). Today Coto takes 20 % off with ICBC, up to $ 5.000 a month, and the
     // Cuenta DNI discount at every Coto ended yesterday, so it shows crossed out.
-    payments: { [paymentId("p1")]: { name: "ICBC" }, [paymentId("p2")]: { name: "Cuenta DNI" } },
+    payments: {
+      [paymentId("p1")]: { name: "ICBC" },
+      [paymentId("p2")]: { name: "Cuenta DNI" },
+      [paymentId("p3")]: { name: "Comunidad Coto" },
+    },
+    // Coto's own card takes 15 % off today, and does not add to a shelf promo (A52). Its Naranja X
+    // discount shows nowhere: the owner has no Naranja X.
+    chainDiscounts: {
+      "coto:658": {
+        chain: "coto",
+        title: "15% con Comunidad Coto",
+        note: "Exclusivo en sucursales. Sin límite de reintegro.",
+        payments: ["Comunidad Coto"],
+        weekdays: [weekday(today)],
+        percent: 15,
+        stacks: false,
+        except: [],
+      },
+      "coto:667": {
+        chain: "coto",
+        title: "30% con Naranja X",
+        payments: ["Naranja X"],
+        weekdays: [weekday(today)],
+        percent: 30,
+        cap: { pesos: 12000, per: "week" },
+        stacks: false,
+        except: [],
+      },
+    },
     discounts: {
       [discountId("d1")]: {
         where: { store: storeId("s1") },

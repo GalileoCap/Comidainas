@@ -10,6 +10,7 @@ import {
   nextId,
   type Plan,
   type Store,
+  type StoreFormat,
   type StoreId,
   storeId,
 } from "./model"
@@ -85,19 +86,51 @@ export function renameStore(plan: Plan, id: StoreId, name: string): Result<Plan,
   return ok({ ...plan, stores: { ...plan.stores, [id]: { ...store, name: name.trim() } } })
 }
 
-/** A store of a chain, or of none. The prices its old chain gave it go. */
+/** A word as names are compared: no accent, no case. */
+export const fold = (s: string): string =>
+  s
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .trim()
+
+/** The kind of Carrefour store a store is when the owner has not said: the most common one. */
+export const DEFAULT_FORMAT: StoreFormat = "market"
+
+/** The kind of Carrefour store its name says, else the most common one. */
+export function guessFormat(name: string): StoreFormat {
+  const n = fold(name)
+  if (n.includes("hiper")) return "hyper"
+  if (n.includes("express")) return "express"
+  if (n.includes("maxi")) return "maxi"
+  return DEFAULT_FORMAT
+}
+
+/**
+ * A store of a chain, or of none. The prices its old chain gave it go, and a Carrefour store gets
+ * the kind its name says.
+ */
 export function setChain(plan: Plan, id: StoreId, chain: Chain | null): Plan {
   const store = plan.stores[id]
   if (store === undefined) return plan
-  const { chain: _gone, ...rest } = store
+  const { chain: _gone, format: _was, ...rest } = store
   const prices = Object.fromEntries(
     Object.entries(plan.prices).filter(([k, p]) => priceParts(k)[1] !== id || p.chain !== true),
   )
-  return {
-    ...plan,
-    stores: { ...plan.stores, [id]: chain === null ? rest : { ...rest, chain } },
-    prices,
-  }
+  const next: Store =
+    chain === null
+      ? rest
+      : chain === "carrefour"
+        ? { ...rest, chain, format: guessFormat(store.name) }
+        : { ...rest, chain }
+  return { ...plan, stores: { ...plan.stores, [id]: next }, prices }
+}
+
+/** The kind of Carrefour store a store is, as the owner says. */
+export function setFormat(plan: Plan, id: StoreId, format: StoreFormat): Plan {
+  const store = plan.stores[id]
+  if (store === undefined) return plan
+  return { ...plan, stores: { ...plan.stores, [id]: { ...store, format } } }
 }
 
 /** One store marked main, and no other. */

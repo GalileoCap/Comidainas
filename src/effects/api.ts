@@ -7,7 +7,9 @@ import {
   decodeFound,
   type WantedProduct,
 } from "@/core/chain-prices"
-import type { Chain } from "@/core/model"
+import { Bad } from "@/core/decode"
+import { decodeChainDiscounts } from "@/core/decode-discounts"
+import type { Chain, Plan } from "@/core/model"
 import { type Answer, decodeAnswer, decodeToken, type SyncBody } from "@/core/replica"
 import { err, ok, type Result } from "@/core/result"
 
@@ -115,4 +117,19 @@ export async function chainPrices(
   if (!answer.ok) return answer
   const prices = decodeChainPrices(answer.value)
   return prices.ok ? prices : err("server")
+}
+
+/**
+ * The discounts the server last read from the chains' sites, by id (A52). The first call of a
+ * month has none, and the server reads them within the minute.
+ * @effects calls the server
+ */
+export async function chainDiscounts(
+  base: string,
+  token: string,
+): Promise<Result<Plan["chainDiscounts"], ApiError>> {
+  const answer = await call(base, "/chain/discounts", token, {})
+  if (!answer.ok) return answer
+  const read = decodeChainDiscounts(answer.value)
+  return read instanceof Bad ? err("server") : ok(read)
 }

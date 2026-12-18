@@ -8,6 +8,7 @@
 // costs least wins, each trip past the fewest at the plan's `extraTrip`, and the fewest win a tie.
 import { withoutProposals } from "./batches"
 import { addDays, type Day, weekday } from "./days"
+import { anyDiscount } from "./discounts"
 import type { Plan } from "./model"
 import {
   buy,
@@ -100,7 +101,7 @@ function search(plan: Plan, today: Day): Trips {
   const p = withoutProposals(plan)
   const ws = shoppingWindows(p, today)
   const { days, unplaceable } = fewestDays(p, ws)
-  if (Object.keys(p.discounts).length === 0) {
+  if (!anyDiscount(p)) {
     const bought = buy(p, ws, days, freshest)
     return { trips: bought, unplaceable, plans: plansOf(p, bought).plans }
   }

@@ -294,6 +294,10 @@ export type Plan = {
   readonly payments: Readonly<Record<PaymentId, Payment>>
   /** The discounts the owner loaded (A49). */
   readonly discounts: Readonly<Record<DiscountId, Discount>>
+  /** The chains' discounts as the server last read them from their sites, by its id (A52). */
+  readonly chainDiscounts: Readonly<Record<string, ChainDiscount>>
+  /** The chains' discounts the owner switched off, by the same id (A52). */
+  readonly discountsOff: Readonly<Record<string, true>>
 }
 
 /** The supermarket chains whose prices the server may fetch (A50). */
@@ -304,7 +308,17 @@ export type Chain = (typeof CHAINS)[number]
  * A place to shop (A46), of a chain or not. The main one gets what has no price anywhere: the
  * first marked main, or the first by id when none is.
  */
-export type Store = { readonly name: string; readonly chain?: Chain; readonly main?: true }
+export type Store = {
+  readonly name: string
+  readonly chain?: Chain
+  readonly main?: true
+  /** The kind of Carrefour store it is, since some of the chain's discounts hold in some only. */
+  readonly format?: StoreFormat
+}
+
+/** The kinds of Carrefour store (A52). */
+export const STORE_FORMATS = ["hyper", "market", "express", "maxi"] as const
+export type StoreFormat = (typeof STORE_FORMATS)[number]
 
 /**
  * What one of a food's own unit cost at a store, on `day` (A46). One the server fetched from the
@@ -315,6 +329,11 @@ export type Price = {
   readonly day: Day
   readonly chain?: true
   readonly promo?: string
+  /**
+   * What one of the unit cost before the shelf's discount, when it had one (A52). A discount that
+   * does not stack with the shelf's takes its percent of this.
+   */
+  readonly list?: number
 }
 
 /**
@@ -337,6 +356,8 @@ export const DISCOUNT_GROUPS = {
   meat: ["redMeat", "poultry", "processedMeat"],
   produce: ["veg", "starchy", "fruit"],
   fish: ["fish"],
+  egg: ["egg"],
+  deli: ["processedMeat"],
 } as const satisfies Readonly<Record<string, readonly FoodGroup[]>>
 export type DiscountGroup = keyof typeof DISCOUNT_GROUPS
 
@@ -358,6 +379,32 @@ export type Discount = {
   /** The last day it holds. */
   readonly until?: Day
   readonly only?: DiscountGroup
+}
+
+/**
+ * A chain's discount paying in some way, as the server read it from the chain's site (A52): the
+ * owner does not edit it, and switches it off when it is wrong.
+ */
+export type ChainDiscount = {
+  readonly chain: Chain
+  readonly title: string
+  /** The chain's short text of its conditions. */
+  readonly note?: string
+  /** The ways to pay it holds for, any of them, by the names the server gives every chain. */
+  readonly payments: readonly string[]
+  readonly weekdays: readonly Weekday[]
+  readonly percent: number
+  readonly cap?: { readonly pesos: number; readonly per: CapPeriod }
+  /** The least a purchase has to cost, in pesos. */
+  readonly min?: number
+  readonly from?: Day
+  readonly until?: Day
+  /** Whether it adds to the shelf's discount. When it does not, the larger of the two counts. */
+  readonly stacks: boolean
+  /** The foods it leaves out. */
+  readonly except: readonly DiscountGroup[]
+  /** The kinds of Carrefour store it holds in, all when none is said. */
+  readonly formats?: readonly StoreFormat[]
 }
 
 /**
@@ -454,6 +501,12 @@ export const NO_PAYMENTS: Plan["payments"] = {}
 /** No discount. */
 export const NO_DISCOUNTS: Plan["discounts"] = {}
 
+/** No chain's discount read. */
+export const NO_CHAIN_DISCOUNTS: Plan["chainDiscounts"] = {}
+
+/** No chain's discount switched off. */
+export const NO_DISCOUNTS_OFF: Plan["discountsOff"] = {}
+
 /** The plan the app starts with: no recipes (A18). */
 export const emptyPlan = (device: string): Plan => ({
   version: 1,
@@ -481,6 +534,8 @@ export const emptyPlan = (device: string): Plan => ({
   products: NO_PRODUCTS,
   payments: NO_PAYMENTS,
   discounts: NO_DISCOUNTS,
+  chainDiscounts: NO_CHAIN_DISCOUNTS,
+  discountsOff: NO_DISCOUNTS_OFF,
 })
 
 /**

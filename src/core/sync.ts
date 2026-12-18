@@ -44,6 +44,8 @@ const MAPS = [
   "products",
   "payments",
   "discounts",
+  "chainDiscounts",
+  "discountsOff",
 ] as const
 /** Lists of things with an id, one record per thing, sorted by id when built back. */
 const LISTS = ["recipes", "cookings"] as const

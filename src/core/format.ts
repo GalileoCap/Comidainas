@@ -4,6 +4,7 @@ import type {
   AheadDays,
   CapPeriod,
   Chain,
+  ChainDiscount,
   Discount,
   DiscountGroup,
   FoodGroup,
@@ -11,6 +12,7 @@ import type {
   Ingredient,
   Plan,
   RecipeKind,
+  StoreFormat,
   VegGroup,
 } from "./model"
 import { packOf } from "./units"
@@ -189,6 +191,8 @@ export const DISCOUNT_GROUP_NAME: Readonly<Record<DiscountGroup, string>> = {
   meat: "carnes",
   produce: "frutas y verduras",
   fish: "pescados",
+  egg: "huevos",
+  deli: "fiambrería",
 }
 
 export const CAP_NAME: Readonly<Record<CapPeriod, string>> = {
@@ -208,15 +212,46 @@ export const discountPlace = (plan: Plan, d: Discount): string =>
 
 const AND = new Intl.ListFormat("es", { type: "conjunction" })
 
+/** The days, the cap and the last day of a discount, as its line ends. */
+function discountTerms(d: Pick<Discount, "weekdays" | "cap" | "until">): readonly string[] {
+  const days = WEEK.filter((w) => d.weekdays.includes(w)).map((w) => WEEKDAY_SHORT[w])
+  return [
+    AND.format(days),
+    ...(d.cap === undefined ? [] : [`tope ${money(d.cap.pesos)} ${CAP_NAME[d.cap.per]}`]),
+    ...(d.until === undefined ? [] : [`hasta el ${dateLine(d.until)}`]),
+  ]
+}
+
 /** A discount in one line: "20% en Coto con ICBC · lun y mié · tope $ 5.000 por mes". */
 export function discountLine(plan: Plan, d: Discount): string {
-  const days = WEEK.filter((w) => d.weekdays.includes(w)).map((w) => WEEKDAY_SHORT[w])
   const pay = plan.payments[d.payment]?.name ?? GONE
   return [
     `${d.percent}% en ${discountPlace(plan, d)} con ${pay}`,
-    AND.format(days),
     ...(d.only === undefined ? [] : [`sólo ${DISCOUNT_GROUP_NAME[d.only]}`]),
-    ...(d.cap === undefined ? [] : [`tope ${money(d.cap.pesos)} ${CAP_NAME[d.cap.per]}`]),
-    ...(d.until === undefined ? [] : [`hasta el ${dateLine(d.until)}`]),
+    ...discountTerms(d),
+  ].join(" · ")
+}
+
+export const FORMAT_NAME: Readonly<Record<StoreFormat, string>> = {
+  hyper: "Hiper",
+  market: "Market",
+  express: "Express",
+  maxi: "Maxi",
+}
+
+/**
+ * A chain's discount in one line, with the owner's way to pay it: "25% en Día con Naranja X · sáb
+ * · tope $ 9.500 por semana · compra mínima $ 20.000 · no se suma a la promo".
+ */
+export function chainDiscountLine(d: ChainDiscount, payment: string): string {
+  const formats = d.formats === undefined ? [] : d.formats.map((f) => FORMAT_NAME[f])
+  const left = d.except.map((g) => DISCOUNT_GROUP_NAME[g])
+  return [
+    `${d.percent}% en ${CHAIN_NAME[d.chain]} con ${payment}`,
+    ...(formats.length === 0 ? [] : [`sólo ${AND.format(formats)}`]),
+    ...(left.length === 0 ? [] : [`sin ${AND.format(left)}`]),
+    ...(d.min === undefined ? [] : [`compra mínima ${money(d.min)}`]),
+    ...(d.stacks ? [] : ["no se suma a la promo"]),
+    ...discountTerms(d),
   ].join(" · ")
 }

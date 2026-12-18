@@ -29,6 +29,11 @@ export type ChainItem = {
   readonly unit: SoldBy
   /** What one of its unit costs, with the shelf discount that needs no condition. */
   readonly price: number
+  /**
+   * What one of its unit costs before the shelf's discount. A server from before it kept list
+   * prices gives none, and the list price is the shelf's.
+   */
+  readonly list?: number
   /** The store's promos, which have conditions: a card, a second unit. */
   readonly promo?: string
 }
@@ -47,12 +52,21 @@ function item(v: unknown, at: string): ChainItem | Bad {
   const unit = oneOf(SOLD_BY)(o["unit"], `${at}.unit`)
   const price = positive(o["price"], `${at}.price`)
   const promo = optional(o["promo"], `${at}.promo`, str)
+  const listed = optional(o["list"], `${at}.list`, positive)
   if (id instanceof Bad) return id
   if (name instanceof Bad) return name
   if (unit instanceof Bad) return unit
   if (price instanceof Bad) return price
   if (promo instanceof Bad) return promo
-  return { id, name, unit, price, ...(promo === undefined ? {} : { promo }) }
+  if (listed instanceof Bad) return listed
+  return {
+    id,
+    name,
+    unit,
+    price,
+    ...(listed === undefined ? {} : { list: listed }),
+    ...(promo === undefined ? {} : { promo }),
+  }
 }
 
 function priced(v: unknown, at: string): ChainPrice | Bad {
@@ -161,10 +175,12 @@ function putChainPrice(
 
 const NO_PRODUCT: ProductTie = { none: true }
 
-const chainPrice = (p: Pick<ChainItem, "price" | "promo">, size: number, day: Day) => ({
+/** A product's price by the food's unit, with its list price when the shelf took something off. */
+const chainPrice = (p: Pick<ChainItem, "price" | "list" | "promo">, size: number, day: Day) => ({
   perUnit: p.price / size,
   day,
   ...(p.promo === undefined ? {} : { promo: p.promo }),
+  ...(p.list === undefined || p.list <= p.price ? {} : { list: p.list / size }),
 })
 
 /** The food bought as the product at the chain, `size` of its unit in one, with today's price. */

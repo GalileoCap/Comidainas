@@ -6,7 +6,6 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { cookingById, recipeById } from "@/core/batches"
 import type { Day } from "@/core/days"
-import { paymentOf } from "@/core/discounts"
 import { boughtQuantity, money, quantity } from "@/core/format"
 import { sayLasting } from "@/core/lasting"
 import { boughtKey, type IngredientId, type Plan, type StoreId, storeId } from "@/core/model"
@@ -121,13 +120,12 @@ export function ShoppingList({
 /** The store a part of the trip goes to, what it costs there, and what to pay with. */
 function StopHead({ plan, stop }: { readonly plan: Plan; readonly stop: StoreStop }) {
   const d = stop.discount
-  const payment = d && paymentOf(plan, d.id)
   return (
     <p className="pt-2">
       <Text tone="muted" small>
         {stop.store !== undefined && `En ${plan.stores[stop.store]?.name}`}
         {stop.total > 0 && ` · ${money(stop.total)}`}
-        {d && payment && ` · pagá con ${payment.name}: ${money(d.saves)} menos`}
+        {d && ` · pagá con ${d.payment}: ${money(d.saves)} menos`}
       </Text>
     </p>
   )

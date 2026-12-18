@@ -17,7 +17,7 @@ import {
   str,
   weekdayOf,
 } from "./decode"
-import { discountsOf, paymentsOf } from "./decode-discounts"
+import { chainDiscountsOf, discountsOf, discountsOffOf, paymentsOf } from "./decode-discounts"
 import { eatersOf, eatersOrCount, peopleOf, weekEatersOf } from "./decode-people"
 import { extraTripOf, pricesOf, productsOf, storesOf } from "./decode-prices"
 import { daySnacksOf, weekSnacksOf } from "./decode-snacks"
@@ -403,6 +403,8 @@ function planOf(o: Obj): Plan | Bad {
   const products = productsOf(o["products"])
   const payments = paymentsOf(o["payments"])
   const discounts = discountsOf(o["discounts"])
+  const chainDiscounts = chainDiscountsOf(o["chainDiscounts"])
+  const discountsOff = discountsOffOf(o["discountsOff"])
   const snacks = weekSnacksOf(o["snacks"], "snacks")
   const daySnacks = daySnacksOf(o["daySnacks"], "daySnacks")
   if (device instanceof Bad) return device
@@ -427,6 +429,8 @@ function planOf(o: Obj): Plan | Bad {
   if (products instanceof Bad) return products
   if (payments instanceof Bad) return payments
   if (discounts instanceof Bad) return discounts
+  if (chainDiscounts instanceof Bad) return chainDiscounts
+  if (discountsOff instanceof Bad) return discountsOff
   if (snacks instanceof Bad) return snacks
   if (daySnacks instanceof Bad) return daySnacks
   const out: Plan = {
@@ -455,6 +459,8 @@ function planOf(o: Obj): Plan | Bad {
     products,
     payments,
     discounts,
+    chainDiscounts,
+    discountsOff,
   }
   return references(out)
 }

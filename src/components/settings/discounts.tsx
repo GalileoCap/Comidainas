@@ -1,20 +1,25 @@
-// The ways the owner pays and the discounts loaded for them, as Configuración edits them (A49).
-// Only a discount of one of these ways counts, and one past its last day shows crossed out until
-// it is removed.
+// The ways the owner pays and the discounts that count for them, as Configuración edits them (A49,
+// A52). The ways to pay are toggles: those the chains' discounts name, the chains' cards and the
+// owner's own. The chains' discounts of the ways ticked show with a switch, and the owner loads
+// the rest by hand. A loaded one past its last day shows crossed out until it is removed.
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { type Day, parseDay, WEEK } from "@/core/days"
 import {
   addPayment,
   expired,
+  ownedChainDiscounts,
+  paymentChoices,
+  paymentNamed,
   removeDiscount,
-  removePayment,
-  renamePayment,
   saveDiscount,
+  switchDiscount,
+  tickPayment,
 } from "@/core/discounts"
 import {
   CAP_NAME,
   CHAIN_NAME,
+  chainDiscountLine,
   DISCOUNT_GROUP_NAME,
   discountLine,
   WEEKDAY_SHORT,
@@ -28,68 +33,54 @@ import {
   type DiscountGroup,
   type DiscountId,
   discountId,
-  type PaymentId,
   type Plan,
   paymentId,
   storeId,
 } from "@/core/model"
-import { type NameError, storesInOrder } from "@/core/prices"
-import type { Result } from "@/core/result"
+import { storesInOrder } from "@/core/prices"
 import { act, notify } from "@/effects/store"
-import {
-  Chip,
-  CommitField,
-  LinkButton,
-  NumberField,
-  type Option,
-  SelectField,
-  TextField,
-} from "../controls"
-import { Explain, Form, FormLine, Row, Text } from "../layout"
+import { Chip, LinkButton, NumberField, type Option, SelectField, TextField } from "../controls"
+import { Explain, Form, FormLine, Row, Stack, Text } from "../layout"
 import { Modal, ModalClose } from "../modal"
 import { ADD_ROW, EDIT_ROW, LIST_COLUMN } from "../shared-looks"
 
-function apply(r: Result<Plan, NameError>, name: string): void {
-  if (r.ok) act(() => r.value)
-  else notify(r.error === "blank" ? "El nombre no puede quedar vacío" : `Ya hay un ${name.trim()}`)
+/** A way to pay ticked or not. Unticking one warns when its loaded discounts go with it. */
+function tick(plan: Plan, name: string, on: boolean): void {
+  const id = paymentNamed(plan, name)
+  const loaded = id !== undefined && Object.values(plan.discounts).some((d) => d.payment === id)
+  act(
+    (p) => tickPayment(p, name, on),
+    on || !loaded ? undefined : `${name} salió, con sus descuentos`,
+  )
 }
-
-const dropPayment = (id: PaymentId, name: string): void =>
-  act((p) => removePayment(p, id), `${name} salió, con sus descuentos`)
 
 export function PaymentList({ plan }: { readonly plan: Plan }) {
   const [name, setName] = useState("")
-  const payments = Object.entries(plan.payments).toSorted(([, a], [, b]) =>
-    a.name.localeCompare(b.name, "es"),
-  )
+  const choices = paymentChoices(plan)
   const add = (): void => {
     const r = addPayment(plan, name)
-    apply(r, name)
-    if (r.ok) setName("")
+    if (r.ok) {
+      act(() => r.value)
+      setName("")
+    } else
+      notify(r.error === "blank" ? "El nombre no puede quedar vacío" : `Ya está ${name.trim()}`)
   }
   return (
     <div className={LIST_COLUMN}>
-      {payments.length === 0 && (
-        <Explain>
-          Los bancos y billeteras con que pagás, por nombre. Cuentan sólo los descuentos de estos.
-        </Explain>
-      )}
-      {payments.length > 0 && (
-        <div>
-          {payments.map(([k, p]) => (
-            <div key={k} className={EDIT_ROW}>
-              <CommitField
-                value={p.name}
-                className="w-44"
-                onCommit={(n) => apply(renamePayment(plan, paymentId(k), n), n)}
-                aria-label={`Nombre de ${p.name}`}
-              />
-              <LinkButton quiet onClick={() => dropPayment(paymentId(k), p.name)}>
-                Sacar
-              </LinkButton>
-            </div>
-          ))}
-        </div>
+      <Explain>
+        Marcá los bancos, billeteras y tarjetas con que pagás. Cuentan sólo los descuentos de esos.
+      </Explain>
+      {choices.length > 0 && (
+        <Row gap="xs">
+          {choices.map((n) => {
+            const on = paymentNamed(plan, n) !== undefined
+            return (
+              <Chip key={n} on={on} onClick={() => tick(plan, n, !on)}>
+                {n}
+              </Chip>
+            )
+          })}
+        </Row>
       )}
       <form
         className={ADD_ROW}
@@ -101,13 +92,41 @@ export function PaymentList({ plan }: { readonly plan: Plan }) {
         <TextField
           value={name}
           onValue={setName}
-          placeholder="Un banco, como ICBC"
+          placeholder="Otro, como un banco"
           aria-label="Nuevo medio de pago"
         />
         <Button type="submit" variant="outline">
           Agregar
         </Button>
       </form>
+    </div>
+  )
+}
+
+/** The chains' discounts of the ways the owner pays, each with its switch. */
+function ChainDiscounts({ plan }: { readonly plan: Plan }) {
+  const owned = ownedChainDiscounts(plan)
+  if (owned.length === 0) return null
+  return (
+    <div>
+      {owned.map(({ id, discount, payment }) => {
+        const on = !(id in plan.discountsOff)
+        return (
+          <div key={id} className={EDIT_ROW}>
+            <Stack gap="xs">
+              <Text tone={on ? "plain" : "faint"}>{chainDiscountLine(discount, payment)}</Text>
+              {discount.note !== undefined && (
+                <Text tone="muted" small>
+                  {discount.note}
+                </Text>
+              )}
+            </Stack>
+            <Chip on={on} onClick={() => act((p) => switchDiscount(p, id, !on))}>
+              {on ? "Cuenta" : "Apagado"}
+            </Chip>
+          </div>
+        )
+      })}
     </div>
   )
 }
@@ -130,6 +149,7 @@ export function DiscountList({ plan, today }: { readonly plan: Plan; readonly to
   const discounts = Object.entries(plan.discounts).toSorted(([a], [b]) => a.localeCompare(b))
   return (
     <div className={LIST_COLUMN}>
+      <ChainDiscounts plan={plan} />
       {discounts.length > 0 && (
         <div>
           {discounts.map(([k, d]) => (

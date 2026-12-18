@@ -142,14 +142,15 @@ La parte del servidor quedó hecha el 2026-12-17 (`A52`), en `server/src/discoun
 - Quedan afuera las cuotas sin interés, lo que vale sólo online, lo de una provincia que no es Buenos Aires, lo vencido y, en Día, una promo cuyos términos no la nombran ni a sus bancos.
 - Un tope sin período dice por mes, y un descuento que no dice si se acumula no se acumula: los dos prometen de menos.
 
-La parte de la app, como la diseñó la sesión:
+La parte de la app quedó hecha el 2026-12-18 (`A52`):
 
-- `plan.chainDiscounts`, por el id del servidor, se reemplaza entero con lo que trae `/chain/discounts` al abrir y al volver la red, como los precios. `plan.discountsOff`, por el mismo id, guarda los que el owner apagó. Los dos van al sync como mapas.
-- El local de Carrefour gana `format` (`hyper`, `market`, `express` o `maxi`), adivinado del nombre al elegir la cadena, con Market si el nombre no dice, y editable. Un descuento con `formats` vale sólo en esos.
-- Un descuento de cadena cuenta si alguno de sus medios está en `plan.payments` por nombre, sin mayúsculas ni tildes, no está apagado, y el día cae entre `from` y `until`. `discountsAt` devuelve los manuales y los de cadena con la misma forma, y `Discount` suma `from`, `min`, `stacks` y `except` (grupos de `DISCOUNT_GROUPS`, que suma `egg` y `deli`). Los manuales se acumulan.
-- El precio guarda `list`, el de lista por unidad del ingrediente, que el servidor da además del de góndola (`ListPrice` en VTEX, `sku.activePrice` en Coto). Sin él, el de lista es el de góndola.
-- Lo que ahorra un descuento en una parada. Si se acumula, es el porcentaje sobre el de góndola. Si no, es, por cosa, lo que el de lista con el porcentaje queda debajo del de góndola. Después el tope, y nada si la parada no llega al mínimo. Para elegir día y local por cosa se usa lo mismo por unidad, sin tope ni mínimo.
-- Configuración, Medios de pago: una lista para tildar con los medios que nombran los descuentos de las cadenas de los locales del owner, las tarjetas de esas cadenas (Mi Carrefour, ClubDía, Comunidad Coto) y los que el owner agregó a mano. Debajo, los descuentos de cadena de los medios tildados, cada uno con su nota y un interruptor.
+- El servidor da también el precio de lista de cada producto: `ListPrice` en VTEX, el de antes del "N%Dto" en Coto. Una base hecha antes gana la columna al arrancar. El precio del local guarda `list`, por unidad del ingrediente, sólo cuando la góndola descuenta algo.
+- `plan.chainDiscounts` se reemplaza con lo que trae `/chain/discounts`, antes de los precios, al abrir y al volver la red. `plan.discountsOff` guarda los que el owner apagó, y olvida los que la cadena ya no lista. Los dos van al sync como mapas.
+- El local de Carrefour tiene "Hiper", "Market", "Express" o "Maxi" al lado de la cadena, adivinado del nombre (Market si no dice).
+- `discountsAt` da los descuentos a mano y los de las cadenas con la misma forma. Uno de cadena cuenta si alguno de sus medios es del owner por nombre, sin mayúsculas ni tildes, está prendido, el día está entre `from` y `until`, y el local es de un formato que nombra. Un alimento sin grupo conocido queda afuera de un descuento que excluye algo.
+- Por cosa, uno que se acumula descuenta su porcentaje del de góndola, y uno que no, lo que el de lista con su porcentaje queda debajo del de góndola. En la parada, después va el tope, y nada si no llega a la compra mínima. Para elegir local y día se usa lo mismo por unidad, sin tope ni mínimo.
+- Configuración, Medios de pago, son botones para marcar: los medios que nombran los descuentos que valen en los locales del owner, las tarjetas de sus cadenas y los agregados a mano. Los descuentos de cadena de los medios marcados van en Descuentos, arriba de los cargados a mano, cada uno en una línea con su nota y un botón "Cuenta" o "Apagado".
+- Probado contra los sitios el 2026-12-18 desde la máquina de desarrollo: Carrefour dio 13 descuentos, Coto 19 y Día 13. Algunos medios son de un grupo de clientes y no un medio de pago ("Jubilados y pensionados", "ANSES"), y Coto da tres niveles de Naranja X con topes distintos. El owner no los marca, o apaga los que no le tocan.
 
 ## 6g: las promos de góndola con tarjeta y por cantidad (`A53`)
 
@@ -169,10 +170,10 @@ Cada una puede cambiar cuando el owner las mire.
 | --- | --- | --- |
 | Fuente de las cadenas | La tienda online de cada una, producto por producto. | SEPA pesa 330 MB por día y no trae los productos unidos a los ingredientes. Con la tienda se bajan sólo los productos unidos, unos cientos por día. El precio online de Coto coincidió con el de SEPA. |
 | Dónde corre | En el servidor del sync, no en GitHub Actions. | Buscar un producto para unirlo necesita algo en línea que la app pueda llamar, por CORS. El servidor ya existe, con su respaldo y su límite de RAM. |
-| Unir ingrediente y producto | A mano, una vez por cadena, buscando desde la ficha. | La verdura y la carne no tienen un código común entre cadenas. |
+| Unir ingrediente y producto | La app sola, por el nombre, y el owner lo cambia (6e). | La verdura y la carne no tienen un código común entre cadenas, y el owner no lo quiere hacer. |
 | Precio de cada local | Por unidad del ingrediente, el último. | Con un precio por unidad se compara entre locales que venden por kg y por paquete. El último es el que se va a pagar. |
 | Lo que no tiene precio | Va al local principal. | Sin precio no se sabe si un local lo vende. |
-| Descuentos bancarios | A mano. | No hay fuente legible por máquina, y cambian cada mes. |
+| Descuentos bancarios | Los de las cadenas, leídos de sus sitios (6f), y a mano los de los locales de barrio. | Los sitios de Día, Carrefour y Coto los arman desde datos. Los de barrio no tienen fuente. |
 | Orden de las tandas | Precios a mano, elegir, descuentos y al final las cadenas. | Cada tanda sirve sola. Los descuentos por día son el ahorro más grande, y unir productos de las cadenas lleva tiempo del owner. |
 
 ## Abierto

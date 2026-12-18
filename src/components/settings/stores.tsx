@@ -1,12 +1,13 @@
-// Where the owner shops, as Configuración edits it (A46): each store with its name, its chain and
-// whether it is the main one, which gets what has no price anywhere, and what one more store on a
-// trip has to save.
+// Where the owner shops, as Configuración edits it (A46): each store with its name, its chain,
+// whether it is the main one, which gets what has no price anywhere, and for Carrefour its kind
+// of store (A52). Also what one more store on a trip has to save.
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { CHAIN_NAME } from "@/core/format"
-import { CHAINS, type Chain, type Plan, type StoreId } from "@/core/model"
+import { CHAIN_NAME, FORMAT_NAME } from "@/core/format"
+import { CHAINS, type Chain, type Plan, STORE_FORMATS, type StoreId } from "@/core/model"
 import {
   addStore,
+  DEFAULT_FORMAT,
   mainStore,
   makeMain,
   type NameError,
@@ -14,6 +15,7 @@ import {
   renameStore,
   setChain,
   setExtraTrip,
+  setFormat,
   storesInOrder,
 } from "@/core/prices"
 import type { Result } from "@/core/result"
@@ -37,6 +39,8 @@ const CHAIN_OPTIONS: readonly Option[] = [
   [NO_CHAIN, "Sin cadena"],
   ...CHAINS.map((c): Option => [c, CHAIN_NAME[c]]),
 ]
+
+const FORMAT_OPTIONS: readonly Option[] = STORE_FORMATS.map((f): Option => [f, FORMAT_NAME[f]])
 
 function chainOf(v: string): Chain | null {
   const found = CHAINS.find((c) => c === v)
@@ -83,6 +87,17 @@ export function StoreList({ plan }: { readonly plan: Plan }) {
                 options={CHAIN_OPTIONS}
                 onValue={(v) => act((p) => setChain(p, id, chainOf(v)))}
               />
+              {s.chain === "carrefour" && (
+                <SelectField
+                  label={`Tipo de local de ${s.name}`}
+                  value={s.format ?? DEFAULT_FORMAT}
+                  options={FORMAT_OPTIONS}
+                  onValue={(v) => {
+                    const f = STORE_FORMATS.find((x) => x === v)
+                    if (f !== undefined) act((p) => setFormat(p, id, f))
+                  }}
+                />
+              )}
               <Chip on={id === main} onClick={() => act((p) => makeMain(p, id))}>
                 Principal
               </Chip>

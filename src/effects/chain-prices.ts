@@ -4,11 +4,12 @@
 // prices are the last ones it took.
 import { type ChainItem, linkProduct, takeChainPrices, wantedProducts } from "@/core/chain-prices"
 import type { Day } from "@/core/days"
+import { takeChainDiscounts } from "@/core/discounts"
 import { type Chain, type IngredientId, type Plan } from "@/core/model"
 import { productKey } from "@/core/prices"
 import { pickProduct, untied } from "@/core/product-match"
 import { err, type Result } from "@/core/result"
-import { type ApiError, chainPrices, searchChain } from "./api"
+import { type ApiError, chainDiscounts, chainPrices, searchChain } from "./api"
 import { dayOfMoment, today } from "./clock"
 import { act, currentPlan } from "./store"
 import { planServer } from "./sync"
@@ -24,6 +25,19 @@ export async function refreshChainPrices(): Promise<void> {
   if (server === null || wanted.length === 0) return
   const got = await chainPrices(server.base, server.token, wanted)
   if (got.ok) act((p) => takeChainPrices(p, got.value, dayOfMoment))
+}
+
+/**
+ * Takes the chains' discounts the server read (A52), when the plan has a store of a chain. A failed
+ * call leaves the last ones, and the next opening or reconnection tries again.
+ * @effects calls the server, writes the store and IndexedDB
+ */
+export async function refreshChainDiscounts(): Promise<void> {
+  const server = planServer()
+  const chained = Object.values(currentPlan().stores).some((s) => s.chain !== undefined)
+  if (server === null || !chained) return
+  const got = await chainDiscounts(server.base, server.token)
+  if (got.ok) act((p) => takeChainDiscounts(p, got.value))
 }
 
 /** The foods searched for at each chain with nothing that fit, and the day, so they wait a day. */
@@ -76,10 +90,11 @@ export async function tieProducts(): Promise<void> {
 }
 
 /**
- * The prices, then the foods with no product yet.
+ * The discounts and the prices, then the foods with no product yet.
  * @effects calls the server, reads the clock, writes the store and IndexedDB
  */
 async function refreshAndTie(): Promise<void> {
+  await refreshChainDiscounts()
   await refreshChainPrices()
   await tieProducts()
 }

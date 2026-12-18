@@ -10,6 +10,7 @@ import {
   type Plan,
   type Price,
   type ProductTie,
+  STORE_FORMATS,
   type Store,
 } from "./model"
 
@@ -18,13 +19,16 @@ function store(v: unknown, at: string): Store | Bad {
   if (o instanceof Bad) return o
   const name = str(o["name"], `${at}.name`)
   const chain = optional(o["chain"], `${at}.chain`, oneOf(CHAINS))
+  const format = optional(o["format"], `${at}.format`, oneOf(STORE_FORMATS))
   if (name instanceof Bad) return name
   if (chain instanceof Bad) return chain
+  if (format instanceof Bad) return format
   if (o["main"] !== undefined && o["main"] !== true) return new Bad(`${at}.main`)
   return {
     name,
     ...(chain === undefined ? {} : { chain }),
     ...(o["main"] === true ? { main: true as const } : {}),
+    ...(format === undefined ? {} : { format }),
   }
 }
 
@@ -37,7 +41,9 @@ function price(v: unknown, at: string): Price | Bad {
   const perUnit = positive(o["perUnit"], `${at}.perUnit`)
   const d = day(o["day"], `${at}.day`)
   const promo = optional(o["promo"], `${at}.promo`, str)
+  const listed = optional(o["list"], `${at}.list`, positive)
   if (perUnit instanceof Bad) return perUnit
+  if (listed instanceof Bad) return listed
   if (d instanceof Bad) return d
   if (promo instanceof Bad) return promo
   if (o["chain"] !== undefined && o["chain"] !== true) return new Bad(`${at}.chain`)
@@ -46,6 +52,7 @@ function price(v: unknown, at: string): Price | Bad {
     day: d,
     ...(o["chain"] === true ? { chain: true as const } : {}),
     ...(promo === undefined ? {} : { promo }),
+    ...(listed === undefined ? {} : { list: listed }),
   }
 }
 

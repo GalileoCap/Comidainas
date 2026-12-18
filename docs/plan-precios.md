@@ -162,6 +162,18 @@ La parte de la app quedó hecha el 2026-12-18 (`A52`):
 2. Al elegir dónde y cuándo, una promo por cantidad cuenta cuando lo que se compra llega a las unidades, en unidades enteras del producto.
 3. Si lo que se pide no llega y el alimento no se echa a perder (dura 30 días o más, o es de los que duran, `A44`), la lista propone llevar las unidades que faltan para la promo, si así cada unidad sale menos. Lo de más va al stock al tildar.
 
+La tanda quedó hecha el 2026-12-18 (`A53`):
+
+- El servidor lee la promo en `server/src/deals.rs`. En Carrefour sale del código del nombre ("-Reg-2-70-" son 2 con 70 % en la última). En Día, de las palabras ("3x2", "2x$2400", "Llevando 2 a $1899 c/u"). En Coto, de `textoLlevando` y el precio por unidad que escribe. Guarda la mejor promo por cantidad de cada producto, con la tarjeta que pide.
+- En Carrefour, el precio de góndola trae a veces el descuento de Mi Carrefour ("Mi CRF … Doble Precio"). El servidor lo marca, y sin la tarjeta tildada cuenta el precio de lista. La lista lo muestra como "9% con Mi Carrefour".
+- Las promos de VTEX que piden un medio de pago ("Tarjeta Carrefour 15%", en casi todos los productos) no cuentan ni se muestran: son los descuentos de `A52`, y contarlas los sumaría dos veces.
+- Coto escribe "No acumulable con otras promos" en todas. Un producto así cuenta el mayor entre su promo y el descuento del medio de pago, aunque el del medio diga que se acumula.
+- Un "N%Dto" de Coto que pide llevar 2 era el precio de góndola desde 6d. Pasa a ser una promo por cantidad.
+- La app guarda en el precio del local `card`, `deal` (cuánto del alimento trae el conjunto y el porcentaje) y `alone`. `src/core/shelf.ts` cuenta lo que sale una cantidad: los conjuntos enteros con su porcentaje, el resto al de góndola.
+- La lista elige local por lo que sale lo que se necesita, al precio por unidad de lo que se lleva. El total de la ida es lo que se paga, con lo de más. La fila dice "500 g de más por la promo", y al tildar entra al stock.
+- Para elegir el día se usa el precio de una unidad, sin la promo por cantidad, que vale todos los días.
+- Probado contra las tres cadenas el 2026-12-18 con muestras de seis búsquedas: Carrefour tiene "2do al 70%", "2do al 50%" y "2x1" de marcas, Día "3x2", "2do al 50%" y "Llevando 2", y Coto "70% 2da", "3x2", "2x1" y "N%Dto" llevando 2. Ninguna promo por cantidad de Día pidió ClubDía.
+
 ## Decisiones de la sesión
 
 Cada una puede cambiar cuando el owner las mire.

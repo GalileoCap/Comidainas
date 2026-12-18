@@ -1,7 +1,7 @@
 // What to buy on a day, to tick while shopping, with what is already there (A43), what lasts and
 // may be running out (A44), and with stores, what the trip costs and what each ticked item cost
-// (A46), and what to pay with at each store for its discount (A49). Today shows it, and the week
-// opens it from the cart.
+// (A46), what to pay with at each store for its discount (A49), and what is taken past the need
+// for a promo (A53). Today shows it, and the week opens it from the cart.
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { cookingById, recipeById } from "@/core/batches"
@@ -67,6 +67,12 @@ export function ShoppingList({
         {ing ? ing.name : it.ingredient}
         {it.have > 0 && (
           <span className="text-muted-foreground"> · ya hay {quantity(ing, it.have)}</span>
+        )}
+        {it.extra !== undefined && (
+          <span className="text-muted-foreground">
+            {" "}
+            · {quantity(ing, it.extra)} de más por la promo
+          </span>
         )}
         {it.lasting === "look" && !ticked && (
           <>

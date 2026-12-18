@@ -334,6 +334,23 @@ export type Price = {
    * does not stack with the shelf's takes its percent of this.
    */
   readonly list?: number
+  /** The chain's card the shelf price needs, by the app's name for it (A53). Without it, the list price. */
+  readonly card?: string
+  /** The store's promo by quantity (A53). */
+  readonly deal?: PriceDeal
+  /** The store's promos do not add to a payment's discount: the larger of the two counts (A53). */
+  readonly alone?: true
+}
+
+/**
+ * A promo by quantity (A53): `amount` of the food's own unit, whole units of the chain's product,
+ * cost `percent` less than the shelf price together, as 2 at 35 % less for "2do al 70%".
+ */
+export type PriceDeal = {
+  readonly amount: number
+  readonly percent: number
+  /** The chain's card it needs, by the app's name for it. */
+  readonly card?: string
 }
 
 /**

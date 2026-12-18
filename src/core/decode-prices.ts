@@ -9,6 +9,7 @@ import {
   NO_STORES,
   type Plan,
   type Price,
+  type PriceDeal,
   type ProductTie,
   STORE_FORMATS,
   type Store,
@@ -35,6 +36,18 @@ function store(v: unknown, at: string): Store | Bad {
 export const storesOf = (v: unknown): Plan["stores"] | Bad =>
   v === undefined ? NO_STORES : record(v, "stores", store)
 
+function deal(v: unknown, at: string): PriceDeal | Bad {
+  const o = obj(v, at)
+  if (o instanceof Bad) return o
+  const amount = positive(o["amount"], `${at}.amount`)
+  const percent = positive(o["percent"], `${at}.percent`)
+  const card = optional(o["card"], `${at}.card`, str)
+  if (amount instanceof Bad) return amount
+  if (percent instanceof Bad) return percent
+  if (card instanceof Bad) return card
+  return { amount, percent, ...(card === undefined ? {} : { card }) }
+}
+
 function price(v: unknown, at: string): Price | Bad {
   const o = obj(v, at)
   if (o instanceof Bad) return o
@@ -42,17 +55,25 @@ function price(v: unknown, at: string): Price | Bad {
   const d = day(o["day"], `${at}.day`)
   const promo = optional(o["promo"], `${at}.promo`, str)
   const listed = optional(o["list"], `${at}.list`, positive)
+  const card = optional(o["card"], `${at}.card`, str)
+  const promoDeal = optional(o["deal"], `${at}.deal`, deal)
   if (perUnit instanceof Bad) return perUnit
   if (listed instanceof Bad) return listed
   if (d instanceof Bad) return d
   if (promo instanceof Bad) return promo
+  if (card instanceof Bad) return card
+  if (promoDeal instanceof Bad) return promoDeal
   if (o["chain"] !== undefined && o["chain"] !== true) return new Bad(`${at}.chain`)
+  if (o["alone"] !== undefined && o["alone"] !== true) return new Bad(`${at}.alone`)
   return {
     perUnit,
     day: d,
     ...(o["chain"] === true ? { chain: true as const } : {}),
     ...(promo === undefined ? {} : { promo }),
     ...(listed === undefined ? {} : { list: listed }),
+    ...(card === undefined ? {} : { card }),
+    ...(promoDeal === undefined ? {} : { deal: promoDeal }),
+    ...(o["alone"] === true ? { alone: true as const } : {}),
   }
 }
 

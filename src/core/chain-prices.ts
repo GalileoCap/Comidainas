@@ -3,7 +3,7 @@
 // goes to every store of that chain, by the food's own unit.
 
 import type { Day } from "./days"
-import { Bad, list, obj, oneOf, optional, positive, str } from "./decode"
+import { Bad, bool, list, obj, oneOf, optional, positive, str } from "./decode"
 import {
   CHAINS,
   type Chain,
@@ -36,6 +36,24 @@ export type ChainItem = {
   readonly list?: number
   /** The store's promos, which have conditions: a card, a second unit. */
   readonly promo?: string
+  /** The chain's card the shelf price needs (A53). */
+  readonly card?: string
+  /** The store's promo by quantity: `units` of the product cost `percent` less together (A53). */
+  readonly deal?: { readonly units: number; readonly percent: number; readonly card?: string }
+  /** The store's promos do not add to a payment's discount (A53). */
+  readonly alone?: boolean
+}
+
+function chainDeal(v: unknown, at: string): NonNullable<ChainItem["deal"]> | Bad {
+  const o = obj(v, at)
+  if (o instanceof Bad) return o
+  const units = positive(o["units"], `${at}.units`)
+  const percent = positive(o["percent"], `${at}.percent`)
+  const card = optional(o["card"], `${at}.card`, str)
+  if (units instanceof Bad) return units
+  if (percent instanceof Bad) return percent
+  if (card instanceof Bad) return card
+  return { units, percent, ...(card === undefined ? {} : { card }) }
 }
 
 /** A product's price as the server last fetched it, at `fetched` milliseconds since the epoch. */
@@ -53,12 +71,18 @@ function item(v: unknown, at: string): ChainItem | Bad {
   const price = positive(o["price"], `${at}.price`)
   const promo = optional(o["promo"], `${at}.promo`, str)
   const listed = optional(o["list"], `${at}.list`, positive)
+  const card = optional(o["card"], `${at}.card`, str)
+  const deal = optional(o["deal"], `${at}.deal`, chainDeal)
+  const alone = optional(o["alone"], `${at}.alone`, bool)
   if (id instanceof Bad) return id
   if (name instanceof Bad) return name
   if (unit instanceof Bad) return unit
   if (price instanceof Bad) return price
   if (promo instanceof Bad) return promo
   if (listed instanceof Bad) return listed
+  if (card instanceof Bad) return card
+  if (deal instanceof Bad) return deal
+  if (alone instanceof Bad) return alone
   return {
     id,
     name,
@@ -66,6 +90,9 @@ function item(v: unknown, at: string): ChainItem | Bad {
     price,
     ...(listed === undefined ? {} : { list: listed }),
     ...(promo === undefined ? {} : { promo }),
+    ...(card === undefined ? {} : { card }),
+    ...(deal === undefined ? {} : { deal }),
+    ...(alone === true ? { alone } : {}),
   }
 }
 
@@ -175,12 +202,30 @@ function putChainPrice(
 
 const NO_PRODUCT: ProductTie = { none: true }
 
-/** A product's price by the food's unit, with its list price when the shelf took something off. */
-const chainPrice = (p: Pick<ChainItem, "price" | "list" | "promo">, size: number, day: Day) => ({
+/**
+ * A product's price by the food's unit, with its list price when the shelf took something off, and
+ * what its promos ask, a deal's units as the food's amount they hold.
+ */
+const chainPrice = (
+  p: Pick<ChainItem, "price" | "list" | "promo" | "card" | "deal" | "alone">,
+  size: number,
+  day: Day,
+): Omit<Price, "chain"> => ({
   perUnit: p.price / size,
   day,
   ...(p.promo === undefined ? {} : { promo: p.promo }),
   ...(p.list === undefined || p.list <= p.price ? {} : { list: p.list / size }),
+  ...(p.card === undefined ? {} : { card: p.card }),
+  ...(p.deal === undefined
+    ? {}
+    : {
+        deal: {
+          amount: p.deal.units * size,
+          percent: p.deal.percent,
+          ...(p.deal.card === undefined ? {} : { card: p.deal.card }),
+        },
+      }),
+  ...(p.alone === true ? { alone: true as const } : {}),
 })
 
 /** The food bought as the product at the chain, `size` of its unit in one, with today's price. */

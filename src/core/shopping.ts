@@ -40,6 +40,11 @@ export type ShoppingItem = {
   /** Bought for eating between meals too (A38). */
   readonly snacks: boolean
   readonly lasting: LastingAsk
+  /**
+   * What the trip takes past what is needed, to complete a store's promo by quantity (A53). It is
+   * in `amount`, and goes to the stock when ticked.
+   */
+  readonly extra?: number
 }
 
 export type Shopping = {

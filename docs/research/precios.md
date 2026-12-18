@@ -84,6 +84,13 @@ Varias dicen "Aplica en los productos sin oferta". Las de cuotas sin interés no
 
 [V] En Coto, `product.dtoDescuentos` trae `textoDescuento` "N%Dto", "70% 2da" o "2x1", con `precioDescuento` por unidad y `comentarios` "No acumulable con otras promos".
 
+Verificado de nuevo el 2026-12-18, para `A53`, con seis búsquedas por cadena:
+
+- [V] En VTEX, cada promo trae `Conditions.MinimumQuantity`. Las que piden un medio de pago traen `Conditions.Parameters` con `RestrictionsBins` (los primeros dígitos de las tarjetas) y `Effects` con `PercentualDiscount`. "Tarjeta Carrefour 15%" y "Cuenta Digital Carrefour 15% Off Viernes" están en casi todos los productos de Carrefour.
+- [V] En Carrefour, `DiscountHighLight` dice "PROMO-Mi CRF -mfl-1-9-Dto de 9% Doble Precio" y `Price` ya trae ese 9 %: el precio de góndola de la tienda es el de la tarjeta.
+- [V] En Coto, un descuento por cantidad trae `textoLlevando` ("Llevando 2") y `precioDesc`, lo que sale cada unidad llevando esa cantidad. Hay "10%Dto" llevando 2. `product.dtoDescuentosMediosPago` vino vacío en todas.
+- [V] En una búsqueda de Coto, el registro de afuera trae sólo el nombre y el id. Los datos están en el registro de adentro.
+
 ## Cómo se une un ingrediente con un producto
 
 [V] VTEX da el EAN, `measurementUnit` (`un` o `kg`), `unitMultiplier` y las categorías. En un producto por kg, `Price` es el precio del kg y `unitMultiplier` el paso de venta (la picada de Carrefour va de a 0,6 kg). Coto da si es pesable y la unidad. SEPA da el precio de referencia con unidades escritas de muchas formas (`kgm`, `KG`, `kgr`, `GRM`, `UNI`).

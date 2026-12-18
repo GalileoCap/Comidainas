@@ -221,10 +221,13 @@ export function samplePlan(today: Day): Plan {
         day: today,
         chain: true,
         promo: "2do al 50%",
+        deal: { amount: 1000, percent: 25 },
+        alone: true,
       },
       [priceKey(ingredientId("banana"), storeId("s2"))]: { perUnit: 350, day: addDays(today, -2) },
     },
-    // The lentils are tied to a Coto product, whose price the server fetched today (A50).
+    // The lentils are tied to a Coto product, whose price the server fetched today (A50), with a
+    // second package at half (A53).
     products: {
       [productKey(ingredientId("lenteja"), "coto")]: {
         id: "00012345",

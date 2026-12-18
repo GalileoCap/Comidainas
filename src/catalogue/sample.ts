@@ -3,6 +3,7 @@
 // each piece shows its states.
 import { addDays, type Day } from "@/core/days"
 import {
+  boughtKey,
   cookingId,
   emptyPlan,
   type Ingredient,
@@ -13,9 +14,10 @@ import {
   type Recipe,
   recipeId,
   type Step,
+  storeId,
   withMeal,
 } from "@/core/model"
-import { boughtKey } from "@/core/stock"
+import { priceKey } from "@/core/prices"
 
 const step = (text: string, minutes: number, more: Partial<Step> = {}): Step => ({
   text,
@@ -196,6 +198,19 @@ export function samplePlan(today: Day): Plan {
     // The oil ran out yesterday, and the provenzal runs out in five days (A44).
     lasting: { [ingredientId("aceite")]: { said: "out", day: addDays(today, -1) } },
     purchases: { [boughtKey(addDays(today, -2), ingredientId("banana"))]: 6 },
+    // Two stores, the chain the main one, with a few prices (A46).
+    stores: {
+      [storeId("s1")]: { name: "Coto", chain: "coto", main: true },
+      [storeId("s2")]: { name: "Verdulería" },
+    },
+    prices: {
+      [priceKey(ingredientId("espinaca"), storeId("s2"))]: {
+        perUnit: 1200,
+        day: addDays(today, -3),
+      },
+      [priceKey(ingredientId("lenteja"), storeId("s1"))]: { perUnit: 4.2, day: addDays(today, -9) },
+      [priceKey(ingredientId("banana"), storeId("s2"))]: { perUnit: 350, day: addDays(today, -2) },
+    },
     cookings: [
       { id: cookingId("c1"), recipe: recipeId("tarta"), day: today, mult: 1 },
       { id: cookingId("c2"), recipe: recipeId("budin"), day: addDays(today, 1), mult: 1 },

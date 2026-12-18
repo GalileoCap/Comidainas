@@ -1,6 +1,14 @@
 // How numbers, days and durations read in Spanish.
 import { addDays, type Day, dayOfMonth, monthOf, weekday } from "./days"
-import type { AheadDays, FoodGroup, FoodState, Ingredient, RecipeKind, VegGroup } from "./model"
+import type {
+  AheadDays,
+  Chain,
+  FoodGroup,
+  FoodState,
+  Ingredient,
+  RecipeKind,
+  VegGroup,
+} from "./model"
 import { packOf } from "./units"
 
 export const WEEKDAY_SHORT = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"] as const
@@ -153,3 +161,22 @@ export const ingredientLine = (ing: Ingredient, n: number, unit?: string): strin
 /** "45 min, 20 activos": the time in the kitchen and the part that takes the cook's hands. */
 export const timeText = (total: number, active: number): string =>
   active === total ? hm(total) : `${hm(total)}, ${hm(active)} activos`
+
+const PESOS = new Intl.NumberFormat("es-AR", {
+  style: "currency",
+  currency: "ARS",
+  maximumFractionDigits: 0,
+})
+
+/** An amount of money, in whole pesos: "$ 12.345". */
+export const money = (n: number): string => PESOS.format(n)
+
+export const CHAIN_NAME: Readonly<Record<Chain, string>> = {
+  coto: "Coto",
+  carrefour: "Carrefour",
+  jumbo: "Jumbo",
+  disco: "Disco",
+  vea: "Vea",
+  dia: "Día",
+  changomas: "ChangoMás",
+}

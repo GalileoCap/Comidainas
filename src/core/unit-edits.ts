@@ -1,5 +1,6 @@
 // Changes to an ingredient's units (A42) that keep every amount a recipe writes convertible.
 import type { Food, IngredientId, Plan } from "./model"
+import { forgetPrices, scalePrices } from "./prices"
 import { err, ok, type Result } from "./result"
 import { eatenBetweenMeals, SNACKS_USE } from "./settings"
 import { mapSnacks } from "./snacks"
@@ -78,7 +79,9 @@ export function setOwnUnit(
     ...(eatenBetweenMeals(plan, id) ? [SNACKS_USE] : []),
     ...(counted(plan, id) ? [PANTRY_USE] : []),
   ]
-  if (old === null) return usedBy.length > 0 ? err(usedBy) : setUnits(plan, id, next)
+  // A price in a unit that does not convert says nothing of the new one.
+  if (old === null)
+    return usedBy.length > 0 ? err(usedBy) : setUnits(forgetPrices(plan, id), id, next)
   const k = old
   const recipes = plan.recipes.map((r) => ({
     ...r,
@@ -88,7 +91,7 @@ export function setOwnUnit(
         : i,
     ),
   }))
-  const scaled = mapSnacks(scaleStock({ ...plan, recipes }, id, k), (s) =>
+  const scaled = mapSnacks(scalePrices(scaleStock({ ...plan, recipes }, id, k), id, k), (s) =>
     "ingredient" in s && s.ingredient === id ? { ingredient: id, amount: s.amount * k } : s,
   )
   return setUnits(scaled, id, next)

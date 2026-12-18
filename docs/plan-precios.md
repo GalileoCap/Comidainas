@@ -35,6 +35,13 @@ Una ida pasa a ser un día y un local. La lista elige, para cada cosa, la ida do
 3. La ficha del ingrediente muestra el último precio en cada local, con su fecha, y deja corregirlo.
 4. La lista muestra cuánto sale cada ida y la semana, con lo que tiene precio, y cuántas cosas no tienen.
 
+La tanda quedó hecha el 2026-12-17 (`A46`):
+
+- Los locales están en Configuración, Plan.
+- Al tildar, "¿Cuánto pagaste?" abre una ventana con lo pagado en total y el local. Ofrece primero el local del último precio del ingrediente, y si no hay, el principal.
+- Hasta 6b, cada ida se calcula con el precio del local principal, o con el último de cualquier local. El total de la semana llega con 6b, cuando cada ida tenga su local.
+- Un ingrediente que pasa a una unidad que no convierte pierde sus precios.
+
 ## 6b: dónde y cuándo
 
 1. Las idas son (día, local). La búsqueda es exhaustiva, porque el tamaño es chico: hasta 7 días, pocos locales y pocas idas por semana.

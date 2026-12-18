@@ -4,6 +4,7 @@ import type { Day, Weekday } from "./days"
 export type RecipeId = string & { readonly __brand: "RecipeId" }
 export type CookingId = string & { readonly __brand: "CookingId" }
 export type IngredientId = string & { readonly __brand: "IngredientId" }
+export type StoreId = string & { readonly __brand: "StoreId" }
 /** A count of plates: what a batch yields or a meal receives. */
 export type Plates = number & { readonly __brand: "Plates" }
 /** A count of plates a meal at home needs: the people eating from home and the guests. */
@@ -12,6 +13,7 @@ export type Diners = number & { readonly __brand: "Diners" }
 export const recipeId = (s: string): RecipeId => s as RecipeId
 export const cookingId = (s: string): CookingId => s as CookingId
 export const ingredientId = (s: string): IngredientId => s as IngredientId
+export const storeId = (s: string): StoreId => s as StoreId
 /** A whole, non-negative count. The decoder and the forms check what comes from outside. */
 export const plates = (n: number): Plates => n as Plates
 export const diners = (n: number): Diners => n as Diners
@@ -276,7 +278,24 @@ export type Plan = {
   readonly stock: Readonly<Record<IngredientId, StockCount>>
   /** The owner's last word on each ingredient that lasts (A44). */
   readonly lasting: Readonly<Record<IngredientId, LastingMark>>
+  /** Where the owner shops (A46). */
+  readonly stores: Readonly<Record<StoreId, Store>>
+  /** What a food last cost at a store, as `ingredient|store` (A46). */
+  readonly prices: Readonly<Record<string, Price>>
 }
+
+/** The supermarket chains whose prices the server may fetch (A50). */
+export const CHAINS = ["coto", "carrefour", "jumbo", "disco", "vea", "dia", "changomas"] as const
+export type Chain = (typeof CHAINS)[number]
+
+/**
+ * A place to shop (A46), of a chain or not. The main one gets what has no price anywhere: the
+ * first marked main, or the first by id when none is.
+ */
+export type Store = { readonly name: string; readonly chain?: Chain; readonly main?: true }
+
+/** What one of a food's own unit cost at a store, on `day` (A46). */
+export type Price = { readonly perUnit: number; readonly day: Day }
 
 /**
  * What the owner said of an ingredient that lasts, on `day` (A44): it ran out, or there is still
@@ -294,6 +313,9 @@ export type Snack =
 
 /** What each person usually eats between meals, by weekday (A38). */
 export type WeekSnacks = Readonly<Record<Person, Readonly<Record<Weekday, readonly Snack[]>>>>
+
+/** The key of what an item ticked on a day bought, and of the tick itself. */
+export const boughtKey = (day: Day, ingredient: IngredientId): string => `${day}|${ingredient}`
 
 /** A day and a person, as `day|person`: the key of a day's own snacks. */
 export type DaySnacksKey = `${string}|${Person}`
@@ -351,6 +373,12 @@ export const NO_STOCK: Plan["stock"] = {}
 /** Nothing said of any ingredient that lasts. */
 export const NO_LASTING: Plan["lasting"] = {}
 
+/** No store. */
+export const NO_STORES: Plan["stores"] = {}
+
+/** No price. */
+export const NO_PRICES: Plan["prices"] = {}
+
 /** The plan the app starts with: no recipes (A18). */
 export const emptyPlan = (device: string): Plan => ({
   version: 1,
@@ -372,6 +400,8 @@ export const emptyPlan = (device: string): Plan => ({
   purchases: NO_PURCHASES,
   stock: NO_STOCK,
   lasting: NO_LASTING,
+  stores: NO_STORES,
+  prices: NO_PRICES,
 })
 
 /**

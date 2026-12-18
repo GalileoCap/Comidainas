@@ -3,6 +3,7 @@
 
 import { addDays, type Day } from "./days"
 import {
+  boughtKey,
   dayOfKey,
   type Food,
   type IngredientId,
@@ -23,9 +24,6 @@ export const ROUNDING = 1e-9
 
 /** The last day a food bought or counted on `day` is good. */
 export const goodThrough = (food: Food, day: Day): Day => addDays(day, food.keepsDays - 1)
-
-/** The key of what an item ticked on a day bought, and of the tick itself. */
-export const boughtKey = (day: Day, ingredient: IngredientId): string => `${day}|${ingredient}`
 
 /** Nothing used or bought of a food on a day. */
 const NOTHING = 0

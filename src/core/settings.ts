@@ -14,6 +14,7 @@ import {
   type Plan,
   withMeal,
 } from "./model"
+import { forgetPrices } from "./prices"
 import { err, ok, type Result } from "./result"
 import { forgetStock } from "./stock-edits"
 
@@ -141,5 +142,5 @@ export function removeIngredient(plan: Plan, id: IngredientId): Result<Plan, rea
   if (uses.length > 0) return err(uses.map((r) => r.name))
   if (eatenBetweenMeals(plan, id)) return err([SNACKS_USE])
   const ingredients = Object.fromEntries(Object.entries(plan.ingredients).filter(([k]) => k !== id))
-  return ok(forgetStock({ ...plan, ingredients }, id))
+  return ok(forgetPrices(forgetStock({ ...plan, ingredients }, id), id))
 }

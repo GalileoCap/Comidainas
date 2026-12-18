@@ -3,6 +3,7 @@
 import { servedAt } from "./batches"
 import { type DecodeError, decodeExport } from "./document"
 import { emptyPlan, type MealEntry, type Plan, type Snack } from "./model"
+import { priceParts } from "./prices"
 import type { Result } from "./result"
 
 /** A moment, in milliseconds since the epoch. */
@@ -30,6 +31,8 @@ const MAPS = [
   "meals",
   "daySnacks",
   "people",
+  "stores",
+  "prices",
 ] as const
 /** Lists of things with an id, one record per thing, sorted by id when built back. */
 const LISTS = ["recipes", "cookings"] as const
@@ -134,6 +137,10 @@ function uses(p: Plan, key: string): readonly string[] {
     case "stock":
     case "lasting":
       return [`ingredients/${id}`]
+    case "prices": {
+      const [ing, store] = priceParts(id)
+      return [`ingredients/${ing}`, `stores/${store}`]
+    }
     default:
       return []
   }

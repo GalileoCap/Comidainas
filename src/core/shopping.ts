@@ -4,13 +4,14 @@ import { withoutProposals } from "./batches"
 import { addDays, type Day, weekday } from "./days"
 import { LOOK_DAYS, lastingOn } from "./lasting"
 import {
+  boughtKey,
   type CookingId,
   type Ingredient,
   type IngredientId,
   ingredientId,
   type Plan,
 } from "./model"
-import { available, boughtKey, draw, goodThrough, ROUNDING } from "./stock"
+import { available, draw, goodThrough, ROUNDING } from "./stock"
 import { packOf, weighsItself } from "./units"
 import { cookingUses, snackUses } from "./uses"
 

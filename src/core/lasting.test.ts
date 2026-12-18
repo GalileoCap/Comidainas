@@ -4,9 +4,8 @@ import { expect, test } from "vitest"
 import { addDays, type Day, parseDay } from "./days"
 import { addCooking } from "./edits"
 import { sayLasting } from "./lasting"
-import { emptyPlan, ingredientId, type Plan, plates, recipeId } from "./model"
+import { boughtKey, emptyPlan, ingredientId, type Plan, plates, recipeId } from "./model"
 import { shopping } from "./shopping"
-import { boughtKey } from "./stock"
 import { toggleBought } from "./stock-edits"
 
 const day = (s: string): Day => {

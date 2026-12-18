@@ -1,7 +1,8 @@
 // The kitchen as Configuración edits it: the utensils and the ingredients, with what the week's
-// nutrition reads from each.
+// nutrition reads from each and their prices.
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
+import type { Day } from "@/core/days"
 import { daysText, GROUP_NAME, plural } from "@/core/format"
 import { LASTS_DAYS } from "@/core/lasting"
 import { type Ingredient, type IngredientId, ingredientId, type Plan } from "@/core/model"
@@ -27,8 +28,9 @@ import {
 } from "../controls"
 import { Explain, Form, FormLine, Text } from "../layout"
 import { Modal, ModalClose } from "../modal"
-import { LIST_COLUMN } from "../shared-looks"
+import { ADD_ROW, LIST_COLUMN } from "../shared-looks"
 import { NutritionFields } from "./nutrition-fields"
+import { PriceFields } from "./price-fields"
 import { UnitFields } from "./unit-fields"
 
 const KINDS: readonly Option[] = [
@@ -60,7 +62,7 @@ export function UtensilList({ plan }: { readonly plan: Plan }) {
         ))}
       </div>
       <form
-        className="flex max-w-sm items-center gap-2"
+        className={ADD_ROW}
         onSubmit={(e) => {
           e.preventDefault()
           add()
@@ -115,7 +117,7 @@ const fold = (s: string): string =>
  * The ingredient catalog: a line each with what it is, and a search over the names. A tap opens the
  * ingredient's form in a window.
  */
-export function IngredientList({ plan }: { readonly plan: Plan }) {
+export function IngredientList({ plan, today }: { readonly plan: Plan; readonly today: Day }) {
   const [typed, setTyped] = useState("")
   const [open, setOpen] = useState(NONE_OPEN)
   const entries = Object.entries(plan.ingredients)
@@ -175,6 +177,7 @@ export function IngredientList({ plan }: { readonly plan: Plan }) {
               >
                 <IngredientForm
                   plan={plan}
+                  today={today}
                   id={id}
                   ingredient={ing}
                   onIngredient={(next) => act((p) => setIngredient(p, id, next))}
@@ -206,12 +209,14 @@ const lacks = (ing: Ingredient): boolean => ing.kind === "food" && ing.nutrition
 
 function IngredientForm({
   plan,
+  today,
   id,
   ingredient: ing,
   onIngredient,
   onRename,
 }: {
   readonly plan: Plan
+  readonly today: Day
   readonly id: IngredientId
   readonly ingredient: Ingredient
   readonly onIngredient: (i: Ingredient) => void
@@ -276,6 +281,7 @@ function IngredientForm({
               días
             </FormLine>
           )}
+          <PriceFields plan={plan} id={id} food={ing} today={today} />
           <NutritionFields food={ing} onFood={onIngredient} />
         </>
       )}

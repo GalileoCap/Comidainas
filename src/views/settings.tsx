@@ -1,12 +1,13 @@
 // Configuración, in four tabs. Personas: the two people, who has each meal and what each eats
-// between them. Plan: the days with no shopping and the variety goals. Cocina: the utensils and the
-// ingredients. General: sync, the theme and the plan as a file.
+// between them. Plan: the days with no shopping, the stores and the variety goals. Cocina: the
+// utensils and the ingredients. General: sync, the theme and the plan as a file.
 import { Chip } from "@/components/controls"
 import { Page, Row, Section } from "@/components/layout"
 import { EraseAll, FileActs } from "@/components/settings/data"
 import { GoalList } from "@/components/settings/goals"
 import { IngredientList, UtensilList } from "@/components/settings/kitchen"
 import { PeopleList, UsualEaters, UsualSnacks } from "@/components/settings/people"
+import { StoreList } from "@/components/settings/stores"
 import { JoinAnother, PlanActs, rotateAndTell, SyncState } from "@/components/settings/sync"
 import { type Day, WEEK } from "@/core/days"
 import { WEEKDAY_SHORT } from "@/core/format"
@@ -55,7 +56,7 @@ export function SettingsView({
       </Row>
       {open === "people" && <PeopleTab plan={plan} today={today} />}
       {open === "plan" && <PlanTab plan={plan} />}
-      {open === "kitchen" && <KitchenTab plan={plan} />}
+      {open === "kitchen" && <KitchenTab plan={plan} today={today} />}
       {open === "app" && <AppTab plan={plan} today={today} />}
     </Page>
   )
@@ -93,6 +94,9 @@ function PlanTab({ plan }: { readonly plan: Plan }) {
           ))}
         </Row>
       </Section>
+      <Section title="Locales">
+        <StoreList plan={plan} />
+      </Section>
       <Section title="Metas de variedad">
         <GoalList plan={plan} />
       </Section>
@@ -100,14 +104,14 @@ function PlanTab({ plan }: { readonly plan: Plan }) {
   )
 }
 
-function KitchenTab({ plan }: { readonly plan: Plan }) {
+function KitchenTab({ plan, today }: { readonly plan: Plan; readonly today: Day }) {
   return (
     <>
       <Section title="Utensilios">
         <UtensilList plan={plan} />
       </Section>
       <Section title="Ingredientes">
-        <IngredientList plan={plan} />
+        <IngredientList plan={plan} today={today} />
       </Section>
     </>
   )

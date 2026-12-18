@@ -11,3 +11,6 @@ export const ICON = "size-4 shrink-0"
 
 /** A list with its fields under it, no wider than a form reads well. */
 export const LIST_COLUMN = "flex max-w-2xl flex-col gap-3"
+
+/** A field and its "Agregar" button, below a list Configuración edits. */
+export const ADD_ROW = "flex max-w-sm items-center gap-2"

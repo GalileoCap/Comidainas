@@ -17,6 +17,7 @@ import {
   str,
 } from "./decode"
 import { eatersOf, eatersOrCount, peopleOf, weekEatersOf } from "./decode-people"
+import { pricesOf, storesOf } from "./decode-prices"
 import { daySnacksOf, weekSnacksOf } from "./decode-snacks"
 import { lastingOf, purchasesOf, stockOf } from "./decode-stock"
 import {
@@ -49,6 +50,7 @@ import {
   VEG_GROUPS,
   type VegGroup,
 } from "./model"
+import { priceParts } from "./prices"
 import { err, ok, type Result } from "./result"
 import { converts } from "./units"
 
@@ -409,6 +411,8 @@ function planOf(o: Obj): Plan | Bad {
   const purchases = purchasesOf(o["purchases"])
   const stock = stockOf(o["stock"])
   const lasting = lastingOf(o["lasting"])
+  const stores = storesOf(o["stores"])
+  const prices = pricesOf(o["prices"])
   const snacks = weekSnacksOf(o["snacks"], "snacks")
   const daySnacks = daySnacksOf(o["daySnacks"], "daySnacks")
   if (device instanceof Bad) return device
@@ -427,6 +431,8 @@ function planOf(o: Obj): Plan | Bad {
   if (purchases instanceof Bad) return purchases
   if (stock instanceof Bad) return stock
   if (lasting instanceof Bad) return lasting
+  if (stores instanceof Bad) return stores
+  if (prices instanceof Bad) return prices
   if (snacks instanceof Bad) return snacks
   if (daySnacks instanceof Bad) return daySnacks
   const out: Plan = {
@@ -449,6 +455,8 @@ function planOf(o: Obj): Plan | Bad {
     purchases,
     stock,
     lasting,
+    stores,
+    prices,
   }
   return references(out)
 }
@@ -476,6 +484,10 @@ function references(p: Plan): Plan | Bad {
     if (!(k.slice(11) in p.ingredients)) return new Bad(`purchases.${k}`)
   for (const k of Object.keys(p.stock)) if (!(k in p.ingredients)) return new Bad(`stock.${k}`)
   for (const k of Object.keys(p.lasting)) if (!(k in p.ingredients)) return new Bad(`lasting.${k}`)
+  for (const k of Object.keys(p.prices)) {
+    const [ing, store] = priceParts(k)
+    if (!(ing in p.ingredients) || !(store in p.stores)) return new Bad(`prices.${k}`)
+  }
   for (const s of snackLists.flat()) {
     if ("ingredient" in s && !(s.ingredient in p.ingredients)) return new Bad("snacks")
     if ("recipe" in s && !recipeIds.has(s.recipe)) return new Bad("snacks")

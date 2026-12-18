@@ -9,6 +9,8 @@ import { GoalList } from "./goals"
 import { IngredientList, UtensilList } from "./kitchen"
 import { NutritionFields } from "./nutrition-fields"
 import { PeopleList, UsualEaters, UsualSnacks } from "./people"
+import { PriceFields } from "./price-fields"
+import { StoreList } from "./stores"
 import { UnitFields } from "./unit-fields"
 
 function Kitchen({
@@ -21,7 +23,11 @@ function Kitchen({
   if (part === "eaters") return <UsualEaters plan={plan} today={today} />
   if (part === "snacks") return <UsualSnacks plan={plan} today={today} />
   if (part === "utensils") return <UtensilList plan={plan} />
-  return <IngredientList plan={plan} />
+  return <IngredientList plan={plan} today={today} />
+}
+
+function Stores() {
+  return <StoreList plan={useSample().plan} />
 }
 
 function Goals() {
@@ -48,6 +54,13 @@ function Units({ id }: { readonly id: string }) {
   return <UnitFields plan={plan} id={ingredientId(id)} food={food} />
 }
 
+function Prices({ id }: { readonly id: string }) {
+  const { plan, today } = useSample()
+  const food = plan.ingredients[ingredientId(id)]
+  if (food?.kind !== "food") return null
+  return <PriceFields plan={plan} id={ingredientId(id)} food={food} today={today} />
+}
+
 function File() {
   const { plan, today } = useSample()
   return <FileActs plan={plan} today={today} />
@@ -60,7 +73,7 @@ function Erase() {
 export const entry: Entry = {
   tier: "special",
   name: "Configuración",
-  use: "Lo que edita Configuración: las dos personas, quién come cada comida por día, las metas de variedad, los utensilios, el catálogo de ingredientes con su nutrición, el plan como archivo y borrar todo (que pregunta antes).",
+  use: "Lo que edita Configuración: las dos personas, quién come cada comida por día, los locales, las metas de variedad, los utensilios, el catálogo de ingredientes con su nutrición, el plan como archivo y borrar todo (que pregunta antes).",
   variants: [
     {
       name: "Personas",
@@ -77,6 +90,11 @@ export const entry: Entry = {
       about:
         "Lo habitual de cada uno por día de la semana, con un botón para copiarlo a los demás días.",
       draw: () => <Kitchen part="snacks" />,
+    },
+    {
+      name: "Locales",
+      about: "Coto, de la cadena y principal, y una verdulería sin cadena.",
+      draw: Stores,
     },
     {
       name: "Metas",
@@ -113,6 +131,12 @@ export const entry: Entry = {
       name: "Unidades con otra para comprar",
       about: "La lenteja se cuenta en gramos y se compra por paquete de 500 g.",
       draw: () => <Units id="lenteja" />,
+    },
+    {
+      name: "Precios de un ingrediente",
+      about:
+        "La lenteja se cuenta en gramos y se precia por kg: tiene precio en Coto y no en la verdulería. Está en cada fila de Ingredientes.",
+      draw: () => <Prices id="lenteja" />,
     },
     { name: "Archivo", about: "Exportar e importar.", draw: File },
     { name: "Borrar todo", about: "Tocá y aparece la confirmación.", draw: Erase },

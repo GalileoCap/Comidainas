@@ -85,7 +85,6 @@ const formatOf = (s: Store): StoreFormat => (s.format === undefined ? DEFAULT_FO
 
 const NO_GROUPS: readonly DiscountGroup[] = []
 
-/** Whether a chain's discount holds at a store on `day`, for some way the owner pays. */
 /** Whether a chain's discount holds at a store on some day: one of its chain, of a kind it names. */
 const holdsIn = (d: ChainDiscount, store: Store): boolean =>
   d.chain === store.chain && (d.formats === undefined || d.formats.includes(formatOf(store)))
